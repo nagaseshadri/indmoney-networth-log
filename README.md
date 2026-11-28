@@ -9,7 +9,7 @@ Install and update guide: [nagarajanseshadri.com/networth-log](https://nagarajan
 ## What you get
 
 - **A private dashboard** with Family and per-person tabs, net worth on the latest day, change since the previous day and since the first log, assets and liabilities.
-- **A trend chart** of net worth over the days, with a tooltip for any day, and a switch to show assets **before liabilities**.
+- **A trend chart** of net worth over the days, with a tooltip for any day, a switch to show assets **before liabilities**, and a **date range**: 3 months to 5 years, or custom dates.
 - **What moved**: which part of your net worth (mutual funds, bonds, Indian stocks, US stocks, NPS, savings, vehicle, other, loans, card dues) changed the most.
 - **Loans and credit cards**, one by one, with what's owed and the change since the previous day.
 - **Bank accounts**: each savings account's balance and change, so you can see which one moved.
@@ -53,6 +53,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.4.0**: pick the date range for the chart and table: 3 months (default), 6 months, 1, 2, 3 or 5 years, or custom dates. Arrives automatically on 1.3+ dashboards.
 - **1.3.0**: the dashboard updates itself; the morning task saves everything INDmoney reports, so new features can use days already logged; rare task changes take one click and one paste; anonymous daily usage count.
 - **1.2.0**: loans and credit cards listed one by one; net worth with or without liabilities; bank-by-bank balances; **+** and ⓘ details in the table; big-move and card-due notes in the morning summary; update mode.
 - **1.0.0**: first release.

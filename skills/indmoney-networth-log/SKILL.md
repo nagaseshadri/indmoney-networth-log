@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.3.0** (task version 1.3.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.4.0** (task version 1.3.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
@@ -54,7 +54,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.3.0", "task_version": "1.3.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.4.0", "task_version": "1.3.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -75,10 +75,10 @@ In a few lines: the dashboard (card or link) with today's figure per person and 
 Use when the user asks to update, or setup finds an existing log. Logged days live in the database, separately from the page, so updating never touches them.
 
 1. **Find their log**: artifacts titled "Net worth log" with a `config/setup`. If several, ask once which is in use (show each one's latest logged date). If none, run setup.
-2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If both are 1.3.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
+2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.3.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.3.0", "task_version": "1.3.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.4.0", "task_version": "1.3.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
 ## Applying a pasted update message
@@ -92,6 +92,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.4.0**: date range for the chart, table and "What moved": 3 months (default), 6 months, 1, 2, 3 or 5 years, or custom dates; the table shows 31 days at a time with Show more / Show all; older days load only when a long range needs them. Dashboard-only: no task change.
 - **1.3.0**: the dashboard updates itself (code loaded from the npm package); the morning task saves INDmoney's full response so future features need no task change; rare task changes use a one-click **Copy update message** instead of downloading anything; anonymous daily usage count.
 - **1.2.0**: loans and cards listed one by one; assets-before-liabilities switch; ⓘ column notes; **+** on Other assets; each bank account's balance; summary flags big bank moves and card dues; update mode.
 - **1.0.0**: first release.
