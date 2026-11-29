@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.6.0">
+<meta name="nwlog-version" content="1.7.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,10 @@ tbody tr:hover{background:var(--card)}
 .rv .lab{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px}
 .rv-res{font-size:14px;color:var(--up);margin:0 0 12px}
 .rv details{margin:8px 0;max-width:1000px}.rv summary{cursor:pointer;font-weight:700;font-size:15px;padding:6px 0}
-td.tl,th.tl{text-align:left}td.tl .rv-tag{margin-left:8px}
+td.tl,th.tl{text-align:left}
+.insTog{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0 0;cursor:pointer;color:var(--mute)}.insTog input{width:18px;height:18px;accent-color:var(--ink)}
+.ins-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}.ins-sum div{font-size:14px;color:var(--mute)}.ins-sum b{display:block;font-size:22px;color:var(--ink)}
+.ins-st{font-size:12px;font-weight:800;padding:2px 7px;border-radius:4px;background:var(--card);white-space:nowrap}.ins-st.warn{background:#f6d365;color:#3a2a00}.ins-st.bad{background:var(--down);color:#fff}td.tl .rv-tag{margin-left:8px}
 .rv-inv{border:1px dashed var(--line);border-radius:8px;padding:16px 18px;max-width:760px}
 .rv-inv p{margin:0 0 10px}
 .rv-inv button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
@@ -155,6 +158,7 @@ tr.det:hover{background:none}
     </div>
     <div>
       <div class="seg" role="group" aria-label="What to show"><button type="button" data-b="net" aria-pressed="true">Net worth</button><button type="button" data-b="gross" aria-pressed="false">Before liabilities</button></div>
+      <label class="insTog" id="insTog" hidden><input type="checkbox" id="insChk"> Include insurance policy values <span id="insTogV"></span></label>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Net worth by day"></svg><div class="tip" id="tip"></div></div>
       <p class="note" id="chartNote"></p>
     </div>
@@ -192,6 +196,12 @@ tr.det:hover{background:none}
   <p class="note" id="brkNote" hidden>INDmoney gets no purchase prices from some linked brokers, so it can’t show gains or losses for stocks held there.</p>
 </div></section>
 
+<section class="band rv" style="padding-top:0" id="insBand" hidden><div class="wrap">
+  <h2>Insurance</h2>
+  <p class="sub" style="margin-bottom:12px" id="insSub"></p>
+  <div id="insBody"></div>
+</div></section>
+
 <section class="band" style="padding-top:0" id="liabBand" hidden><div class="wrap">
   <h2>Loans and credit cards</h2>
   <p class="sub" style="margin-bottom:0" id="liabSub">What you owe, item by item.</p>
@@ -206,7 +216,7 @@ tr.det:hover{background:none}
   <div class="more" id="more" hidden><span id="moreTxt"></span><button type="button" id="moreBtn">Show 60 more</button><button type="button" id="allBtn">Show all</button></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.6.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.7.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -229,7 +239,9 @@ const pct = (v, base) => base ? Math.abs((v/base)*100).toFixed(2) + '%' : '';
 const fmtDate = (d, opt) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', opt || {day:'numeric', month:'short'});
 function setDelta(el, v){ el.textContent = signed(v); }
 
-let rows = [], fullRows = [], basis = 'net', tableLimit = 31;
+let rows = [], fullRows = [], basis = 'net', tableLimit = 31, incIns = false;
+try { incIns = localStorage.getItem('nwlog-ins') === '1'; } catch (e) {}
+let insValueFor = () => ({value: 0, count: 0});
 const val = (r) => basis === 'gross' ? r.assets : r.net_worth;
 
 function draw(){
@@ -312,10 +324,13 @@ function render(){
   $('status').textContent = st;
   $('status').style.color = (lateToday || gaps.length) ? 'var(--down)' : '';
   const g = basis === 'gross';
-  $('nwBig').textContent = short(val(L));
-  $('slabLab').textContent = (g ? 'Assets before liabilities on ' : 'Net worth on ') + fmtDate(L.date, {day:'numeric', month:'short'});
+  const IV = insValueFor();
+  $('insTog').hidden = !IV.count; $('insChk').checked = incIns; $('insTogV').textContent = IV.count ? '(' + short(IV.value) + ', headline only; the chart stays on INDmoney figures)' : '';
+  const withIns = incIns && IV.count > 0;
+  $('nwBig').textContent = short(val(L) + (withIns ? IV.value : 0));
+  $('slabLab').textContent = (g ? 'Assets before liabilities' : 'Net worth') + (withIns ? ' incl. insurance' : '') + ' on ' + fmtDate(L.date, {day:'numeric', month:'short'});
   $('kAssetsLab').textContent = g ? 'Liabilities' : 'Assets';
-  $('kAssets').textContent = short(g ? L.liabilities : L.assets);
+  $('kAssets').textContent = short(g ? L.liabilities : L.assets + (withIns ? IV.value : 0));
   $('kAltLab').textContent = g ? 'Net worth' : 'Liabilities';
   $('kLoan').textContent = short(g ? L.net_worth : L.liabilities);
   $('chart').setAttribute('aria-label', g ? 'Assets before liabilities by day' : 'Net worth by day');
@@ -466,7 +481,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.6.0', TASK_VERSION = '1.3.0';
+const APP_VERSION = '1.7.0', TASK_VERSION = '1.3.0';
 const WHATS_NEW = 'Your dashboard now updates itself, and the morning task saves everything INDmoney reports, so future features need no steps from you.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -544,7 +559,9 @@ function buildTabs(){
   nav.hidden = list.length < 2;
 }
 // ---- Weekly review (written each Sunday by the optional review task)
-const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.1';
+const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.2';
+const INS_TEMPLATE = "__INSURANCE_TEMPLATE__", INS_VERSION = '1.0';
+let policies = [], insSub = null;
 let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const txt = (v, n) => typeof v === 'string' ? v.slice(0, n || 400) : '';
@@ -588,13 +605,119 @@ function renderNewBanner(){
   const update = cfgNow && typeof cfgNow.review === 'string' && newer(REVIEW_VERSION, cfgNow.review);
   const show = members.length && dbRef && (invite || update) && $('upd').hidden && hid !== REVIEW_VERSION;
   if (!show){ box.hidden = true; return; }
-  $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'New in your weekly review: SIPs and brokers';
+  $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'Your weekly review has new checks';
   $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
-    : 'Your review can now list every SIP with its monthly total, show which broker holds your stocks, and flag SIPs into low-ranked or Regular-plan funds. One quick step adds it.';
+    : 'Your SIPs, where your stocks are held, and (if you track insurance) renewals and payouts from your email. One quick step adds them.';
   $('newRvCopy').textContent = invite ? 'Copy setup message' : 'Copy update message';
   $('newRvCopy').onclick = () => copyOut(invite ? reviewMessage(cfgNow) : reviewUpdateMessage(cfgNow), $('newRvMsg'), $('newRvText'));
   $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; };
   box.hidden = false;
+}
+function insuranceMessage(cfg){
+  const mem = (Array.isArray(cfg.members) ? cfg.members : []).filter(m => m && m.id).map(m => `- ${clip(m.id, 40)}: ${clip(m.label, 40)}`).join('\n');
+  const slug = /^[0-9a-f-]{36}$/i.test(String(cfg.artifact_slug || '')) ? cfg.artifact_slug : '';
+  return `Please set up insurance tracking for my INDmoney net worth log, using my Gmail and any policy documents I attach.
+
+Dashboard: my "Net worth log" artifact${slug ? ` (${slug})` : ''}. Members (id: name):
+${mem}
+
+Follow the instructions between the marker lines: find my policies in Gmail, show me the list to confirm before saving anything, then save what I confirm to the dashboard's "insurance" collection and set "insurance" to "${INS_VERSION}" in config/setup.
+
+----- insurance instructions -----
+${INS_TEMPLATE}----- end of insurance instructions -----`;
+}
+const INS_TYPES = {term: 'Term life', savings: 'Savings', ulip: 'ULIP', endowment: 'Endowment', health: 'Health', 'group-health': 'Group health', 'hospital-cash': 'Hospital cash', motor: 'Motor', other: 'Other'};
+const INS_FREQ = {monthly: 12, quarterly: 4, 'half-yearly': 2, yearly: 1, single: 0};
+document.getElementById('insChk').addEventListener('change', (e) => { incIns = !!e.target.checked; try { localStorage.setItem('nwlog-ins', incIns ? '1' : '0'); } catch (er) {} if (fullRows.length) render(); });
+insValueFor = () => { let value = 0, count = 0;
+  policies.forEach(p => { if (!p || p.status === 'matured' || p.confirmed === false) return; if (view !== 'family' && (p.member || 'me') !== view) return;
+    const v = numOr(p.value); if (v !== null && v > 0){ value += v; count++; } });
+  return {value, count}; };
+function renderInsurance(){
+  const band = $('insBand'), body = $('insBody'); body.textContent = '';
+  if (!members.length || !dbRef || !cfgNow){ band.hidden = true; return; }
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const days = (d) => Math.round((new Date(d + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 864e5);
+  const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
+  const all = policies.filter(p => p && txt(p.insurer));
+  if (!all.length){
+    if (cfgNow.insurance){ band.hidden = false; $('insSub').textContent = 'No policies saved yet. Ask Claude to scan your email for insurance again, or attach your policy documents.'; return; }
+    band.hidden = false; $('insSub').textContent = '';
+    const card = el('div', 'rv-inv');
+    card.append(el('p', null, 'Track your insurance: Claude finds your policies in your Gmail and in any policy documents you attach (schedules, receipts, annual statements). You confirm the list, and the weekly review watches your email for renewals, payouts and lapses. Nothing is saved until you confirm, and full policy numbers are never stored.'));
+    const btn = el('button', null, 'Copy setup message'); btn.type = 'button';
+    const msg = el('p', 'msg'); msg.hidden = true; msg.setAttribute('role', 'status');
+    const ta = el('textarea'); ta.readOnly = true; ta.hidden = true; ta.setAttribute('aria-label', 'Insurance setup message');
+    btn.addEventListener('click', () => copyOut(insuranceMessage(cfgNow), msg, ta));
+    card.append(btn, msg, ta); body.append(card, insTip()); return;
+  }
+  const ps = view === 'family' ? all : all.filter(p => (p.member || 'me') === view);
+  if (!ps.length){ band.hidden = true; return; }
+  band.hidden = false;
+  const fam = view === 'family' && members.length > 1;
+  let yearly = 0, life = 0, health = 0, unknownPrem = 0;
+  ps.forEach(p => { const pr = numOr(p.premium), f = INS_FREQ[p.frequency];
+    if (pr !== null && f !== undefined) yearly += pr * f; else if (p.status !== 'paid-up' && p.status !== 'matured') unknownPrem++;
+    const c = numOr(p.cover); if (c !== null && p.status !== 'matured'){ if (['term', 'savings', 'ulip', 'endowment'].includes(p.type)) life += c; else if (['health', 'group-health'].includes(p.type)) health += c; } });
+  const latest = ps.map(p => txt(p.updated, 30)).filter(Boolean).sort().pop();
+  $('insSub').textContent = `${ps.length} polic${ps.length > 1 ? 'ies' : 'y'} from your email and documents${latest ? ', last checked ' + fmtDate(latest.slice(0, 10), {day:'numeric', month:'short'}) : ''}. Figures show only where an email, a document or you stated them. Attach policy documents in Claude to fill gaps.`;
+  const sum = el('div', 'ins-sum');
+  const stat = (k, v) => { const d = el('div'); d.append(el('b', null, v), k); sum.append(d); };
+  stat('premiums a year' + (unknownPrem ? ` (${unknownPrem} unknown)` : ''), yearly ? short(yearly) : '—');
+  let curV = 0, curN = 0, matV = 0, matN = 0;
+  ps.forEach(p => { if (p.status === 'matured' || p.confirmed === false) return; const v = numOr(p.value), m = numOr(p.maturity); if (v !== null && v > 0){ curV += v; curN++; } if (m !== null && m > 0){ matV += m; matN++; } });
+  stat(`value today (${curN} of ${ps.length})`, curN ? short(curV) : '—');
+  stat(`at maturity (${matN} known)`, matN ? short(matV) : '—');
+  stat('life cover (known)', life ? short(life) : '—');
+  stat('health cover (known)', health ? short(health) : '—');
+  body.append(sum);
+  const lastRow = fullRows.length ? fullRows[fullRows.length - 1] : null;
+  if (lastRow && curN){
+    const pn = el('p', 'note'); pn.style.margin = '0 0 14px';
+    pn.textContent = `Net worth without insurance ${short(lastRow.net_worth)}; with today's policy values ${short(lastRow.net_worth + curV)}. Maturity amounts are paid in the future, so they aren't added to today's net worth. Tick “Include insurance policy values” above the chart to switch the headline number.`;
+    body.append(pn);
+  }
+  // alerts
+  const alerts = [];
+  ps.forEach(p => { const nm = `${txt(p.insurer, 40)} ${txt(p.policy_ref, 8)}`.trim();
+    if (p.status === 'payout-pending') alerts.push(['high', `Payout waiting: ${nm}`, numOr(p.payout) !== null ? short(Number(p.payout)) : '', txt(p.note, 160)]);
+    const due = DATE_RE.test(p.next_due || '') ? p.next_due : DATE_RE.test(p.expiry || '') ? p.expiry : '';
+    if (due && p.status !== 'paid-up' && p.status !== 'matured'){ const d = days(due);
+      if (d < 0 && d >= -60) alerts.push(['high', `Past due ${-d} day${d === -1 ? '' : 's'}: ${nm}`, '', 'Due ' + fmtDate(due, {day:'numeric', month:'short', year:'numeric'}) + '. Check that it was paid or renewed.']);
+      else if (d >= 0 && d <= 30) alerts.push(['medium', `Due in ${d} day${d === 1 ? '' : 's'}: ${nm}`, numOr(p.premium) !== null ? short(Number(p.premium)) : '', fmtDate(due, {weekday:'short', day:'numeric', month:'short'})]); }
+    if (p.status === 'lapsed') alerts.push(['high', `Lapsed: ${nm}`, '', txt(p.note, 160)]);
+    if (p.confirmed === false) alerts.push(['low', `Found in email, not confirmed: ${nm}`, '', 'Tell Claude whether to keep it.']); });
+  if (alerts.length){
+    const ol = el('ol', 'rv-items');
+    alerts.slice(0, 8).forEach(([sev, t, imp, d]) => { const li = el('li', sev); const tt = el('div', 'tt'); tt.append(el('span', null, t)); if (imp) tt.append(el('span', 'rv-imp', imp)); li.append(tt); if (d) li.append(el('div', 'dd', d)); ol.append(li); });
+    body.append(ol);
+  }
+  // table
+  const w = el('div', 'scroll'), t = el('table'), th = el('thead'), hr = el('tr');
+  const cols = (fam ? ['Who'] : []).concat(['Insurer and plan', 'Type', 'Policy', 'Cover', 'Premium', 'Value today', 'Maturity', 'Next due or renews', 'Status']);
+  cols.forEach((c, i) => hr.append(el('th', i < (fam ? 3 : 2) ? 'tl' : null, c))); th.append(hr); t.append(th);
+  const tb = el('tbody');
+  const order = {'payout-pending': 0, lapsed: 1, active: 2, unknown: 3, 'paid-up': 4, matured: 5};
+  ps.slice().sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3) || String(a.insurer).localeCompare(String(b.insurer))).slice(0, 60).forEach(p => {
+    const r = el('tr'); if (fam) r.append(el('td', 'tl', label(p.member || 'me')));
+    const n = el('td', 'tl'); n.append(el('div', null, txt(p.insurer, 50))); if (txt(p.plan)) n.append(el('div', 'note', txt(p.plan, 70))); if (txt(p.note)) n.title = txt(p.note, 160);
+    const pr = numOr(p.premium), fq = txt(p.frequency, 12);
+    const due = DATE_RE.test(p.next_due || '') ? p.next_due : DATE_RE.test(p.expiry || '') ? p.expiry : '';
+    const st = txt(p.status, 20) || 'unknown', stc = st === 'payout-pending' || st === 'lapsed' ? 'bad' : st === 'paid-up' || p.confirmed === false ? 'warn' : '';
+    const sc = el('td'); sc.append(el('span', 'ins-st' + (stc ? ' ' + stc : ''), (p.confirmed === false ? 'unconfirmed' : st.replace('-', ' '))));
+    r.append(n, el('td', 'tl', INS_TYPES[p.type] || 'Other'), el('td', null, txt(p.policy_ref, 8) || '—'), el('td', null, numOr(p.cover) !== null ? short(Number(p.cover)) : '—'),
+      el('td', null, pr !== null ? short(pr) + (fq && fq !== 'single' ? ' / ' + ({monthly: 'mo', quarterly: 'qtr', 'half-yearly': '6 mo', yearly: 'yr'}[fq] || fq) : '') : '—'),
+      el('td', null, numOr(p.value) !== null ? short(Number(p.value)) : '—'),
+      el('td', null, numOr(p.maturity) !== null ? short(Number(p.maturity)) + (DATE_RE.test(p.maturity_date || '') ? ' · ' + p.maturity_date.slice(0, 4) : '') : '—'),
+      el('td', null, due ? fmtDate(due, {day:'numeric', month:'short', year:'numeric'}) : '—'), sc);
+    tb.append(r); });
+  t.append(tb); w.append(t); body.append(w);
+  body.append(insTip());
+}
+function insTip(){
+  const p = el('p', 'note'); p.style.margin = '12px 0 0'; p.style.maxWidth = '80ch';
+  p.textContent = 'Tip: every policy can be held in a free e-Insurance Account (eIA) with an IRDAI-licensed insurance repository, such as CAMS Bima Central, NSDL, CDSL or KFintech. New policies go there automatically; ask your insurers to credit older ones too. The account\u2019s statement then lists all your policies in one document you can attach in Claude to fill in this section.';
+  return p;
 }
 function headRow(id, cols, left){ const h = $(id); h.textContent = ''; const r = el('tr'); cols.forEach((c, i) => r.append(el('th', i < left ? 'tl' : null, c))); h.append(r); }
 function renderExtras(){
@@ -649,7 +772,7 @@ function renderExtras(){
   $('brkNote').hidden = !rows.some(o => o.unk);
 }
 function renderReview(){
-  renderNewBanner(); renderExtras();
+  renderNewBanner(); renderExtras(); renderInsurance();
   const band = $('reviewBand'), body = $('rvBody');
   if (!members.length || !dbRef){ band.hidden = true; return; }
   band.hidden = false; body.textContent = '';
@@ -837,6 +960,7 @@ window.addEventListener('hashchange', pick);
     members.forEach(m => { store[m.id] = []; loaded[m.id] = false; });
     buildTabs();
     dbRef = db;
+    if (!insSub) insSub = db.collection('insurance').limit(80).onSnapshot((s) => { policies = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)); renderInsurance(); if (fullRows.length) render(); }, () => {});
     if (!reviewSub) reviewSub = db.collection('reviews').orderBy('date', 'desc').limit(12).onSnapshot((s) => {
       reviews = s.docs.map(d => d.data() || {}).filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && r.members && typeof r.members === 'object');
       renderReview();

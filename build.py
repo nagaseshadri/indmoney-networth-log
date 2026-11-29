@@ -17,6 +17,7 @@ SKILL = ROOT / "skills" / "indmoney-networth-log"
 SRC = SKILL / "assets" / "dashboard.html"
 TPL = SKILL / "references" / "daily-task-prompt.md"
 RTPL = SKILL / "references" / "weekly-review-prompt.md"
+ITPL = SKILL / "references" / "insurance-scan.md"
 PKG = ROOT / "dashboard-package"
 CDN = "https://cdn.jsdelivr.net/npm/indmoney-networth-log@1/dist/dashboard.js"
 
@@ -37,6 +38,10 @@ def main() -> None:
     filled = src.replace('"__TASK_TEMPLATE__"', json.dumps(tpl, ensure_ascii=False).replace("</", "<\\/"))
     if '"__REVIEW_TEMPLATE__"' in filled:
         filled = filled.replace('"__REVIEW_TEMPLATE__"', json.dumps(task_template(RTPL), ensure_ascii=False).replace("</", "<\\/"))
+    if '"__INSURANCE_TEMPLATE__"' in filled:
+        it = ITPL.read_text()
+        i, j = it.index("## Rules"), it.index("## Weekly check")
+        filled = filled.replace('"__INSURANCE_TEMPLATE__"', json.dumps(it[i:j].strip() + "\n", ensure_ascii=False).replace("</", "<\\/"))
     version = re.search(r'name="nwlog-version" content="([\d.]+)"', src).group(1)
 
     css = re.search(r"<style>\n(.*?)</style>", filled, re.S).group(1)
