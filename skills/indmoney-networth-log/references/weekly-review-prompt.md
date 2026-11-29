@@ -1,4 +1,4 @@
-# Weekly review task prompt (template, review version 1.0)
+# Weekly review task prompt (template, review version 1.1)
 
 Optional add-on. Fill in `{{MEMBERS}}`, `{{SLUG}}` and `{{URL}}` as for the daily task, then use everything below the line as the prompt of a scheduled task named **Weekly net worth review** (default: Sundays, `CRON_TZ=Asia/Kolkata 36 9 * * 0`). Each run starts fresh, so the prompt stands alone.
 
@@ -9,7 +9,7 @@ Optional add-on. Fill in `{{MEMBERS}}`, `{{SLUG}}` and `{{URL}}` as for the dail
 
 ---
 
-Write this week's net worth review into the user's "Net worth log" dashboard. This is an unattended weekly run; do not ask questions. (Review version 1.0)
+Write this week's net worth review into the user's "Net worth log" dashboard. This is an unattended weekly run; do not ask questions. (Review version 1.1)
 
 MEMBERS (id (label): family_member argument):
 {{MEMBERS}}
@@ -20,12 +20,13 @@ RULES
 - Plain text in every field: no markdown, no links, no account or card numbers.
 - Keep it short: at most 6 review items per person, each title under 90 characters, each detail under 320 characters.
 
-1. Load tools with ToolSearch: INDmoney networth_snapshot, networth_holdings, get_mf_funds_details, get_indian_stocks_details; artifact database tools db_get, db_list, db_write. If INDmoney needs signing in again, write nothing and finish with exactly: "ACTION NEEDED: INDmoney needs you to sign in again (claude.ai connector settings). This week's review wasn't written." If a call fails for another reason, wait 60 seconds (`sleep 60` in Bash) and retry, up to 3 attempts.
+1. Load tools with ToolSearch: INDmoney networth_snapshot, networth_holdings, get_mf_funds_details, get_indian_stocks_details, mf_sips, indian_stocks_sips, us_stocks_sips; artifact database tools db_get, db_list, db_write. If INDmoney needs signing in again, write nothing and finish with exactly: "ACTION NEEDED: INDmoney needs you to sign in again (claude.ai connector settings). This week's review wasn't written." If a call fails for another reason, wait 60 seconds (`sleep 60` in Bash) and retry, up to 3 attempts.
 
 2. For each member (family_member as listed; none for "me"):
    a. networth_snapshot, and networth_holdings for MF, IND_STOCK, US_STOCK, BOND and SA.
    b. get_mf_funds_details for every MF holding's investment_code (up to 10 per call), with includes ["fund_performance"].
    c. get_indian_stocks_details with segments ["analyst"] for the 10 largest Indian stock holdings by market_value plus every holding with pnl_per below -15 (up to 10 per call, at most 30 stocks).
+   d. mf_sips, indian_stocks_sips and us_stocks_sips (active SIPs only). If one of these fails after retries, leave that part out and continue.
 
 3. Work out, per member:
    - allocation (share of total assets): Equity (Indian stocks + funds whose assetclass_l2 is equity), Multi-asset (assetclass_l2 others), Global (US stocks + global_equity funds), Gold (gold funds/ETFs PLUS bonds whose name contains "Sovereign Gold Bond"), Debt (other bonds and bond ETFs), Cash (savings accounts + liquid funds/ETFs), Other (NPS, vehicle, everything else). Note when INDmoney's "Debt" is mostly Sovereign Gold Bonds.
@@ -39,21 +40,30 @@ RULES
      • holdings down more than 25% (name, % and ₹), noting that losses can offset gains for tax and a Jan–Mar check with a CA is sensible
      • stocks trading above the analysts' mean target
      • Sovereign Gold Bonds past 5 years (early-redemption windows) — say to confirm dates and tax with a CA
+   - sips: every active SIP: name (fund or stock), kind "mf" | "stock" | "us", amount, currency ("INR", or "USD" for US wallet SIPs), frequency as returned, day (day of month it runs, from the next execution date or the start date; null if unknown), started ("YYYY-MM-DD" or null), next ("YYYY-MM-DD" next execution date if returned, else null), status (as returned, e.g. active / failed / in progress; null if not returned). sip_monthly: the INR SIPs as a monthly total (weekly × 52 ÷ 12, fortnightly × 26 ÷ 12, quarterly ÷ 3, daily × 21; monthly as is). sip_monthly_usd: the same for USD SIPs, 0 if none. Never add USD to INR.
+   - brokers: group the Indian stock holdings (IND_STOCK) and US stock holdings by their broker field: name (broker, or "Not stated" if empty), kind "Indian stocks" or "US stocks", value (sum of market_value in INR), count (holdings), pnl (sum of total_pnl in INR; null when every holding at that broker has total_pnl 0, which means INDmoney gets no purchase prices from that broker).
+   - more review items, alongside the checks above:
+     • a SIP going into a fund INDmoney tags "Bad" or ranks in the bottom quarter, or into a Regular plan (the amount going in each month)
+     • a SIP whose status shows a failed or missed instalment
+     • stocks at a broker where INDmoney reports no gains or losses (pnl null): their value, and that gains, losses and tax loss checks can't be seen for them in INDmoney
    - funds table (all funds): name, value, INDmoney rank and tag, expense ratio, 3Y return, category 3Y return (or benchmark if category is 0).
    - stocks table (the stocks you fetched): name, gain/loss % (null when invested is 0 or unknown), analyst count, buy %, gap to mean target %.
 
 4. Compare with the previous review: db_list the "reviews" collection on dashboard {{SLUG}}, take the latest document before today. Mark each item "new" or "ongoing" (same subject), and list subjects that disappeared as "resolved" (short strings).
 
 5. Write ONE document to path "reviews/<today YYYY-MM-DD, Asia/Kolkata>" with db_write op "set" (use ifVersion if it already exists):
-   {"date", "generated_at": now ISO +05:30, "version": "1.0",
+   {"date", "generated_at": now ISO +05:30, "version": "1.1",
     "members": { "<id>": {
        "summary": "one or two sentences",
        "net_worth": number, "assets": number, "liabilities": number,
        "allocation": [{"label", "value", "share"}],            // share as a percentage number
-       "items": [{"title", "detail", "impact": number|null, "kind": "money"|"fund"|"cost"|"overlap"|"concentration"|"cash"|"loss"|"stock"|"gold"|"allocation", "severity": "high"|"medium"|"low", "status": "new"|"ongoing"}],
+       "items": [{"title", "detail", "impact": number|null, "kind": "money"|"fund"|"cost"|"overlap"|"concentration"|"cash"|"loss"|"stock"|"gold"|"allocation"|"sip"|"broker", "severity": "high"|"medium"|"low", "status": "new"|"ongoing"}],
        "resolved": ["..."],
        "funds": [{"name", "value", "rank", "tag", "cost", "r3y", "cat3y"}],
-       "stocks": [{"name", "pnl_pct", "analysts", "buy_pct", "upside"}]
+       "stocks": [{"name", "pnl_pct", "analysts", "buy_pct", "upside"}],
+       "sips": [{"name", "kind", "amount", "currency", "frequency", "day", "started", "next", "status"}],
+       "sip_monthly": number, "sip_monthly_usd": number,
+       "brokers": [{"name", "kind", "value", "count", "pnl": number|null}]
     } } }
    Keep the document under 200 KB. Write nothing else in the database.
 

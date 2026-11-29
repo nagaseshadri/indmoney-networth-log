@@ -15,6 +15,7 @@ Install and update guide: [nagarajanseshadri.com/networth-log](https://nagarajan
 - **Bank accounts**: each savings account's balance and change, so you can see which one moved.
 - **A day-by-day ledger** of values as INDmoney reported them each morning, with **+** to expand "Other assets" and ⓘ notes on the columns.
 - **Weekly review (optional)**: every Sunday, a short review of your real allocation (gold bonds counted as gold), funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Observations, not advice.
+- **SIPs and brokers**: every active SIP with the monthly total, and which broker holds your stocks, refreshed by the weekly review.
 - **Missed-day warnings**: the status line turns red if a morning wasn't logged, for example because your INDmoney sign-in expired.
 - **A daily scheduled task** that runs in the cloud at 8:40 am IST, so your computer and phone can be off. Its summary flags big bank-balance moves and any credit card dues.
 - **Updates that come to you**: the dashboard updates itself; rare task changes take one click and one paste.
@@ -54,6 +55,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.6.0**: your SIPs (with the monthly total) and where your stocks are held, by broker, added to the weekly review and shown in the dashboard.
 - **1.5.1**: a "New: weekly review" banner at the top of the dashboard, and setup runs your first review straight away.
 - **1.5.0**: optional weekly review every Sunday, shown in the dashboard. Already on 1.3+? Your dashboard shows a "Copy setup message" card: paste it into Claude to turn it on.
 - **1.4.0**: pick the date range for the chart and table: 3 months (default), 6 months, 1, 2, 3 or 5 years, or custom dates. Arrives automatically on 1.3+ dashboards.

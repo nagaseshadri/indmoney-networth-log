@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.5.1">
+<meta name="nwlog-version" content="1.6.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,7 @@ tbody tr:hover{background:var(--card)}
 .rv .lab{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px}
 .rv-res{font-size:14px;color:var(--up);margin:0 0 12px}
 .rv details{margin:8px 0;max-width:1000px}.rv summary{cursor:pointer;font-weight:700;font-size:15px;padding:6px 0}
+td.tl,th.tl{text-align:left}td.tl .rv-tag{margin-left:8px}
 .rv-inv{border:1px dashed var(--line);border-radius:8px;padding:16px 18px;max-width:760px}
 .rv-inv p{margin:0 0 10px}
 .rv-inv button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
@@ -130,9 +131,9 @@ tr.det:hover{background:none}
   </div>
   <div class="upd" id="newRv" role="region" aria-label="New feature" hidden>
     <span class="badge">NEW</span>
-    <div class="t1">A weekly review, every Sunday</div>
+    <div class="t1" id="newRvT">A weekly review, every Sunday</div>
     <button type="button" class="x" id="newRvX">Not now</button>
-    <div class="t2">Your real allocation, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.</div>
+    <div class="t2" id="newRvD">Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.</div>
     <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
     <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
   </div>
@@ -178,6 +179,19 @@ tr.det:hover{background:none}
   <div class="scroll"><table><thead id="bankHead"></thead><tbody id="bankBody"></tbody></table></div>
 </div></section>
 
+<section class="band" style="padding-top:0" id="sipBand" hidden><div class="wrap">
+  <h2>SIPs</h2>
+  <p class="sub" style="margin-bottom:0" id="sipSub"></p>
+  <div class="scroll"><table><thead id="sipHead"></thead><tbody id="sipBody"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="brkBand" hidden><div class="wrap">
+  <h2>Where your stocks are held</h2>
+  <p class="sub" style="margin-bottom:0" id="brkSub"></p>
+  <div class="scroll"><table><thead id="brkHead"></thead><tbody id="brkBody"></tbody></table></div>
+  <p class="note" id="brkNote" hidden>INDmoney gets no purchase prices from some linked brokers, so it can’t show gains or losses for stocks held there.</p>
+</div></section>
+
 <section class="band" style="padding-top:0" id="liabBand" hidden><div class="wrap">
   <h2>Loans and credit cards</h2>
   <p class="sub" style="margin-bottom:0" id="liabSub">What you owe, item by item.</p>
@@ -192,7 +206,7 @@ tr.det:hover{background:none}
   <div class="more" id="more" hidden><span id="moreTxt"></span><button type="button" id="moreBtn">Show 60 more</button><button type="button" id="allBtn">Show all</button></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.5.1 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.6.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -452,7 +466,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.5.1', TASK_VERSION = '1.3.0';
+const APP_VERSION = '1.6.0', TASK_VERSION = '1.3.0';
 const WHATS_NEW = 'Your dashboard now updates itself, and the morning task saves everything INDmoney reports, so future features need no steps from you.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -530,7 +544,7 @@ function buildTabs(){
   nav.hidden = list.length < 2;
 }
 // ---- Weekly review (written each Sunday by the optional review task)
-const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.0';
+const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.1';
 let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const txt = (v, n) => typeof v === 'string' ? v.slice(0, n || 400) : '';
@@ -552,6 +566,17 @@ function reviewMessage(cfg){
 ${body}
 ----- end of weekly review prompt -----`;
 }
+function reviewUpdateMessage(cfg){
+  const m = reviewMessage(cfg), i = m.indexOf('----- weekly review prompt -----');
+  const slug = /^[0-9a-f-]{36}$/i.test(String(cfg.artifact_slug || '')) ? cfg.artifact_slug : '';
+  return `Please update the weekly review of my INDmoney net worth log to version ${REVIEW_VERSION}.
+
+1. Find my scheduled task "Weekly net worth review" and replace its prompt with the text between the two marker lines below. Keep its schedule.
+2. In my "Net worth log" dashboard${slug ? ` (artifact ${slug})` : ''}, update the config/setup document: set "review" to "${REVIEW_VERSION}" (merge, keep everything else).
+3. Run the task once right away so the new sections fill in today. Tell me in one line when it's done.
+
+` + m.slice(i);
+}
 async function copyOut(text, note, ta){
   try { await navigator.clipboard.writeText(text); note.textContent = 'Copied. Now open a new chat in Claude, paste it (⌘V or Ctrl+V) and press Enter.'; note.hidden = false; ta.hidden = true; }
   catch (e) { ta.value = text; ta.hidden = false; ta.focus(); ta.select(); note.textContent = 'Copying isn’t allowed here. The message is selected below: copy it (⌘C or Ctrl+C), then paste it into a new Claude chat.'; note.hidden = false; }
@@ -559,14 +584,72 @@ async function copyOut(text, note, ta){
 function renderNewBanner(){
   const box = $('newRv');
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-review') || ''; } catch (e) {}
-  const show = members.length && dbRef && cfgNow && !cfgNow.review && !reviews.length && $('upd').hidden && hid !== REVIEW_VERSION;
+  const invite = cfgNow && !cfgNow.review && !reviews.length;
+  const update = cfgNow && typeof cfgNow.review === 'string' && newer(REVIEW_VERSION, cfgNow.review);
+  const show = members.length && dbRef && (invite || update) && $('upd').hidden && hid !== REVIEW_VERSION;
   if (!show){ box.hidden = true; return; }
-  $('newRvCopy').onclick = () => copyOut(reviewMessage(cfgNow), $('newRvMsg'), $('newRvText'));
+  $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'New in your weekly review: SIPs and brokers';
+  $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
+    : 'Your review can now list every SIP with its monthly total, show which broker holds your stocks, and flag SIPs into low-ranked or Regular-plan funds. One quick step adds it.';
+  $('newRvCopy').textContent = invite ? 'Copy setup message' : 'Copy update message';
+  $('newRvCopy').onclick = () => copyOut(invite ? reviewMessage(cfgNow) : reviewUpdateMessage(cfgNow), $('newRvMsg'), $('newRvText'));
   $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; };
   box.hidden = false;
 }
+function headRow(id, cols, left){ const h = $(id); h.textContent = ''; const r = el('tr'); cols.forEach((c, i) => r.append(el('th', i < left ? 'tl' : null, c))); h.append(r); }
+function renderExtras(){
+  const sb = $('sipBand'), bb = $('brkBand');
+  const R = reviews[0];
+  const ids = view === 'family' ? members.map(m => m.id) : [view];
+  const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
+  const P = (id) => R && R.members && R.members[id] && typeof R.members[id] === 'object' ? R.members[id] : null;
+  const fam = view === 'family' && members.length > 1;
+  const asOf = R ? 'From your weekly review on ' + fmtDate(R.date, {day:'numeric', month:'short'}) + '.' : '';
+  // SIPs
+  const sips = [], tot = {inr: 0, usd: 0}; let anySip = false;
+  ids.forEach(id => { const p = P(id); if (!p || !Array.isArray(p.sips)) return; anySip = true;
+    tot.inr += numOr(p.sip_monthly) || 0; tot.usd += numOr(p.sip_monthly_usd) || 0;
+    p.sips.filter(x => x && txt(x.name) && numOr(x.amount) !== null).slice(0, 40).forEach(x => sips.push(Object.assign({who: label(id)}, x))); });
+  if (!anySip){ sb.hidden = true; } else {
+    sb.hidden = false;
+    const kinds = {mf: 'Mutual fund', stock: 'Indian stock', us: 'US stock'};
+    $('sipSub').textContent = sips.length
+      ? `${full(tot.inr)} a month${tot.usd ? ' + $' + Math.round(tot.usd).toLocaleString('en-IN') + ' a month' : ''} across ${sips.length} SIP${sips.length > 1 ? 's' : ''}. ${asOf}`
+      : 'No active SIPs. ' + asOf;
+    headRow('sipHead', (fam ? ['Who'] : []).concat(['Fund or stock', 'Type', 'Amount', 'How often', 'Runs on', 'Since']), fam ? 3 : 2);
+    const tb = $('sipBody'); tb.textContent = '';
+    sips.sort((a, b) => Number(b.amount) - Number(a.amount)).forEach(x => { const r = el('tr');
+      if (fam) r.append(el('td', 'tl', x.who));
+      const amt = x.currency === 'USD' ? '$' + Number(x.amount).toLocaleString('en-IN') : full(Number(x.amount));
+      const d = numOr(x.day), st = txt(x.status, 30).toLowerCase();
+      const name = el('td', 'tl', txt(x.name, 90)); if (st && /fail|miss/.test(st)) name.append(el('span', 'rv-tag', st.toUpperCase()));
+      r.append(name, el('td', 'tl', kinds[x.kind] || '—'), el('td', null, amt), el('td', null, txt(x.frequency, 20).toLowerCase() || '—'),
+        el('td', null, DATE_RE.test(x.next || '') ? fmtDate(x.next, {day:'numeric', month:'short'}) : d !== null && d >= 1 && d <= 31 ? 'Day ' + d : '—'),
+        el('td', null, DATE_RE.test(x.started || '') ? fmtDate(x.started, {month:'short', year:'numeric'}) : '—'));
+      tb.append(r); });
+  }
+  // Brokers (merged by broker + kind in the family view)
+  const map = new Map(); let anyB = false;
+  ids.forEach(id => { const p = P(id); if (!p || !Array.isArray(p.brokers)) return; anyB = true;
+    p.brokers.filter(b => b && txt(b.name) && numOr(b.value) !== null).slice(0, 20).forEach(b => {
+      const k = txt(b.name, 60) + '|' + txt(b.kind, 30), o = map.get(k) || {name: txt(b.name, 60), kind: txt(b.kind, 30), value: 0, count: 0, pnl: 0, unk: false, who: new Set()};
+      o.value += Number(b.value); o.count += numOr(b.count) || 0; if (numOr(b.pnl) === null) o.unk = true; else o.pnl += Number(b.pnl); o.who.add(label(id)); map.set(k, o); }); });
+  const rows = [...map.values()].sort((a, b) => b.value - a.value);
+  if (!anyB || !rows.length){ bb.hidden = true; return; }
+  bb.hidden = false;
+  const all = rows.reduce((s, r) => s + r.value, 0);
+  $('brkSub').textContent = `${short(all)} in stocks across ${rows.length} account${rows.length > 1 ? 's' : ''}. ${asOf}`;
+  headRow('brkHead', ['Broker', 'Holds', 'Holdings', 'Value', 'Share', 'Gain or loss'].concat(fam ? ['Whose'] : []), 2);
+  const tb = $('brkBody'); tb.textContent = '';
+  rows.forEach(o => { const r = el('tr');
+    const g = o.unk ? el('td', null, 'Not reported') : el('td', o.pnl >= 0 ? 'up' : 'down', (o.pnl > 0 ? '+' : o.pnl < 0 ? '−' : '') + short(Math.abs(o.pnl)));
+    r.append(el('td', 'tl', o.name), el('td', 'tl', o.kind || '—'), el('td', null, String(o.count)), el('td', null, short(o.value)), el('td', null, (all ? o.value / all * 100 : 0).toFixed(0) + '%'), g);
+    if (fam) r.append(el('td', null, [...o.who].join(', ')));
+    tb.append(r); });
+  $('brkNote').hidden = !rows.some(o => o.unk);
+}
 function renderReview(){
-  renderNewBanner();
+  renderNewBanner(); renderExtras();
   const band = $('reviewBand'), body = $('rvBody');
   if (!members.length || !dbRef){ band.hidden = true; return; }
   band.hidden = false; body.textContent = '';
