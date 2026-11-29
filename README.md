@@ -14,6 +14,7 @@ Install and update guide: [nagarajanseshadri.com/networth-log](https://nagarajan
 - **Loans and credit cards**, one by one, with what's owed and the change since the previous day.
 - **Bank accounts**: each savings account's balance and change, so you can see which one moved.
 - **A day-by-day ledger** of values as INDmoney reported them each morning, with **+** to expand "Other assets" and ⓘ notes on the columns.
+- **Weekly review (optional)**: every Sunday, a short review of your real allocation (gold bonds counted as gold), funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Observations, not advice.
 - **Missed-day warnings**: the status line turns red if a morning wasn't logged, for example because your INDmoney sign-in expired.
 - **A daily scheduled task** that runs in the cloud at 8:40 am IST, so your computer and phone can be off. Its summary flags big bank-balance moves and any credit card dues.
 - **Updates that come to you**: the dashboard updates itself; rare task changes take one click and one paste.
@@ -53,6 +54,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.5.0**: optional weekly review every Sunday, shown in the dashboard. Already on 1.3+? Your dashboard shows a "Copy setup message" card: paste it into Claude to turn it on.
 - **1.4.0**: pick the date range for the chart and table: 3 months (default), 6 months, 1, 2, 3 or 5 years, or custom dates. Arrives automatically on 1.3+ dashboards.
 - **1.3.0**: the dashboard updates itself; the morning task saves everything INDmoney reports, so new features can use days already logged; rare task changes take one click and one paste; anonymous daily usage count.
 - **1.2.0**: loans and credit cards listed one by one; net worth with or without liabilities; bank-by-bank balances; **+** and ⓘ details in the table; big-move and card-due notes in the morning summary; update mode.

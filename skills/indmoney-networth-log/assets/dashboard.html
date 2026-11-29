@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.4.0">
+<meta name="nwlog-version" content="1.5.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +60,29 @@ tbody tr:hover{background:var(--card)}
 .upd textarea{width:100%;min-height:140px;margin-top:6px;padding:10px;border:1px solid rgba(16,20,24,.35);border-radius:6px;background:#fffbe6;color:#101418;font:13px/1.4 ui-monospace,Menlo,monospace}
 .upd .msg{margin:2px 0 0;font-weight:700}
 @media(max-width:600px){.upd{grid-template-columns:minmax(0,1fr);grid-template-areas:"badge" "t1" "btn" "t2" "t3" "t4"}.upd .badge,.upd .x{justify-self:start}}
+.rv-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 6px}
+.rv-head select{min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:14px Manrope,system-ui,sans-serif}
+.rv-person{margin:22px 0 0}.rv-person h3{font-size:18px;margin:0 0 6px}
+.rv-sum{font-size:17px;margin:0 0 14px;max-width:75ch}
+.rv-alloc{display:grid;gap:6px;margin:0 0 18px;max-width:720px}
+.rv-al{display:grid;grid-template-columns:8.5em minmax(0,1fr) 9em;gap:10px;align-items:center;font-size:14px}
+.rv-al .tr{height:10px;background:var(--card);border-radius:3px;overflow:hidden}.rv-al .tr span{display:block;height:100%;background:var(--ink);border-radius:3px}
+.rv-al .vv{text-align:right;white-space:nowrap;color:var(--mute)}.rv-al .vv b{color:var(--ink)}
+.rv-items{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px;max-width:900px}
+.rv-items li{border-left:4px solid var(--line);background:var(--card);border-radius:0 6px 6px 0;padding:10px 14px}
+.rv-items li.high{border-left-color:var(--down)}.rv-items li.medium{border-left-color:#d49b00}
+.rv-items .tt{font-weight:700;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.rv-items .dd{font-size:14px;color:var(--mute);margin-top:3px}
+.rv-tag{font-size:11px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:4px;background:var(--slab);color:var(--slabInk)}
+.rv-tag.on{background:var(--line);color:var(--ink)}
+.rv-imp{font-size:13px;font-weight:600;color:var(--mute)}
+.rv .lab{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px}
+.rv-res{font-size:14px;color:var(--up);margin:0 0 12px}
+.rv details{margin:8px 0;max-width:1000px}.rv summary{cursor:pointer;font-weight:700;font-size:15px;padding:6px 0}
+.rv-inv{border:1px dashed var(--line);border-radius:8px;padding:16px 18px;max-width:760px}
+.rv-inv p{margin:0 0 10px}
+.rv-inv button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
+.rv-inv textarea{width:100%;min-height:120px;margin-top:8px;font:13px/1.4 ui-monospace,Menlo,monospace}
 .rng{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 18px}
 .rng .lab{font-size:13px;font-weight:600;color:var(--mute);margin-right:4px}
 .rng button{min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}
@@ -129,6 +152,12 @@ tr.det:hover{background:none}
   </div>
 </div></section>
 
+<section class="band rv" style="padding-top:0" id="reviewBand" hidden><div class="wrap">
+  <div class="rv-head"><h2 style="margin:0">Weekly review</h2><span class="sub" id="rvSub" style="margin:0"></span><label id="rvPickWrap" hidden><span class="sub" style="margin:0 6px 0 0">Earlier:</span><select id="rvPick" aria-label="Choose a review"></select></label></div>
+  <div id="rvBody"></div>
+  <p class="note" id="rvNote" hidden>Observations from INDmoney data, not financial advice. Check important decisions with a SEBI-registered adviser or your CA.</p>
+</div></section>
+
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2 id="movesH">What moved</h2>
   <p class="sub" id="movesSub" style="margin-bottom:0">Change in each part of your net worth between the first and latest log.</p>
@@ -155,7 +184,7 @@ tr.det:hover{background:none}
   <div class="more" id="more" hidden><span id="moreTxt"></span><button type="button" id="moreBtn">Show 60 more</button><button type="button" id="allBtn">Show all</button></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.4.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.5.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -415,7 +444,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.4.0', TASK_VERSION = '1.3.0';
+const APP_VERSION = '1.5.0', TASK_VERSION = '1.3.0';
 const WHATS_NEW = 'Your dashboard now updates itself, and the morning task saves everything INDmoney reports, so future features need no steps from you.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -492,6 +521,115 @@ function buildTabs(){
   });
   nav.hidden = list.length < 2;
 }
+// ---- Weekly review (written each Sunday by the optional review task)
+const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.0';
+let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const txt = (v, n) => typeof v === 'string' ? v.slice(0, n || 400) : '';
+const numOr = (v) => Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null;
+function reviewMessage(cfg){
+  const mem = (Array.isArray(cfg.members) ? cfg.members : []).filter(m => m && m.id).map(m => (m.id === 'me' || !m.indmoney_name)
+    ? `- ${clip(m.id, 40)} (${clip(m.label, 40)}): no family_member`
+    : `- ${clip(m.id, 40)} (${clip(m.label, 40)}): family_member = "${clip(m.indmoney_name, 80)}"`).join('\n');
+  const slug = /^[0-9a-f-]{36}$/i.test(String(cfg.artifact_slug || '')) ? cfg.artifact_slug : '';
+  const url = /^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(String(cfg.artifact_url || '')) ? cfg.artifact_url : '';
+  const body = REVIEW_TEMPLATE.replace('{{MEMBERS}}', mem).replace(/\{\{SLUG\}\}/g, slug || '(the slug of my artifact titled "Net worth log")').replace(/\{\{URL\}\}/g, url || 'my "Net worth log" dashboard');
+  return `Please add the weekly review to my INDmoney net worth log.
+
+1. Create a scheduled task named "Weekly net worth review" that runs every Sunday at 9:36 am India time (CRON_TZ=Asia/Kolkata 36 9 * * 0), with the text between the two marker lines below as its prompt.
+2. In my "Net worth log" dashboard${slug ? ` (artifact ${slug})` : ''}, update the config/setup document: set "review" to "${REVIEW_VERSION}" (merge, keep everything else).
+3. If you can, run the new task once now so the first review appears today. Tell me in one line when it's done.
+
+----- weekly review prompt -----
+${body}
+----- end of weekly review prompt -----`;
+}
+function renderReview(){
+  const band = $('reviewBand'), body = $('rvBody');
+  if (!members.length || !dbRef){ band.hidden = true; return; }
+  band.hidden = false; body.textContent = '';
+  const pickWrap = $('rvPickWrap'), sel = $('rvPick');
+  if (!reviews.length){
+    $('rvNote').hidden = true; pickWrap.hidden = true;
+    if (cfgNow && cfgNow.review){ $('rvSub').textContent = 'The first review arrives on Sunday morning.'; return; }
+    $('rvSub').textContent = '';
+    const box = el('div', 'rv-inv');
+    box.append(el('p', null, 'Get a short review every Sunday: your real allocation, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, with the numbers behind each point.'));
+    const btn = el('button', null, 'Copy setup message'); btn.type = 'button';
+    const msg = el('p', 'note'); msg.hidden = true;
+    const ta = el('textarea'); ta.readOnly = true; ta.hidden = true; ta.setAttribute('aria-label', 'Setup message');
+    btn.addEventListener('click', async () => {
+      const m = reviewMessage(cfgNow || {members});
+      try { await navigator.clipboard.writeText(m); msg.textContent = 'Copied. Open a new chat in Claude, paste it and press Enter.'; msg.hidden = false; ta.hidden = true; }
+      catch (e) { ta.value = m; ta.hidden = false; ta.focus(); ta.select(); msg.textContent = 'Copy it from the box below, then paste it into a new Claude chat.'; msg.hidden = false; }
+    });
+    box.append(btn, msg, ta); body.append(box); return;
+  }
+  // history picker
+  if (!reviews.some(r => r.date === reviewPick)) reviewPick = reviews[0].date;
+  sel.textContent = '';
+  reviews.forEach(r => { const o = el('option', null, fmtDate(r.date, {day:'numeric', month:'short', year:'numeric'})); o.value = r.date; o.selected = r.date === reviewPick; sel.append(o); });
+  pickWrap.hidden = reviews.length < 2;
+  const R = reviews.find(r => r.date === reviewPick);
+  $('rvSub').textContent = (reviewPick === reviews[0].date ? 'Latest · ' : '') + fmtDate(R.date, {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  $('rvNote').hidden = false;
+  const ids = view === 'family' ? members.map(m => m.id) : [view];
+  let shown = 0;
+  ids.forEach(id => {
+    const P = R.members && R.members[id]; if (!P || typeof P !== 'object') return; shown++;
+    const box = el('div', 'rv-person');
+    if (view === 'family'){ const m = members.find(x => x.id === id); box.append(el('h3', null, m ? m.label : id)); }
+    if (txt(P.summary)) box.append(el('p', 'rv-sum', txt(P.summary, 500)));
+    const al = Array.isArray(P.allocation) ? P.allocation.filter(a => a && txt(a.label) && numOr(a.share) !== null).slice(0, 10) : [];
+    if (al.length){
+      const g = el('div', 'rv-alloc'); g.setAttribute('aria-label', 'Allocation');
+      const mx = Math.max(1, ...al.map(a => Number(a.share)));
+      al.forEach(a => { const r = el('div', 'rv-al'); r.append(el('span', null, txt(a.label, 30))); const t = el('span', 'tr'); const b = el('span'); b.style.width = (Number(a.share) / mx * 100).toFixed(1) + '%'; t.append(b); r.append(t);
+        const v = el('span', 'vv'); const bb = el('b', null, Number(a.share).toFixed(1) + '%'); v.append(bb, numOr(a.value) !== null ? ' · ' + short(Number(a.value)) : ''); r.append(v); g.append(r); });
+      box.append(g);
+    }
+    const items = Array.isArray(P.items) ? P.items.filter(i => i && txt(i.title)).slice(0, 8) : [];
+    if (items.length){
+      box.append(el('div', 'lab', 'Things to review'));
+      const ol = el('ol', 'rv-items');
+      items.forEach(i => { const li = el('li', ['high', 'medium', 'low'].includes(i.severity) ? i.severity : 'low');
+        const t = el('div', 'tt'); t.append(el('span', null, txt(i.title, 120)));
+        if (i.status === 'new') t.append(el('span', 'rv-tag', 'NEW')); else if (i.status === 'ongoing') t.append(el('span', 'rv-tag on', 'ONGOING'));
+        if (numOr(i.impact) !== null) t.append(el('span', 'rv-imp', short(Number(i.impact))));
+        li.append(t); if (txt(i.detail)) li.append(el('div', 'dd', txt(i.detail, 400))); ol.append(li); });
+      box.append(ol);
+    }
+    const res = Array.isArray(P.resolved) ? P.resolved.filter(x => typeof x === 'string').slice(0, 6) : [];
+    if (res.length) box.append(el('p', 'rv-res', '✓ Resolved since last review: ' + res.map(x => x.slice(0, 80)).join('; ')));
+    const funds = Array.isArray(P.funds) ? P.funds.filter(f => f && txt(f.name)).slice(0, 40) : [];
+    if (funds.length){
+      const d = el('details'); d.append(el('summary', null, `Mutual funds (${funds.length})`));
+      const w = el('div', 'scroll'), t = el('table'), h = el('tr');
+      ['Fund', 'Value', 'INDmoney rank', 'Cost', '3Y return', 'Category 3Y'].forEach(x => h.append(el('th', null, x)));
+      const th = el('thead'); th.append(h); t.append(th); const tb = el('tbody');
+      funds.forEach(f => { const r = el('tr'); r.append(el('td', null, txt(f.name, 90)), el('td', null, numOr(f.value) !== null ? short(Number(f.value)) : '—'),
+        el('td', null, [txt(f.rank, 12), txt(f.tag, 16)].filter(Boolean).join(' · ') || '—'), el('td', null, numOr(f.cost) !== null ? Number(f.cost).toFixed(2) + '%' : '—'),
+        el('td', null, numOr(f.r3y) ? Number(f.r3y).toFixed(1) + '%' : '—'), el('td', null, numOr(f.cat3y) ? Number(f.cat3y).toFixed(1) + '%' : '—')); tb.append(r); });
+      t.append(tb); w.append(t); d.append(w); box.append(d);
+    }
+    const stocks = Array.isArray(P.stocks) ? P.stocks.filter(f => f && txt(f.name)).slice(0, 40) : [];
+    if (stocks.length){
+      const d = el('details'); d.append(el('summary', null, `Stocks: analyst view (${stocks.length})`));
+      const w = el('div', 'scroll'), t = el('table'), h = el('tr');
+      ['Stock', 'Your gain/loss', 'Analysts', 'Buy %', 'Gap to target'].forEach(x => h.append(el('th', null, x)));
+      const th = el('thead'); th.append(h); t.append(th); const tb = el('tbody');
+      stocks.forEach(f => { const r = el('tr'); const pl = numOr(f.pnl_pct), up = numOr(f.upside);
+        const c1 = el('td', pl === null ? '' : pl >= 0 ? 'up' : 'down', pl === null ? '—' : (pl > 0 ? '+' : '') + pl.toFixed(1) + '%');
+        const c4 = el('td', null, up === null ? '—' : (up > 0 ? '+' : '') + up.toFixed(1) + '%');
+        r.append(el('td', null, txt(f.name, 60)), c1, el('td', null, numOr(f.analysts) !== null ? String(Number(f.analysts)) : '—'), el('td', null, numOr(f.buy_pct) !== null ? Number(f.buy_pct).toFixed(0) + '%' : '—'), c4); tb.append(r); });
+      t.append(tb); w.append(t); d.append(w); box.append(d);
+    }
+    body.append(box);
+  });
+  if (!shown) body.append(el('p', 'note', 'No review for this person in the selected week.'));
+}
+document.getElementById('rvPick').addEventListener('change', (e) => { if (DATE_RE.test(e.target.value)) { reviewPick = e.target.value; renderReview(); } });
+
 // ---- Date range (3 months by default; remembered in this browser)
 const RANGE_MONTHS = {'3m': 3, '6m': 6, '1y': 12, '2y': 24, '3y': 36, '5y': 60};
 let rangeSel = {id: '3m'};
@@ -546,6 +684,7 @@ function pick(){
   rows = fullRows.filter(r => r.date >= from && r.date <= to);
   syncRangeUI();
   render();
+  renderReview();
 }
 
 // ---- Loading: the newest 1,000 days live, older days fetched only when a long range needs them
@@ -586,7 +725,7 @@ window.addEventListener('hashchange', pick);
   db.doc('config/setup').onSnapshot((snap) => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
     const cfg = snap.exists ? snap.data() : null;
-    checkTask(cfg);
+    checkTask(cfg); cfgNow = cfg;
     const next = (cfg && Array.isArray(cfg.members) ? cfg.members : [])
       .filter(m => m && ID_RE.test(String(m.id)) && m.id !== 'family' && COL_RE.test(String(m.collection)) && typeof m.label === 'string')
       .slice(0, 8).map(m => ({id: m.id, label: m.label.slice(0, 40), collection: m.collection}));
@@ -597,6 +736,10 @@ window.addEventListener('hashchange', pick);
     members.forEach(m => { store[m.id] = []; loaded[m.id] = false; });
     buildTabs();
     dbRef = db;
+    if (!reviewSub) reviewSub = db.collection('reviews').orderBy('date', 'desc').limit(12).onSnapshot((s) => {
+      reviews = s.docs.map(d => d.data() || {}).filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && r.members && typeof r.members === 'object');
+      renderReview();
+    }, () => {});
     members.forEach(m => subs.push(db.collection(m.collection).orderBy('date', 'desc').limit(PAGE).onSnapshot((s) => {
       live[m.id] = clean(s.docs.map(d => d.data() || {}));
       if (moreOlder[m.id] === undefined) moreOlder[m.id] = s.size === PAGE;

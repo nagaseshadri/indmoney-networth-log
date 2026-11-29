@@ -16,12 +16,13 @@ ROOT = pathlib.Path(__file__).resolve().parent
 SKILL = ROOT / "skills" / "indmoney-networth-log"
 SRC = SKILL / "assets" / "dashboard.html"
 TPL = SKILL / "references" / "daily-task-prompt.md"
+RTPL = SKILL / "references" / "weekly-review-prompt.md"
 PKG = ROOT / "dashboard-package"
 CDN = "https://cdn.jsdelivr.net/npm/indmoney-networth-log@1/dist/dashboard.js"
 
 
-def task_template() -> str:
-    text = TPL.read_text()
+def task_template(path=None) -> str:
+    text = (path or TPL).read_text()
     parts = re.split(r"^---\s*$", text, maxsplit=1, flags=re.M)
     if len(parts) != 2:
         raise SystemExit("daily-task-prompt.md needs a '---' line before the prompt")
@@ -34,6 +35,8 @@ def main() -> None:
     if '"__TASK_TEMPLATE__"' not in src:
         raise SystemExit("dashboard.html must contain const TASK_TEMPLATE = \"__TASK_TEMPLATE__\";")
     filled = src.replace('"__TASK_TEMPLATE__"', json.dumps(tpl, ensure_ascii=False).replace("</", "<\\/"))
+    if '"__REVIEW_TEMPLATE__"' in filled:
+        filled = filled.replace('"__REVIEW_TEMPLATE__"', json.dumps(task_template(RTPL), ensure_ascii=False).replace("</", "<\\/"))
     version = re.search(r'name="nwlog-version" content="([\d.]+)"', src).group(1)
 
     css = re.search(r"<style>\n(.*?)</style>", filled, re.S).group(1)
@@ -88,8 +91,11 @@ body{{margin:0;font:16px/1.55 Manrope,system-ui,sans-serif;background:light-dark
       '<p>Check your internet connection and refresh. Your logged days are safe: they are stored separately and the morning task keeps saving them.</p>' +
       '<p class="muted">If this keeps happening, see https://nagarajanseshadri.com/networth-log/</p></div>';
   }};
+  // A daily tag makes the browser fetch a fresh copy at least once a day, so a new 1.x
+  // release shows up by the next day instead of whenever the browser's cache expires.
+  const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const s = document.createElement('script');
-  s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+  s.src = src + '?d=' + day; s.async = true; s.crossOrigin = 'anonymous';
   s.addEventListener('error', fail);
   document.body.appendChild(s);
   setTimeout(fail, 20000);

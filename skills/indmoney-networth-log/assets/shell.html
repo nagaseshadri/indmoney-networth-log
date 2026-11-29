@@ -28,8 +28,11 @@ body{margin:0;font:16px/1.55 Manrope,system-ui,sans-serif;background:light-dark(
       '<p>Check your internet connection and refresh. Your logged days are safe: they are stored separately and the morning task keeps saving them.</p>' +
       '<p class="muted">If this keeps happening, see https://nagarajanseshadri.com/networth-log/</p></div>';
   };
+  // A daily tag makes the browser fetch a fresh copy at least once a day, so a new 1.x
+  // release shows up by the next day instead of whenever the browser's cache expires.
+  const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   const s = document.createElement('script');
-  s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+  s.src = src + '?d=' + day; s.async = true; s.crossOrigin = 'anonymous';
   s.addEventListener('error', fail);
   document.body.appendChild(s);
   setTimeout(fail, 20000);
