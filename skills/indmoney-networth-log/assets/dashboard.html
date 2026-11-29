@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.5.0">
+<meta name="nwlog-version" content="1.5.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -128,6 +128,14 @@ tr.det:hover{background:none}
     <div class="t3"><button type="button" class="copy" id="updCopy">Copy update message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute, and your history is kept.</div>
     <div class="t4"><p class="msg" id="updMsg" role="status" hidden></p><textarea id="updText" readonly hidden aria-label="Update message"></textarea></div>
   </div>
+  <div class="upd" id="newRv" role="region" aria-label="New feature" hidden>
+    <span class="badge">NEW</span>
+    <div class="t1">A weekly review, every Sunday</div>
+    <button type="button" class="x" id="newRvX">Not now</button>
+    <div class="t2">Your real allocation, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.</div>
+    <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
+    <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
+  </div>
   <nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav>
   <p class="status" id="status">Loading your log…</p>
   <h1 id="headline">Your net worth, logged every morning</h1>
@@ -184,7 +192,7 @@ tr.det:hover{background:none}
   <div class="more" id="more" hidden><span id="moreTxt"></span><button type="button" id="moreBtn">Show 60 more</button><button type="button" id="allBtn">Show all</button></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.5.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.5.1 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -444,7 +452,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.5.0', TASK_VERSION = '1.3.0';
+const APP_VERSION = '1.5.1', TASK_VERSION = '1.3.0';
 const WHATS_NEW = 'Your dashboard now updates itself, and the morning task saves everything INDmoney reports, so future features need no steps from you.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -538,31 +546,41 @@ function reviewMessage(cfg){
 
 1. Create a scheduled task named "Weekly net worth review" that runs every Sunday at 9:36 am India time (CRON_TZ=Asia/Kolkata 36 9 * * 0), with the text between the two marker lines below as its prompt.
 2. In my "Net worth log" dashboard${slug ? ` (artifact ${slug})` : ''}, update the config/setup document: set "review" to "${REVIEW_VERSION}" (merge, keep everything else).
-3. If you can, run the new task once now so the first review appears today. Tell me in one line when it's done.
+3. Run the new task once right away, so my first review appears in the dashboard today instead of next Sunday. Tell me in one line when it's done.
 
 ----- weekly review prompt -----
 ${body}
 ----- end of weekly review prompt -----`;
 }
+async function copyOut(text, note, ta){
+  try { await navigator.clipboard.writeText(text); note.textContent = 'Copied. Now open a new chat in Claude, paste it (⌘V or Ctrl+V) and press Enter.'; note.hidden = false; ta.hidden = true; }
+  catch (e) { ta.value = text; ta.hidden = false; ta.focus(); ta.select(); note.textContent = 'Copying isn’t allowed here. The message is selected below: copy it (⌘C or Ctrl+C), then paste it into a new Claude chat.'; note.hidden = false; }
+}
+function renderNewBanner(){
+  const box = $('newRv');
+  let hid = ''; try { hid = localStorage.getItem('nwlog-hide-review') || ''; } catch (e) {}
+  const show = members.length && dbRef && cfgNow && !cfgNow.review && !reviews.length && $('upd').hidden && hid !== REVIEW_VERSION;
+  if (!show){ box.hidden = true; return; }
+  $('newRvCopy').onclick = () => copyOut(reviewMessage(cfgNow), $('newRvMsg'), $('newRvText'));
+  $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; };
+  box.hidden = false;
+}
 function renderReview(){
+  renderNewBanner();
   const band = $('reviewBand'), body = $('rvBody');
   if (!members.length || !dbRef){ band.hidden = true; return; }
   band.hidden = false; body.textContent = '';
   const pickWrap = $('rvPickWrap'), sel = $('rvPick');
   if (!reviews.length){
     $('rvNote').hidden = true; pickWrap.hidden = true;
-    if (cfgNow && cfgNow.review){ $('rvSub').textContent = 'The first review arrives on Sunday morning.'; return; }
+    if (cfgNow && cfgNow.review){ $('rvSub').textContent = 'Your first review shows here as soon as Claude runs it, and then every Sunday morning.'; return; }
     $('rvSub').textContent = '';
     const box = el('div', 'rv-inv');
     box.append(el('p', null, 'Get a short review every Sunday: your real allocation, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, with the numbers behind each point.'));
     const btn = el('button', null, 'Copy setup message'); btn.type = 'button';
     const msg = el('p', 'note'); msg.hidden = true;
     const ta = el('textarea'); ta.readOnly = true; ta.hidden = true; ta.setAttribute('aria-label', 'Setup message');
-    btn.addEventListener('click', async () => {
-      const m = reviewMessage(cfgNow || {members});
-      try { await navigator.clipboard.writeText(m); msg.textContent = 'Copied. Open a new chat in Claude, paste it and press Enter.'; msg.hidden = false; ta.hidden = true; }
-      catch (e) { ta.value = m; ta.hidden = false; ta.focus(); ta.select(); msg.textContent = 'Copy it from the box below, then paste it into a new Claude chat.'; msg.hidden = false; }
-    });
+    btn.addEventListener('click', () => copyOut(reviewMessage(cfgNow || {members}), msg, ta));
     box.append(btn, msg, ta); body.append(box); return;
   }
   // history picker
@@ -725,7 +743,7 @@ window.addEventListener('hashchange', pick);
   db.doc('config/setup').onSnapshot((snap) => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
     const cfg = snap.exists ? snap.data() : null;
-    checkTask(cfg); cfgNow = cfg;
+    checkTask(cfg); cfgNow = cfg; renderNewBanner();
     const next = (cfg && Array.isArray(cfg.members) ? cfg.members : [])
       .filter(m => m && ID_RE.test(String(m.id)) && m.id !== 'family' && COL_RE.test(String(m.collection)) && typeof m.label === 'string')
       .slice(0, 8).map(m => ({id: m.id, label: m.label.slice(0, 40), collection: m.collection}));

@@ -1,6 +1,6 @@
 {
   "name": "indmoney-networth-log",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Dashboard code for the INDmoney Net Worth Log Claude skill. Loaded by each user's private dashboard via jsDelivr.",
   "files": ["dist/dashboard.js", "dist/standalone.html"],
   "license": "MIT",

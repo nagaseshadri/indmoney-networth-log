@@ -54,6 +54,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.5.1**: a "New: weekly review" banner at the top of the dashboard, and setup runs your first review straight away.
 - **1.5.0**: optional weekly review every Sunday, shown in the dashboard. Already on 1.3+? Your dashboard shows a "Copy setup message" card: paste it into Claude to turn it on.
 - **1.4.0**: pick the date range for the chart and table: 3 months (default), 6 months, 1, 2, 3 or 5 years, or custom dates. Arrives automatically on 1.3+ dashboards.
 - **1.3.0**: the dashboard updates itself; the morning task saves everything INDmoney reports, so new features can use days already logged; rare task changes take one click and one paste; anonymous daily usage count.

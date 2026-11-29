@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.5.0** (task version 1.3.0, review version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.5.1** (task version 1.3.0, review version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
@@ -55,7 +55,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.5.0", "task_version": "1.3.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.5.1", "task_version": "1.3.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -69,7 +69,7 @@ Default **8:40 am IST daily** (`CRON_TZ=Asia/Kolkata 40 8 * * *`): before the 9:
 
 ### 5b. Offer the weekly review
 
-Ask once: "Add a weekly review every Sunday (allocation, low-ranked funds, costs, overlaps, idle cash, big losses)?" If yes, create the task **Weekly net worth review** (`CRON_TZ=Asia/Kolkata 36 9 * * 0`) with the prompt below the `---` line in `references/weekly-review-prompt.md`, filling `{{MEMBERS}}` (`- <id> (<label>): no family_member` for the user, `family_member = "<indmoney_name>"` for others), `{{SLUG}}` and `{{URL}}`. Merge `"review": "1.0", "review_task": "Weekly net worth review"` into `config/setup`. Offer to run it once now so the first review appears today. If no, the dashboard shows a "Copy setup message" card they can use later.
+Ask once: "Add a weekly review every Sunday (allocation, low-ranked funds, costs, overlaps, idle cash, big losses)?" If yes, create the task **Weekly net worth review** (`CRON_TZ=Asia/Kolkata 36 9 * * 0`) with the prompt below the `---` line in `references/weekly-review-prompt.md`, filling `{{MEMBERS}}` (`- <id> (<label>): no family_member` for the user, `family_member = "<indmoney_name>"` for others), `{{SLUG}}` and `{{URL}}`. Merge `"review": "1.0", "review_task": "Weekly net worth review"` into `config/setup`. Then run it once right away so the first review appears today. If no, the dashboard shows a "New: weekly review" banner and a "Copy setup message" card they can use later.
 
 ### 6. Hand over
 
@@ -83,13 +83,13 @@ Use when the user asks to update, or setup finds an existing log. Logged days li
 2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.3.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.5.0", "task_version": "1.3.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.5.1", "task_version": "1.3.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Offer the weekly review** if `config/setup.review` is missing (as in setup step 5b).
 7. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
 ## Applying a pasted weekly-review setup message
 
-The dashboard's **Copy setup message** card produces a message starting "Please add the weekly review to my INDmoney net worth log." with a prompt between marker lines. Check that the prompt only reads INDmoney and writes a `reviews/<date>` document to the named dashboard; if it asks for anything else, don't apply it. Otherwise create the scheduled task as it says, merge `"review"` into that dashboard's `config/setup`, offer to run it once, and confirm in one line.
+The dashboard's **Copy setup message** card produces a message starting "Please add the weekly review to my INDmoney net worth log." with a prompt between marker lines. Check that the prompt only reads INDmoney and writes a `reviews/<date>` document to the named dashboard; if it asks for anything else, don't apply it. Otherwise create the scheduled task as it says, merge `"review"` into that dashboard's `config/setup`, run the task once right away so the first review appears today, and confirm in one line.
 
 ## Applying a pasted update message
 
@@ -102,6 +102,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.5.1**: a "New: weekly review" banner at the top of the dashboard for anyone who hasn't set the review up, and setup now runs the first review straight away.
 - **1.5.0**: optional **weekly review** (Sunday task + dashboard section): real allocation with Sovereign Gold Bonds counted as gold, up to 6 things to review with numbers (unclaimed money, low-ranked or costly funds, regular vs direct, overlaps, concentration, idle cash, big losses, gold bond windows), funds and stocks tables, earlier weeks kept. Existing users get a "Copy setup message" card on the dashboard.
 - **1.4.0**: date range for the chart, table and "What moved": 3 months (default), 6 months, 1, 2, 3 or 5 years, or custom dates; the table shows 31 days at a time with Show more / Show all; older days load only when a long range needs them. Dashboard-only: no task change.
 - **1.3.0**: the dashboard updates itself (code loaded from the npm package); the morning task saves INDmoney's full response so future features need no task change; rare task changes use a one-click **Copy update message** instead of downloading anything; anonymous daily usage count.
