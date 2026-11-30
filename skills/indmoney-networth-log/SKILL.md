@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.8.0** (task version 1.3.0, review version 1.2, insurance version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.9.0** (task version 1.3.0, review version 1.2, insurance version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
@@ -55,7 +55,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.8.0", "task_version": "1.3.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.9.0", "task_version": "1.3.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -83,7 +83,7 @@ Use when the user asks to update, or setup finds an existing log. Logged days li
 2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.3.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.8.0", "task_version": "1.3.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.9.0", "task_version": "1.3.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Offer the weekly review** if `config/setup.review` is missing (as in setup step 5b).
 7. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
@@ -114,6 +114,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.9.0**: **Needs attention** box at the top (payouts waiting, premiums and renewals due or overdue, lapsed policies, high-priority review items, old credit scores) and **biggest gains and losses** (top 3 each, green and red). Ranges now start at **1 day** by default, with 1, 2 and 3 weeks and 1 month added.
 - **1.8.0**: **Where the change came from**: splits any change in net worth into market gains (by investment type) and money saved from income (added to investments, change in bank balances, loans paid down), worked out from the existing log, and flags stale bank balances. **Credit score badge** at the top right: score, band and change since last time, per family member; scores are given to Claude.
 - **1.7.0**: optional **insurance from email**: Claude finds your policies in Gmail, you confirm them, and the dashboard shows an **Insurance** section (premiums a year, known life and health cover, payouts waiting, renewals due, paid-up or lapsed policies). A switch adds policy values (value today, not maturity) to the headline net worth. The weekly review (1.2) watches new insurance emails.
 - **1.6.0**: the weekly review (version 1.1) now records every active SIP with a monthly total, and which broker holds your stocks; the dashboard shows them as **SIPs** and **Where your stocks are held** sections. It also flags SIPs into low-ranked or Regular-plan funds, failed instalments, and brokers where INDmoney can't see gains. Existing review users get a one-step update banner.

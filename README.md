@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.9.0**: a "Needs attention" box at the top, your top 3 gains and losses, and 1-day to 1-month ranges (1 day by default).
 - **1.8.0**: see where each change came from (markets vs money you saved), and a credit score badge with the change since last time.
 - **1.7.0**: insurance from email: your policies, renewals, payouts and lapses, found in Gmail and confirmed by you.
 - **1.6.0**: your SIPs (with the monthly total) and where your stocks are held, by broker, added to the weekly review and shown in the dashboard.
