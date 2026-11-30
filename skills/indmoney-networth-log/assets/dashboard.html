@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.9.0">
+<meta name="nwlog-version" content="1.10.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -20,16 +20,16 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
 h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
-.top{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:stretch}
-.slab{background:var(--slab);color:var(--slabInk);border-radius:6px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px}
+.top{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.slab{background:var(--slab);color:var(--slabInk);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .slab .lab{font-size:14px;font-weight:600}
-.slab .big{font-size:clamp(34px,5vw,48px);font-weight:800;line-height:1;white-space:nowrap}
+.slab .big{font-size:clamp(30px,4vw,38px);font-weight:800;line-height:1;white-space:nowrap}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
 .kv dt{font-weight:500}.kv dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:7px 10px;border-radius:5px;white-space:nowrap;opacity:0;transform:translate(-50%,-115%);transition:opacity .12s}
 .tip b{display:block;font-size:15px}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
@@ -116,6 +116,15 @@ tr.det:hover{background:none}
 .dl{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content);gap:4px 28px;margin:0;padding:8px 0 0 calc(32px + 6px);border-left:2px solid var(--line);margin-left:15px;font-size:14px}
 .dl dt{padding-left:12px}.dl dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .dl .sub2{padding-left:32px;color:var(--mute);font-weight:400}.dl dd.sub2{color:var(--mute);font-weight:400}
+.folds{margin-top:8px}
+section.fold{padding-top:0!important;padding-bottom:0!important}section.fold .wrap{border-top:1px solid var(--line);padding-top:8px;padding-bottom:8px}section.fold.open .wrap{padding-bottom:20px}
+.fhead{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;cursor:pointer;user-select:none;margin:0 -10px;padding:6px 10px;border-radius:10px;transition:background .12s}.fhead:hover{background:var(--card)}.fhead:hover .chev{border-color:var(--ink)}
+.fold-hint{margin:14px 0 0;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}.fhead h2{margin:0!important;font-size:20px}
+.fhead .chev{flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
+section.fold.open .fhead .chev{transform:rotate(90deg)}.fhead .fsum{color:var(--mute);font-size:15px;flex:1;min-width:12ch}.fhead .fsum b{color:var(--ink)}
+section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not(.fhead){display:none!important}section.fold:not(.open) .rv-head > :not(h2){display:none!important}
+.att li.more{justify-content:flex-start}.att .showall{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.gl-foot{margin:8px 0 0;font-size:14px;color:var(--mute)}
 .att{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:12px;padding:12px 16px;margin:0 0 16px;background:var(--card)}
 .att-h{display:flex;align-items:center;gap:8px;color:var(--warn);margin-bottom:6px}.att-h b{color:var(--ink)}
 .att ul{list-style:none;margin:0;padding:0}.att li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.att li:first-child{border-top:0}
@@ -126,8 +135,9 @@ tr.det:hover{background:none}
 .gl-col{border:1px solid var(--line);border-radius:12px;padding:12px 16px}.gl-col.gu{border-top:4px solid var(--up)}.gl-col.gd{border-top:4px solid var(--down)}
 .gl-t{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:4px}.gl-col.gu .gl-t{color:var(--up)}.gl-col.gd .gl-t{color:var(--down)}
 .gl ol{list-style:none;margin:0;padding:0}.gl li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}.gl li:first-child{border-top:0}.gl li b{white-space:nowrap}.gl-col.gu li b{color:var(--up)}.gl-col.gd li b{color:var(--down)}.gl li.none{color:var(--mute);font-size:14px}
-.toprow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:0 0 18px}.toprow .tabs{margin:0}
-.csw{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.toprow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:0 0 14px}.toprow:empty,.toprow:has(> .tabs[hidden]:only-child){display:none}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 24px;margin-top:4px}.hero-l{flex:1 1 420px;min-width:0}.hero .sub{margin-bottom:12px}.toprow .tabs{margin:0}
+.csw{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding-top:4px}
 .cs{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:210px}
 .cs svg{flex:none}.cs .n{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.cs .l{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .cs .c{font-size:13px;margin-top:3px}.cs .c.up{color:var(--up)}.cs .c.down{color:var(--down)}.cs .c.flat{color:var(--mute)}.cs .s{font-size:12px;color:var(--mute)}.cs.stale .n{opacity:.55}
@@ -159,17 +169,18 @@ tr.det:hover{background:none}
     <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
     <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
   </div>
-  <div class="toprow"><nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav><div class="csw" id="csw" hidden></div></div>
+  <div class="toprow"><nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav></div>
   <section class="att" id="att" aria-label="Needs attention" hidden><div class="att-h"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zm0 6v6m0 3v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Needs attention</b></div><ul id="attList"></ul></section>
   <section class="gl" id="gl" aria-label="Biggest gains and losses" hidden>
     <div class="gl-h"><b id="glTitle">Biggest gains and losses</b></div>
     <div class="gl-cols"><div class="gl-col gu"><div class="gl-t"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm2 9h8.2a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18.5 9.5H14l.8-4a1.6 1.6 0 0 0-2.8-1.4L9 9v11z" fill="currentColor"/></svg>Gains</div><ol id="glUp"></ol></div>
     <div class="gl-col gd"><div class="gl-t"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9h3zm2 9h8.2a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18.5 9.5H14l.8-4a1.6 1.6 0 0 0-2.8-1.4L9 9v11z" fill="currentColor"/></svg>Losses</div><ol id="glDown"></ol></div></div>
+    <p class="gl-foot" id="glFoot" hidden></p>
     <p class="note" id="glNote"></p>
   </section>
-  <p class="status" id="status">Loading your log…</p>
+  <div class="hero"><div class="hero-l"><p class="status" id="status">Loading your log…</p>
   <h1 id="headline">Your net worth, logged every morning</h1>
-  <p class="sub" id="lede">One snapshot from INDmoney each day at about 8:40 am IST: everything owned minus loans, for each person and the family together.</p>
+  <p class="sub" id="lede">One snapshot from INDmoney each day at about 8:40 am IST: everything owned minus loans, for each person and the family together.</p></div><div class="csw" id="csw" hidden></div></div>
   <div class="rng" id="rng" role="group" aria-label="Date range"><span class="lab">Range</span><button type="button" data-r="1d" aria-pressed="true">1 day</button><button type="button" data-r="1w" aria-pressed="false">1 week</button><button type="button" data-r="2w" aria-pressed="false">2 weeks</button><button type="button" data-r="3w" aria-pressed="false">3 weeks</button><button type="button" data-r="1m" aria-pressed="false">1 month</button><button type="button" data-r="3m" aria-pressed="false">3 months</button><button type="button" data-r="6m" aria-pressed="false">6 months</button><button type="button" data-r="1y" aria-pressed="false">1 year</button><button type="button" data-r="2y" aria-pressed="false">2 years</button><button type="button" data-r="3y" aria-pressed="false">3 years</button><button type="button" data-r="5y" aria-pressed="false">5 years</button><button type="button" data-r="custom" aria-pressed="false" aria-expanded="false" aria-controls="cust">Custom…</button></div>
   <form class="cust" id="cust" hidden><label>From <input type="date" id="cFrom" required></label><label>To <input type="date" id="cTo" required></label><button type="submit" class="go">Show</button><span class="err" id="cErr" role="status"></span></form>
   <div class="top">
@@ -191,19 +202,9 @@ tr.det:hover{background:none}
   </div>
 </div></section>
 
-<section class="band rv" style="padding-top:0" id="reviewBand" hidden><div class="wrap">
-  <div class="rv-head"><h2 style="margin:0">Weekly review</h2><span class="sub" id="rvSub" style="margin:0"></span><label id="rvPickWrap" hidden><span class="sub" style="margin:0 6px 0 0">Earlier:</span><select id="rvPick" aria-label="Choose a review"></select></label></div>
-  <div id="rvBody"></div>
-  <p class="note" id="rvNote" hidden>Observations from INDmoney data, not financial advice. Check important decisions with a SEBI-registered adviser or your CA.</p>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2 id="movesH">What moved</h2>
-  <p class="sub" id="movesSub" style="margin-bottom:0">Change in each part of your net worth between the first and latest log.</p>
-  <div class="moves" id="moves"></div>
-</div></section>
-
-<section class="band" style="padding-top:0" id="srcBand" hidden><div class="wrap">
+<div class="folds">
+<section class="band" style="padding-top:0;padding-bottom:0"><div class="wrap"><p class="fold-hint" id="foldHint" hidden>▸ Click any section below to open it. Your choices are remembered.</p></div></section>
+<section data-fold="src" class="fold band" style="padding-top:0" id="srcBand" hidden><div class="wrap">
   <h2>Where the change came from</h2>
   <p class="sub" id="srcSub" style="margin-bottom:0"></p>
   <div class="src-split" id="srcSplit"></div>
@@ -211,46 +212,76 @@ tr.det:hover{background:none}
   <ul class="src-notes" id="srcNotes"></ul>
 </div></section>
 
-<section class="band" style="padding-top:0" id="banksBand" hidden><div class="wrap">
-  <h2>Bank accounts</h2>
-  <p class="sub" style="margin-bottom:0" id="banksSub">Savings balance in each account, so you can see which one moved.</p>
-  <div class="scroll"><table><thead id="bankHead"></thead><tbody id="bankBody"></tbody></table></div>
+<section data-fold="moved" class="fold band" style="padding-top:0"><div class="wrap">
+  <h2 id="movesH">What moved</h2>
+  <p class="sub" id="movesSub" style="margin-bottom:0">Change in each part of your net worth between the first and latest log.</p>
+  <div class="moves" id="moves"></div>
 </div></section>
 
-<section class="band" style="padding-top:0" id="sipBand" hidden><div class="wrap">
+<section data-fold="review" class="fold band rv" style="padding-top:0" id="reviewBand" hidden><div class="wrap">
+  <div class="rv-head"><h2 style="margin:0">Weekly review</h2><span class="sub" id="rvSub" style="margin:0"></span><label id="rvPickWrap" hidden><span class="sub" style="margin:0 6px 0 0">Earlier:</span><select id="rvPick" aria-label="Choose a review"></select></label></div>
+  <div id="rvBody"></div>
+  <p class="note" id="rvNote" hidden>Observations from INDmoney data, not financial advice. Check important decisions with a SEBI-registered adviser or your CA.</p>
+</div></section>
+
+<section data-fold="ins" class="fold band rv" style="padding-top:0" id="insBand" hidden><div class="wrap">
+  <h2>Insurance</h2>
+  <p class="sub" style="margin-bottom:12px" id="insSub"></p>
+  <div id="insBody"></div>
+</div></section>
+
+<section data-fold="sips" class="fold band" style="padding-top:0" id="sipBand" hidden><div class="wrap">
   <h2>SIPs</h2>
   <p class="sub" style="margin-bottom:0" id="sipSub"></p>
   <div class="scroll"><table><thead id="sipHead"></thead><tbody id="sipBody"></tbody></table></div>
 </div></section>
 
-<section class="band" style="padding-top:0" id="brkBand" hidden><div class="wrap">
+<section data-fold="brokers" class="fold band" style="padding-top:0" id="brkBand" hidden><div class="wrap">
   <h2>Where your stocks are held</h2>
   <p class="sub" style="margin-bottom:0" id="brkSub"></p>
   <div class="scroll"><table><thead id="brkHead"></thead><tbody id="brkBody"></tbody></table></div>
   <p class="note" id="brkNote" hidden>INDmoney gets no purchase prices from some linked brokers, so it can’t show gains or losses for stocks held there.</p>
 </div></section>
 
-<section class="band rv" style="padding-top:0" id="insBand" hidden><div class="wrap">
-  <h2>Insurance</h2>
-  <p class="sub" style="margin-bottom:12px" id="insSub"></p>
-  <div id="insBody"></div>
+<section data-fold="banks" class="fold band" style="padding-top:0" id="banksBand" hidden><div class="wrap">
+  <h2>Bank accounts</h2>
+  <p class="sub" style="margin-bottom:0" id="banksSub">Savings balance in each account, so you can see which one moved.</p>
+  <div class="scroll"><table><thead id="bankHead"></thead><tbody id="bankBody"></tbody></table></div>
 </div></section>
 
-<section class="band" style="padding-top:0" id="liabBand" hidden><div class="wrap">
+<section data-fold="liab" class="fold band" style="padding-top:0" id="liabBand" hidden><div class="wrap">
   <h2>Loans and credit cards</h2>
   <p class="sub" style="margin-bottom:0" id="liabSub">What you owe, item by item.</p>
   <div class="scroll"><table><thead id="liabHead"></thead><tbody id="liabBody"></tbody></table></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section data-fold="log" class="fold band" style="padding-top:0"><div class="wrap">
   <h2>Day by day</h2>
   <p class="sub" style="margin-bottom:0" id="tblSub">Values as INDmoney reported them that morning.</p>
   <p class="colnote" id="colNote" role="status" hidden></p>
   <div class="scroll"><table id="tbl"><thead><tr><th>Date</th><th>Net worth<button type="button" class="info" data-k="nw" aria-expanded="false" aria-controls="colNote" aria-label="What net worth means">i</button></th><th>Day change<button type="button" class="info" data-k="dc" aria-expanded="false" aria-controls="colNote" aria-label="What day change means">i</button></th><th>Mutual funds</th><th>Bonds</th><th>Indian stocks</th><th>US stocks<button type="button" class="info" data-k="us" aria-expanded="false" aria-controls="colNote" aria-label="What US stocks means">i</button></th><th>Other assets<button type="button" class="info" data-k="oa" aria-expanded="false" aria-controls="colNote" aria-label="What other assets means">i</button></th><th>Liabilities<button type="button" class="info" data-k="ln" aria-expanded="false" aria-controls="colNote" aria-label="What liabilities means">i</button></th></tr></thead><tbody id="tbody"></tbody></table></div>
   <div class="more" id="more" hidden><span id="moreTxt"></span><button type="button" id="moreBtn">Show 60 more</button><button type="button" id="allBtn">Show all</button></div>
 </div></section>
+</div>
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.9.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.10.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -273,7 +304,7 @@ const pct = (v, base) => base ? Math.abs((v/base)*100).toFixed(2) + '%' : '';
 const fmtDate = (d, opt) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', opt || {day:'numeric', month:'short'});
 function setDelta(el, v){ el.textContent = signed(v); }
 
-let rows = [], fullRows = [], basis = 'net', tableLimit = 31, incIns = false;
+let rows = [], fullRows = [], basis = 'net', tableLimit = 31, incIns = false, attAll = false;
 try { incIns = localStorage.getItem('nwlog-ins') === '1'; } catch (e) {}
 let insValueFor = () => ({value: 0, count: 0});
 const val = (r) => basis === 'gross' ? r.assets : r.net_worth;
@@ -410,6 +441,13 @@ function render(){
   renderSources(F, L, n);
   renderCredit();
   renderTop();
+  { const mvs = PARTS.map(([k, name, sign]) => ({name, d: sign * (num(L[k]) - num(F[k]))})).filter(o => Math.abs(o.d) >= 1).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    setSum('moved', n > 1 && mvs.length ? 'Biggest: ' + esc(mvs[0].name) + ' <b>' + signed(mvs[0].d) + '</b>' + (mvs[1] ? ' · ' + esc(mvs[1].name) + ' <b>' + signed(mvs[1].d) + '</b>' : '') : 'No change yet');
+    const acc = L.accts ? L.accts.length : 0;
+    setSum('banks', '<b>' + short(num(L.sa)) + '</b>' + (acc ? ' in ' + acc + ' account' + (acc > 1 ? 's' : '') : ''));
+    const lc = (L.loans ? L.loans.length : 0) + (L.cards ? L.cards.filter(c => c.bal > 0).length : 0);
+    setSum('liab', num(L.liabilities) ? '<b>' + short(num(L.liabilities)) + '</b> owed' + (lc ? ' across ' + lc + (lc > 1 ? ' items' : ' item') : '') : 'Nothing owed');
+    setSum('log', n + ' day' + (n > 1 ? 's' : '') + ' in this range'); }
   renderBanks();
   renderLiab();
   draw();
@@ -463,12 +501,12 @@ function changeParts(F, L){
   const G = F.gain ? F : rows.find(r => r.gain && r.date >= F.date && r.date < L.date);
   if (G && L.gain){
     Object.keys(Object.assign({}, G.gain, L.gain)).forEach(k => { if (k === 'SA' || k === 'VEHICLE' || k === 'US_STOCK_WALLET') return; const v = (L.gain[k] || 0) - (G.gain[k] || 0); if (Math.abs(v) >= 1) out.push({name: (GAIN_NAMES[k] || k) + ' (market)', v}); });
-    const paid = -(num(L.liabilities) - num(F.liabilities)); if (Math.abs(paid) >= 1) out.push({name: paid > 0 ? 'Loans paid down' : 'Loans and card dues went up', v: paid});
-    const bank = num(L.sa) - num(F.sa); if (Math.abs(bank) >= 1) out.push({name: 'Bank balances', v: bank});
+    const paid = -(num(L.liabilities) - num(F.liabilities)); if (Math.abs(paid) >= 1) out.push({kind: 'move', name: paid > 0 ? 'Loan balance down' : 'Loans and card dues up', v: paid});
+    const bank = num(L.sa) - num(F.sa); if (Math.abs(bank) >= 1) out.push({kind: 'move', name: 'Bank balances', v: bank});
     const veh = num(L.vehicle) - num(F.vehicle); if (Math.abs(veh) >= 1) out.push({name: 'Vehicle value', v: veh});
     return {parts: out, detailed: true, from: G === F ? '' : G.date};
   }
-  PARTS.forEach(([k, name, sign]) => { const v = sign * (num(L[k]) - num(F[k])); if (Math.abs(v) >= 1) out.push({name: name + (sign < 0 ? ' paid down' : ''), v}); });
+  PARTS.forEach(([k, name, sign]) => { const v = sign * (num(L[k]) - num(F[k])); if (Math.abs(v) >= 1) out.push({kind: sign < 0 || k === 'sa' ? 'move' : '', name: name + (sign < 0 ? ' paid down' : ''), v}); });
   return {parts: out, detailed: false, from: ''};
 }
 function renderTop(){
@@ -479,12 +517,21 @@ function renderTop(){
   if (!L2 || !F){ gl.hidden = true; } else {
     gl.hidden = false;
     const {parts, detailed, from} = changeParts(F, L2);
-    const up = parts.filter(o => o.v > 0).sort((a, b) => b.v - a.v).slice(0, 3), dn = parts.filter(o => o.v < 0).sort((a, b) => a.v - b.v).slice(0, 3);
+    const moved = parts.filter(o => o.kind === 'move'); const mk = parts.filter(o => o.kind !== 'move');
+    const up = mk.filter(o => o.v > 0).sort((a, b) => b.v - a.v).slice(0, 3), dn = mk.filter(o => o.v < 0).sort((a, b) => a.v - b.v).slice(0, 3);
     const fill = (ol, list, none) => { ol.textContent = ''; if (!list.length){ ol.append(el('li', 'none', none)); return; } list.forEach(o => { const li = el('li'); li.append(el('span', null, o.name), el('b', null, signed(o.v))); ol.append(li); }); };
-    fill($('glUp'), up, 'No gains in this period'); fill($('glDown'), dn, 'No losses in this period');
+    fill($('glUp'), up, 'No market gains in this period'); fill($('glDown'), dn, 'No market losses in this period');
+    const foot = $('glFoot');
+    if (moved.length){
+      let staleBank = false; { const tail = fullRows.slice(-4); staleBank = tail.length >= 3 && tail.every(r => Math.abs(num(r.sa) - num(tail[0].sa)) < 1); }
+      foot.textContent = 'Not counted as gains or losses: ' + moved.map(o => `${o.name.toLowerCase()} ${signed(o.v)}`).join(', ') + '. This is money moving between your bank and your loans (an EMI, say), not money earned or lost.' + (staleBank && moved.some(o => o.name === 'Loan balance down') ? ' Your bank balances haven’t refreshed lately, so the money leaving your bank doesn’t show yet.' : '');
+      foot.hidden = false;
+    } else foot.hidden = true;
     const fy = {day: 'numeric', month: 'short'};
     $('glTitle').textContent = `Biggest gains and losses, ${fmtDate(F.date, fy)} to ${fmtDate(L2.date, fy)}`;
-    $('glNote').textContent = (detailed ? '“Market” means the change in value beyond what you put in. Money moved between your own accounts isn’t counted.' : 'Your log has no investment detail for this period, so these are plain changes in each part, including money you added.') + (from ? ` Market figures start on ${fmtDate(from, fy)}, the first log with that detail.` : '');
+    $('glTitle').title = '“Market” means the change in value beyond what you put in. Money moved between your own accounts isn’t counted.';
+    const gn = (detailed ? '' : 'Your log has no investment detail for this period, so these are plain changes in each part, including money you added.') + (from ? ` Market figures start on ${fmtDate(from, fy)}, the first log with that detail.` : '');
+    $('glNote').textContent = gn.trim(); $('glNote').hidden = !gn.trim();
   }
   // needs attention
   const att = $('att'), ul = $('attList'); ul.textContent = '';
@@ -509,10 +556,29 @@ function renderTop(){
     if (list.length && days(list[0].date) < -60) items.push({rank: 9, tag: 'Update', cls: 'info', t: 'Credit score is over 2 months old' + who(id), s: 'Check it in your CIBIL, Experian or bank app and tell Claude the new number.', amt: null}); });
   items.sort((a, b) => a.rank - b.rank);
   if (!items.length){ att.hidden = true; return; }
-  items.slice(0, 5).forEach(it => { const li = el('li'); li.append(el('span', 'tag' + (it.cls ? ' ' + it.cls : ''), it.tag)); const w = el('span', 'w', it.t); if (it.s) w.append(el('small', null, it.s)); li.append(w); if (it.amt !== null && it.amt !== undefined) li.append(el('span', 'amt', short(Math.abs(it.amt)))); ul.append(li); });
-  if (items.length > 5) ul.append(el('li', null, `+${items.length - 5} more below, in Insurance and the weekly review.`));
+  const lim = attAll ? items.length : 3;
+  items.slice(0, lim).forEach(it => { const li = el('li'); li.append(el('span', 'tag' + (it.cls ? ' ' + it.cls : ''), it.tag)); const w = el('span', 'w', it.t); if (it.s) w.append(el('small', null, it.s)); li.append(w); if (it.amt !== null && it.amt !== undefined) li.append(el('span', 'amt', short(Math.abs(it.amt)))); ul.append(li); });
+  if (items.length > 3){ const li = el('li', 'more'); const b = el('button', 'showall', attAll ? 'Show fewer' : `Show all ${items.length}`); b.type = 'button'; b.addEventListener('click', () => { attAll = !attAll; renderTop(); }); li.append(b); ul.append(li); }
   att.hidden = false;
 }
+let foldState = {};
+try { foldState = JSON.parse(localStorage.getItem('nwlog-fold') || '{}') || {}; } catch (e) { foldState = {}; }
+function setupFolds(){
+  document.querySelectorAll('section.fold').forEach(sec => {
+    const key = sec.dataset.fold, wrap = sec.querySelector('.wrap'); if (!wrap || wrap.querySelector('.fhead')) return;
+    const head = wrap.querySelector('.rv-head') || wrap.querySelector('h2');
+    const fh = el('div', 'fhead'); wrap.insertBefore(fh, head); fh.append(head);
+    if (head.tagName !== 'H2'){ head.style.flex = '0 1 auto'; }
+    const btn = el('button', 'chev'); btn.type = 'button'; btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    fh.insertBefore(btn, head);
+    const sum = el('span', 'fsum'); sum.id = 'sum-' + key; fh.append(sum);
+    const apply = () => { const open = !!foldState[key]; sec.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + (sec.querySelector('h2') ? sec.querySelector('h2').textContent : key)); };
+    fh.addEventListener('click', (e) => { if (e.target.closest('select, label, a, input')) return; foldState[key] = !foldState[key]; foldState._seen = 1; const hn = $('foldHint'); if (hn) hn.hidden = true; try { localStorage.setItem('nwlog-fold', JSON.stringify(foldState)); } catch (er) {} apply(); });
+    apply();
+  });
+}
+{ const hn = document.getElementById('foldHint'); if (hn && !foldState._seen) hn.hidden = false; }
+function setSum(key, html){ const e = document.getElementById('sum-' + key); if (e) e.innerHTML = html; }
 const GAIN_NAMES = {MF: 'Mutual funds', STOCK: 'Indian stocks', BOND: 'Bonds and gold bonds', US_STOCK: 'US stocks', NPS: 'NPS', CRYPTO: 'Crypto'};
 function renderSources(F, L, n){
   const band = $('srcBand');
@@ -538,6 +604,7 @@ function renderSources(F, L, n){
   const max = Math.max(1, ...lines.map(o => Math.abs(o[1])));
   $('srcMoves').innerHTML = lines.map(([name, v, sub]) => { const w = (Math.abs(v) / max * 50).toFixed(2), left = v >= 0 ? 50 : 50 - w;
     return `<div class="mv${sub ? ' subrow' : ''}"><span>${esc(name)}</span><span class="track"><span class="axis"></span><span class="bar" style="left:${left}%;width:${w}%;background:var(${v >= 0 ? '--up' : '--down'})"></span></span><span class="val ${v >= 0 ? 'up' : 'down'}">${signed(v)}</span></div>`; }).join('');
+  setSum('src', '<b class="' + (market >= 0 ? 'up' : 'down') + '">' + signed(market) + '</b> markets · <b class="' + (saved >= 0 ? 'up' : 'down') + '">' + signed(saved) + '</b> saved from income');
   const notes = [];
   if (L.gain && G0 && G0 !== F) notes.push(`The split of market gains by investment type starts on ${fmtDate(G0.date, fy)}, the first log with that detail, so it adds up to less than the total.`);
   // stale bank balances: unchanged over the last 3+ logged days while other values moved
@@ -652,7 +719,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.9.0', TASK_VERSION = '1.3.0';
+const APP_VERSION = '1.10.0', TASK_VERSION = '1.3.0';
 const WHATS_NEW = 'Your dashboard now updates itself, and the morning task saves everything INDmoney reports, so future features need no steps from you.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -834,6 +901,8 @@ function renderInsurance(){
     if (pr !== null && f !== undefined) yearly += pr * f; else if (p.status !== 'paid-up' && p.status !== 'matured') unknownPrem++;
     const c = numOr(p.cover); if (c !== null && p.status !== 'matured'){ if (['term', 'savings', 'ulip', 'endowment'].includes(p.type)) life += c; else if (['health', 'group-health'].includes(p.type)) health += c; } });
   const latest = ps.map(p => txt(p.updated, 30)).filter(Boolean).sort().pop();
+  { const pay = ps.filter(p => p.status === 'payout-pending').length, soon = ps.filter(p => { const d0 = DATE_RE.test(p.next_due || '') ? p.next_due : DATE_RE.test(p.expiry || '') ? p.expiry : ''; if (!d0 || p.status === 'paid-up' || p.status === 'matured') return false; const dd = days(d0); return dd >= 0 && dd <= 30; }).length;
+    setSum('ins', ps.length + ' polic' + (ps.length > 1 ? 'ies' : 'y') + (pay ? ' · <b class="down">' + pay + ' payout waiting</b>' : '') + (soon ? ' · <b>' + soon + ' due within 30 days</b>' : '')); }
   $('insSub').textContent = `${ps.length} polic${ps.length > 1 ? 'ies' : 'y'} from your email and documents${latest ? ', last checked ' + fmtDate(latest.slice(0, 10), {day:'numeric', month:'short'}) : ''}. Figures show only where an email, a document or you stated them. Attach policy documents in Claude to fill gaps.`;
   const sum = el('div', 'ins-sum');
   const stat = (k, v) => { const d = el('div'); d.append(el('b', null, v), k); sum.append(d); };
@@ -910,6 +979,7 @@ function renderExtras(){
   if (!anySip){ sb.hidden = true; } else {
     sb.hidden = false;
     const kinds = {mf: 'Mutual fund', stock: 'Indian stock', us: 'US stock'};
+    setSum('sips', sips.length ? '<b>' + full(tot.inr) + '</b> a month · ' + sips.length + ' SIP' + (sips.length > 1 ? 's' : '') : 'No active SIPs');
     $('sipSub').textContent = sips.length
       ? `${full(tot.inr)} a month${tot.usd ? ' + $' + Math.round(tot.usd).toLocaleString('en-IN') + ' a month' : ''} across ${sips.length} SIP${sips.length > 1 ? 's' : ''}. ${asOf}`
       : 'No active SIPs. ' + asOf;
@@ -935,6 +1005,7 @@ function renderExtras(){
   if (!anyB || !rows.length){ bb.hidden = true; return; }
   bb.hidden = false;
   const all = rows.reduce((s, r) => s + r.value, 0);
+  setSum('brokers', '<b>' + short(all) + '</b> across ' + rows.length + ' account' + (rows.length > 1 ? 's' : '') + (rows.some(o => o.unk) ? ' · some gains not reported' : ''));
   $('brkSub').textContent = `${short(all)} in stocks across ${rows.length} account${rows.length > 1 ? 's' : ''}. ${asOf}`;
   headRow('brkHead', ['Broker', 'Holds', 'Holdings', 'Value', 'Share', 'Gain or loss'].concat(fam ? ['Whose'] : []), 2);
   const tb = $('brkBody'); tb.textContent = '';
@@ -970,6 +1041,7 @@ function renderReview(){
   pickWrap.hidden = reviews.length < 2;
   const R = reviews.find(r => r.date === reviewPick);
   $('rvSub').textContent = (reviewPick === reviews[0].date ? 'Latest · ' : '') + fmtDate(R.date, {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+  { const cnt = (view === 'family' ? members.map(m => m.id) : [view]).reduce((a, id) => a + (R.members && R.members[id] && Array.isArray(R.members[id].items) ? R.members[id].items.length : 0), 0); setSum('review', cnt ? '<b>' + cnt + ' thing' + (cnt > 1 ? 's' : '') + ' to review</b>' : 'Nothing flagged'); }
   $('rvNote').hidden = false;
   const ids = view === 'family' ? members.map(m => m.id) : [view];
   let shown = 0;
@@ -1070,6 +1142,7 @@ document.getElementById('cust').addEventListener('submit', (e) => {
   $('cErr').textContent = '';
   setRange({id: 'custom', from: f, to: t});
 });
+setupFolds();
 document.getElementById('moreBtn').addEventListener('click', () => { tableLimit += 60; render(); });
 document.getElementById('allBtn').addEventListener('click', () => { tableLimit = Infinity; render(); });
 
