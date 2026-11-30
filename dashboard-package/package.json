@@ -1,11 +1,28 @@
 {
   "name": "indmoney-networth-log",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Dashboard code for the INDmoney Net Worth Log Claude skill. Loaded by each user's private dashboard via jsDelivr.",
-  "files": ["dist/dashboard.js", "dist/standalone.html"],
+  "files": [
+    "dist/dashboard.js",
+    "dist/standalone.html"
+  ],
   "license": "MIT",
   "author": "Nagarajan Seshadri (https://nagarajanseshadri.com)",
   "homepage": "https://nagarajanseshadri.com/networth-log/",
-  "repository": { "type": "git", "url": "git+https://github.com/nagaseshadri/indmoney-networth-log.git" },
-  "keywords": ["indmoney", "net worth", "claude", "dashboard"]
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nagaseshadri/indmoney-networth-log.git"
+  },
+  "keywords": [
+    "indmoney",
+    "net worth",
+    "claude",
+    "dashboard"
+  ],
+  "scripts": {
+    "postpublish": "node scripts/refresh-cdn.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.7.0">
+<meta name="nwlog-version" content="1.8.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE: the net worth line across the days, latest point marked, crosshair tooltip.
    COLOUR and TYPE: white, ink #101418, one warm yellow slab behind the key figure; Manrope.
    LAYOUT: key figure + chart in first screen, then what moved, then the daily ledger. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#283039);--slab:#ffd84a;--slabInk:#101418;--up:light-dark(#127a52,#4cc38a);--down:light-dark(#b4410f,#f08a5d);--plot:light-dark(#101418,#eef1f4);--card:light-dark(#f6f7f9,#171c22)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#283039);--slab:#ffd84a;--slabInk:#101418;--up:light-dark(#127a52,#4cc38a);--down:light-dark(#b4410f,#f08a5d);--plot:light-dark(#101418,#eef1f4);--card:light-dark(#f6f7f9,#171c22);--warn:light-dark(#b07a00,#f2c14e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -80,6 +80,9 @@ tbody tr:hover{background:var(--card)}
 .rv-res{font-size:14px;color:var(--up);margin:0 0 12px}
 .rv details{margin:8px 0;max-width:1000px}.rv summary{cursor:pointer;font-weight:700;font-size:15px;padding:6px 0}
 td.tl,th.tl{text-align:left}
+.src-split{display:flex;flex-wrap:wrap;gap:10px 32px;margin:6px 0 14px}.src-split div{font-size:14px;color:var(--mute);max-width:34ch}.src-split b{display:block;font-size:24px}
+.mv.subrow span:first-child{padding-left:16px;color:var(--mute);font-size:14px}
+.src-notes{margin:12px 0 0;padding-left:18px;color:var(--mute);font-size:13px;max-width:80ch}.src-notes li{margin:4px 0}
 .insTog{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0 0;cursor:pointer;color:var(--mute)}.insTog input{width:18px;height:18px;accent-color:var(--ink)}
 .ins-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}.ins-sum div{font-size:14px;color:var(--mute)}.ins-sum b{display:block;font-size:22px;color:var(--ink)}
 .ins-st{font-size:12px;font-weight:800;padding:2px 7px;border-radius:4px;background:var(--card);white-space:nowrap}.ins-st.warn{background:#f6d365;color:#3a2a00}.ins-st.bad{background:var(--down);color:#fff}td.tl .rv-tag{margin-left:8px}
@@ -113,6 +116,12 @@ tr.det:hover{background:none}
 .dl{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content);gap:4px 28px;margin:0;padding:8px 0 0 calc(32px + 6px);border-left:2px solid var(--line);margin-left:15px;font-size:14px}
 .dl dt{padding-left:12px}.dl dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
 .dl .sub2{padding-left:32px;color:var(--mute);font-weight:400}.dl dd.sub2{color:var(--mute);font-weight:400}
+.toprow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin:0 0 18px}.toprow .tabs{margin:0}
+.csw{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.cs{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:210px}
+.cs svg{flex:none}.cs .n{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.cs .l{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.cs .c{font-size:13px;margin-top:3px}.cs .c.up{color:var(--up)}.cs .c.down{color:var(--down)}.cs .c.flat{color:var(--mute)}.cs .s{font-size:12px;color:var(--mute)}.cs.stale .n{opacity:.55}
+.cs.ghost{border-style:dashed;cursor:pointer;color:var(--mute);font-size:14px;background:none;font:inherit;text-align:left}.cs.ghost:hover{border-color:var(--ink);color:var(--ink)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
 .tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -140,7 +149,7 @@ tr.det:hover{background:none}
     <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
     <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
   </div>
-  <nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav>
+  <div class="toprow"><nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav><div class="csw" id="csw" hidden></div></div>
   <p class="status" id="status">Loading your log…</p>
   <h1 id="headline">Your net worth, logged every morning</h1>
   <p class="sub" id="lede">One snapshot from INDmoney each day at about 8:40 am IST: everything owned minus loans, for each person and the family together.</p>
@@ -175,6 +184,14 @@ tr.det:hover{background:none}
   <h2 id="movesH">What moved</h2>
   <p class="sub" id="movesSub" style="margin-bottom:0">Change in each part of your net worth between the first and latest log.</p>
   <div class="moves" id="moves"></div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="srcBand" hidden><div class="wrap">
+  <h2>Where the change came from</h2>
+  <p class="sub" id="srcSub" style="margin-bottom:0"></p>
+  <div class="src-split" id="srcSplit"></div>
+  <div class="moves" id="srcMoves"></div>
+  <ul class="src-notes" id="srcNotes"></ul>
 </div></section>
 
 <section class="band" style="padding-top:0" id="banksBand" hidden><div class="wrap">
@@ -216,7 +233,7 @@ tr.det:hover{background:none}
   <div class="more" id="more" hidden><span id="moreTxt"></span><button type="button" id="moreBtn">Show 60 more</button><button type="button" id="allBtn">Show all</button></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.7.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.8.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -373,9 +390,89 @@ function render(){
   $('more').hidden = n <= shown.length;
   $('moreTxt').textContent = `Showing ${shown.length} of ${n} days`;
   $('tblSub').textContent = `Values as INDmoney reported them that morning, ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})} to ${fmtDate(L.date, {day:'numeric', month:'short', year:'numeric'})}.`;
+  renderSources(F, L, n);
+  renderCredit();
   renderBanks();
   renderLiab();
   draw();
+}
+const CS_BANDS = [[750, 'Excellent', '--up'], [650, 'Good', '--up'], [550, 'Fair', '--warn'], [300, 'Needs work', '--down']];
+function csBand(v){ return CS_BANDS.find(b => v >= b[0]) || CS_BANDS[CS_BANDS.length - 1]; }
+function csGauge(v, color){
+  const t = Math.max(0, Math.min(1, (v - 300) / 600)), R = 22, cx = 26, cy = 26, a0 = Math.PI * 0.75, a1 = a0 + Math.PI * 1.5 * t, aEnd = a0 + Math.PI * 1.5;
+  const pt = (a) => `${(cx + R * Math.cos(a)).toFixed(2)} ${(cy + R * Math.sin(a)).toFixed(2)}`;
+  const arc = (from, to) => `M ${pt(from)} A ${R} ${R} 0 ${to - from > Math.PI ? 1 : 0} 1 ${pt(to)}`;
+  return `<svg width="52" height="46" viewBox="0 0 52 46" aria-hidden="true"><path d="${arc(a0, aEnd)}" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>${t > 0.005 ? `<path d="${arc(a0, a1)}" fill="none" stroke="var(${color})" stroke-width="5" stroke-linecap="round"/>` : ''}</svg>`;
+}
+function renderCredit(){
+  const box = $('csw'); if (!box) return; box.textContent = '';
+  if (!members.length || !dbRef){ box.hidden = true; return; }
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const ids = view === 'family' ? members.map(m => m.id) : [view];
+  const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
+  let shown = 0;
+  ids.forEach(id => {
+    const list = credits.filter(c => (c.member || 'me') === id).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    if (!list.length) return;
+    const L = list[list.length - 1], v = Number(L.score), bureau = txt(L.bureau, 20) || 'Credit score';
+    const prev = list.slice(0, -1).reverse().find(c => (txt(c.bureau, 20) || '') === (txt(L.bureau, 20) || ''));
+    const [, bandName, color] = csBand(v);
+    const age = Math.round((new Date(today + 'T00:00:00Z') - new Date(L.date + 'T00:00:00Z')) / 864e5);
+    const card = el('div', 'cs' + (age > 45 ? ' stale' : '')); card.setAttribute('role', 'group'); card.setAttribute('aria-label', `${bureau} score ${v}`);
+    card.title = `${bureau} ${v} on ${fmtDate(L.date, {day: 'numeric', month: 'short', year: 'numeric'})}. Bands are a general guide (300–900): 750+ excellent, 650–749 good, 550–649 fair, below 550 needs work. Tell Claude a new score to update it.`;
+    const g = el('div'); g.innerHTML = csGauge(v, color);
+    const t = el('div');
+    t.append(el('div', 'l', (view === 'family' && members.length > 1 ? label(id) + ' · ' : '') + bureau + ' · ' + bandName));
+    t.append(el('div', 'n', String(Math.round(v))));
+    if (prev){ const d = v - Number(prev.score), when = fmtDate(prev.date, {day: 'numeric', month: 'short'});
+      t.append(el('div', 'c ' + (d > 0 ? 'up' : d < 0 ? 'down' : 'flat'), d > 0 ? `▲ Up ${d} since ${when}` : d < 0 ? `▼ Down ${-d} since ${when}` : `No change since ${when}`)); }
+    else t.append(el('div', 'c flat', 'First score logged'));
+    t.append(el('div', 's', age > 45 ? `As of ${fmtDate(L.date, {day: 'numeric', month: 'short'})} · time to update` : `As of ${fmtDate(L.date, {day: 'numeric', month: 'short'})}`));
+    card.append(g, t); box.append(card); shown++;
+  });
+  if (!shown){
+    const b = el('button', 'cs ghost', '+ Track your credit score'); b.type = 'button';
+    b.title = 'Copies a message to paste into Claude with your latest score';
+    const msg = 'Please add my credit score to my INDmoney net worth log: score ___, from CIBIL / Experian / CRIF (pick one), checked on ' + fmtDate(today, {day: 'numeric', month: 'short', year: 'numeric'}) + '.';
+    b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(msg); b.textContent = 'Copied: paste it into Claude and fill in your score'; } catch (e) { b.textContent = 'Tell Claude: “My CIBIL score is ___”'; } });
+    box.append(b);
+  }
+  box.hidden = false;
+}
+const GAIN_NAMES = {MF: 'Mutual funds', STOCK: 'Indian stocks', BOND: 'Bonds and gold bonds', US_STOCK: 'US stocks', NPS: 'NPS', CRYPTO: 'Crypto'};
+function renderSources(F, L, n){
+  const band = $('srcBand');
+  if (n < 2 || !F.invested || !L.invested){ band.hidden = true; return; }
+  band.hidden = false;
+  const fy = rows.length && (L.date.slice(0, 4) !== F.date.slice(0, 4) || (new Date(L.date) - new Date(F.date)) > 300 * 864e5) ? {day: 'numeric', month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'};
+  const d = (k) => num(L[k]) - num(F[k]);
+  const market = (num(L.assets) - num(L.invested)) - (num(F.assets) - num(F.invested));
+  const bank = d('sa'), vehicle = d('vehicle'), paid = -d('liabilities');
+  const added = d('invested') - bank - vehicle;
+  const saved = added + bank + paid, total = d('net_worth');
+  $('srcSub').textContent = `Your net worth changed ${signed(total)} from ${fmtDate(F.date, fy)} to ${fmtDate(L.date, fy)}. Here it is split into what the markets did and what you saved.`;
+  const sp = $('srcSplit'); sp.textContent = '';
+  const stat = (v, k, t) => { const e = el('div'); e.title = t; e.append(el('b', v >= 0 ? 'up' : 'down', signed(v)), k); sp.append(e); };
+  stat(market, 'from the markets: price and NAV moves on what you hold', 'Change in value beyond what you put in');
+  stat(saved, 'saved from income: salary, interest, dividends and cashback, less spending', 'Shows up as more invested, more in the bank, or less owed');
+  if (Math.abs(vehicle) >= 1) stat(vehicle, 'vehicle value', 'Change in the value INDmoney gives your vehicle');
+  const lines = [['Market gains', market, false]];
+  const G0 = F.gain ? F : rows.find(r => r.gain && r.date < L.date);
+  if (L.gain && G0){ Object.keys(Object.assign({}, G0.gain, L.gain)).map(k => [k, (L.gain[k] || 0) - (G0.gain[k] || 0)]).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).forEach(([k, v]) => lines.push([GAIN_NAMES[k] || k, v, true])); }
+  lines.push(['Saved from income', saved, false], ['Added to investments', added, true], ['Change in bank balances', bank, true], ['Loans and card dues paid down', paid, true]);
+  if (Math.abs(vehicle) >= 1) lines.push(['Vehicle value', vehicle, false]);
+  const max = Math.max(1, ...lines.map(o => Math.abs(o[1])));
+  $('srcMoves').innerHTML = lines.map(([name, v, sub]) => { const w = (Math.abs(v) / max * 50).toFixed(2), left = v >= 0 ? 50 : 50 - w;
+    return `<div class="mv${sub ? ' subrow' : ''}"><span>${esc(name)}</span><span class="track"><span class="axis"></span><span class="bar" style="left:${left}%;width:${w}%;background:var(${v >= 0 ? '--up' : '--down'})"></span></span><span class="val ${v >= 0 ? 'up' : 'down'}">${signed(v)}</span></div>`; }).join('');
+  const notes = [];
+  if (L.gain && G0 && G0 !== F) notes.push(`The split of market gains by investment type starts on ${fmtDate(G0.date, fy)}, the first log with that detail, so it adds up to less than the total.`);
+  // stale bank balances: unchanged over the last 3+ logged days while other values moved
+  const tail = rows.slice(-6); let same = 1;
+  for (let i = tail.length - 1; i > 0 && Math.abs(num(tail[i].sa) - num(tail[i - 1].sa)) < 1; i--) same++;
+  if (same >= 3 && num(L.sa) > 0) notes.push(`Your bank balances haven’t changed in the last ${same} logs. INDmoney may not have refreshed them, so recent salary credits, spending and the bank side of payments (for example a loan EMI) may not show yet.`);
+  if (num(L.stock) > 0) notes.push('Stocks at a linked broker (not bought through INDmoney) have no purchase price in INDmoney, so their price moves count under “Added to investments” instead of market gains.');
+  notes.push('Moving money between your own accounts, like bank to mutual fund or bank to loan, doesn’t change net worth. Only market moves, income and spending do.');
+  const ul = $('srcNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
 }
 const openDays = new Set();
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -481,7 +578,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.7.0', TASK_VERSION = '1.3.0';
+const APP_VERSION = '1.8.0', TASK_VERSION = '1.3.0';
 const WHATS_NEW = 'Your dashboard now updates itself, and the morning task saves everything INDmoney reports, so future features need no steps from you.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -531,6 +628,8 @@ function clean(list){
       const lst = (arr, f) => Array.isArray(arr) ? arr.slice(0, 30).map(f).filter(Boolean) : null;
       o.loans = lst(r.loans, a => a && typeof a.lender === 'string' && Number.isFinite(Number(a.balance)) ? {name: a.lender.slice(0, 60), type: typeof a.type === 'string' ? a.type.slice(0, 40) : 'Loan', bal: Number(a.balance)} : null);
       o.cards = lst(r.cards, a => a && typeof a.name === 'string' && Number.isFinite(Number(a.due)) ? {name: a.name.slice(0, 60), type: 'Credit card', bal: Number(a.due)} : null);
+      const inv = r.raw && r.raw.snapshot && Array.isArray(r.raw.snapshot.investments) ? r.raw.snapshot.investments : null;
+      if (inv){ o.gain = {}; inv.forEach(x => { if (x && typeof x.asset_type === 'string' && Number.isFinite(Number(x.current_value)) && Number.isFinite(Number(x.invested_value))) o.gain[x.asset_type.slice(0, 20)] = Number(x.current_value) - Number(x.invested_value); }); }
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
 }
@@ -541,6 +640,7 @@ function familyRows(){
     const o = {date: r.date}; FIELDS.forEach(f => { o[f] = maps.reduce((s, mp) => s + mp.get(r.date)[f], 0); });
     const all = maps.map((mp, k) => mp.get(r.date).accts ? mp.get(r.date).accts.map(a => ({name: a.name, bal: a.bal, who: members[k].label})) : null);
     if (all.some(Boolean)) o.accts = [].concat(...all.filter(Boolean));
+    if (maps.every(mp => mp.get(r.date).gain)){ o.gain = {}; maps.forEach(mp => Object.entries(mp.get(r.date).gain).forEach(([k, v]) => { o.gain[k] = (o.gain[k] || 0) + v; })); }
     ['loans', 'cards'].forEach(f => {
       const parts = maps.map((mp, k) => mp.get(r.date)[f] ? mp.get(r.date)[f].map(a => Object.assign({}, a, {who: members[k].label})) : null);
       if (parts.some(Boolean)) o[f] = [].concat(...parts.filter(Boolean));
@@ -561,7 +661,7 @@ function buildTabs(){
 // ---- Weekly review (written each Sunday by the optional review task)
 const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.2';
 const INS_TEMPLATE = "__INSURANCE_TEMPLATE__", INS_VERSION = '1.0';
-let policies = [], insSub = null;
+let policies = [], insSub = null, credits = [], creditSub = null;
 let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const txt = (v, n) => typeof v === 'string' ? v.slice(0, n || 400) : '';
@@ -772,7 +872,7 @@ function renderExtras(){
   $('brkNote').hidden = !rows.some(o => o.unk);
 }
 function renderReview(){
-  renderNewBanner(); renderExtras(); renderInsurance();
+  renderNewBanner(); renderExtras(); renderInsurance(); renderCredit();
   const band = $('reviewBand'), body = $('rvBody');
   if (!members.length || !dbRef){ band.hidden = true; return; }
   band.hidden = false; body.textContent = '';
@@ -960,6 +1060,7 @@ window.addEventListener('hashchange', pick);
     members.forEach(m => { store[m.id] = []; loaded[m.id] = false; });
     buildTabs();
     dbRef = db;
+    if (!creditSub) creditSub = db.collection('credit').limit(300).onSnapshot((s) => { credits = (s.docs || []).map(d => typeof d.data === 'function' ? d.data() : d.data).filter(c => c && DATE_RE.test(c.date || '') && Number.isFinite(Number(c.score))); renderCredit(); }, () => {});
     if (!insSub) insSub = db.collection('insurance').limit(80).onSnapshot((s) => { policies = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)); renderInsurance(); if (fullRows.length) render(); }, () => {});
     if (!reviewSub) reviewSub = db.collection('reviews').orderBy('date', 'desc').limit(12).onSnapshot((s) => {
       reviews = s.docs.map(d => d.data() || {}).filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && r.members && typeof r.members === 'object');

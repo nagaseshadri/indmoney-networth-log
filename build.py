@@ -8,7 +8,8 @@ Outputs: dashboard-package/dist/dashboard.js   npm package file, loaded by every
          skills/indmoney-networth-log/assets/shell.html  the small page published as each user's dashboard
          skills/indmoney-networth-log/assets/standalone.html  fixed copy for users who opt out of auto-updates
 
-Usage: python3 build.py   (then bump dashboard-package/package.json "version" and `npm publish`)
+Usage: python3 build.py   (then bump dashboard-package/package.json "version" and `npm publish`;
+       publishing refreshes the jsDelivr cache by itself via scripts/refresh-cdn.mjs)
 """
 import json, pathlib, re
 

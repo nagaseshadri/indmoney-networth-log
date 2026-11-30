@@ -15,6 +15,8 @@ Install and update guide: [nagarajanseshadri.com/networth-log](https://nagarajan
 - **Bank accounts**: each savings account's balance and change, so you can see which one moved.
 - **A day-by-day ledger** of values as INDmoney reported them each morning, with **+** to expand "Other assets" and ⓘ notes on the columns.
 - **Weekly review (optional)**: every Sunday, a short review of your real allocation (gold bonds counted as gold), funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Observations, not advice.
+- **Where the change came from**: any change in net worth split into market gains and money saved from income (added to investments, bank balances, loans paid down).
+- **Credit score badge (optional)**: tell Claude your CIBIL, Experian or CRIF score (or attach a screenshot) and it shows at the top with the change since last time.
 - **Insurance from email (optional)**: Claude finds your policies in Gmail (read only) and in policy documents you attach, you confirm the list, and the weekly review watches for renewals, payouts and lapses. Only the last 4 digits of policy numbers are kept. Switch the headline between net worth with and without policy values.
 - **SIPs and brokers**: every active SIP with the monthly total, and which broker holds your stocks, refreshed by the weekly review.
 - **Missed-day warnings**: the status line turns red if a morning wasn't logged, for example because your INDmoney sign-in expired.
@@ -56,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.8.0**: see where each change came from (markets vs money you saved), and a credit score badge with the change since last time.
 - **1.7.0**: insurance from email: your policies, renewals, payouts and lapses, found in Gmail and confirmed by you.
 - **1.6.0**: your SIPs (with the monthly total) and where your stocks are held, by broker, added to the weekly review and shown in the dashboard.
 - **1.5.1**: a "New: weekly review" banner at the top of the dashboard, and setup runs your first review straight away.
@@ -93,7 +96,7 @@ build.py                             # builds dashboard-package and the shell fr
 .claude-plugin/                      # plugin + marketplace files for Claude Code
 ```
 
-**Releasing:** run `python3 build.py`, bump `dashboard-package/package.json`, `npm publish` from `dashboard-package/`, and attach the new skill zip to a GitHub release. When the task prompt changes, also bump `TASK_VERSION` in `assets/dashboard.html` and the version in `daily-task-prompt.md`.
+**Releasing:** run `python3 build.py`, bump `dashboard-package/package.json`, `npm publish` from `dashboard-package/` (it then waits for jsDelivr and refreshes its cache by itself, so dashboards pick up the new version within minutes; if it says to, run the `curl` line it prints), and attach the new skill zip to a GitHub release. When the task prompt changes, also bump `TASK_VERSION` in `assets/dashboard.html` and the version in `daily-task-prompt.md`.
 
 ## Disclaimer
 
