@@ -20,7 +20,8 @@ TPL = SKILL / "references" / "daily-task-prompt.md"
 RTPL = SKILL / "references" / "weekly-review-prompt.md"
 ITPL = SKILL / "references" / "insurance-scan.md"
 PKG = ROOT / "dashboard-package"
-CDN = "https://cdn.jsdelivr.net/npm/indmoney-networth-log@1/dist/dashboard.js"
+CDN_BASE = "https://cdn.jsdelivr.net/npm/indmoney-networth-log"
+CDN = CDN_BASE + "@1/dist/dashboard.js"
 
 
 def task_template(path=None) -> str:
@@ -49,21 +50,49 @@ def main() -> None:
     body = re.search(r"<body>\n(.*?)<script>\n\{", filled, re.S).group(1)
     script = re.search(r"<script>\n\{\n(.*)\n\}\n</script>", filled, re.S).group(1)
 
+    # Self-update: before drawing, this copy asks jsDelivr for the latest 1.x version
+    # (dist/version.js, fetched with a per-minute tag so no browser or app cache can
+    # hold it for long). If a newer version exists, it loads that exact version
+    # (@x.y.z URLs never go stale) and steps aside. Gives up after 1.5 s and draws itself.
     js = (
         f"/*! INDmoney Net Worth Log dashboard v{version} | MIT | https://nagarajanseshadri.com/networth-log/ */\n"
         "(function () {\n"
         "  var root = document.getElementById('nwlog-root');\n"
         "  if (!root || root.getAttribute('data-loaded')) return;\n"
+        f"  var V = {json.dumps(version)}, PKG = {json.dumps(CDN_BASE)};\n"
+        "  var me = (document.currentScript && document.currentScript.src) || '';\n"
+        "  function start() {\n"
+        "  if (root.getAttribute('data-loaded')) return;\n"
         "  root.setAttribute('data-loaded', '1');\n"
-        f"  window.NWLOG_VERSION = {json.dumps(version)};\n"
+        "  window.NWLOG_VERSION = V;\n"
         f"  var css = {json.dumps(css)};\n"
         "  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);\n"
         f"  root.innerHTML = {json.dumps(body)};\n"
         "  {\n" + script + "\n  }\n"
+        "  }\n"
+        "  if (/@\\d+\\.\\d+\\.\\d+\\//.test(me) || window.NWLOG_CHECKED) { start(); return; }\n"
+        "  window.NWLOG_CHECKED = 1;\n"
+        "  var num = function (v) { return String(v).split('.').map(function (n) { return parseInt(n, 10) || 0; }); };\n"
+        "  var isNewer = function (a, b) { var x = num(a), y = num(b); for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };\n"
+        "  var decided = false;\n"
+        "  function decide() {\n"
+        "    if (decided) return; decided = true;\n"
+        "    var L = window.NWLOG_LATEST;\n"
+        "    if (typeof L !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(L) || !isNewer(L, V)) { start(); return; }\n"
+        "    var s = document.createElement('script');\n"
+        "    s.src = PKG + '@' + L + '/dist/dashboard.js'; s.async = true; s.crossOrigin = 'anonymous';\n"
+        "    s.onerror = start; setTimeout(start, 8000);\n"
+        "    document.body.appendChild(s);\n"
+        "  }\n"
+        "  var c = document.createElement('script');\n"
+        "  c.src = PKG + '@1/dist/version.js?t=' + Math.floor(Date.now() / 60000); c.async = true; c.crossOrigin = 'anonymous';\n"
+        "  c.onload = decide; c.onerror = decide; setTimeout(decide, 1500);\n"
+        "  document.head.appendChild(c);\n"
         "})();\n"
     )
     (PKG / "dist").mkdir(parents=True, exist_ok=True)
     (PKG / "dist" / "dashboard.js").write_text(js)
+    (PKG / "dist" / "version.js").write_text(f"window.NWLOG_LATEST = {json.dumps(version)};\n")
     (PKG / "dist" / "standalone.html").write_text(filled)
     (SKILL / "assets" / "standalone.html").write_text(filled)
 

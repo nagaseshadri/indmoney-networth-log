@@ -77,7 +77,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 - Everything is created **in your own Claude account**, under **your own INDmoney sign-in**. Your figures are never sent anywhere else.
 - The INDmoney connector is **read-only**: no trades, no transfers, no changes to your account.
 - The dashboard is **private to you** by default. Only you, the owner, can write to it, and the page itself never writes.
-- **Anonymous usage count:** each morning your task reads one small public file on nagarajanseshadri.com and sends its version, which features are on (weekly review, insurance) and a random install code. The code is made once by your task, kept in your own dashboard's settings, and isn't based on anything about you. Counts are kept per day, version and code; no names, emails, figures or IP addresses.
+- **Anonymous usage count:** each morning your task reads one small public file on nagarajanseshadri.com and sends only its version number. No install code, no names, emails, figures or IP addresses are kept. (Tasks 1.4.0–1.5.0 also sent a random install code; from task 1.6.0 it is no longer sent.)
 - **The dashboard runs this project's code**, loaded from the published npm package. Dashboard pages in Claude can't send data to other websites.
 
 ## Things to know

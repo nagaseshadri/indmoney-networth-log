@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.12.0">
+<meta name="nwlog-version" content="1.13.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -82,6 +82,7 @@ tbody tr:hover{background:var(--card)}
 td.tl,th.tl{text-align:left}
 .src-split{display:flex;flex-wrap:wrap;gap:10px 32px;margin:6px 0 14px}.src-split div{font-size:14px;color:var(--mute);max-width:34ch}.src-split b{display:block;font-size:24px}
 .mv.subrow span:first-child{padding-left:16px;color:var(--mute);font-size:14px}
+.mf-h{font-size:18px;margin:28px 0 4px}.mf-add{margin-top:14px}
 .src-notes{margin:12px 0 0;padding-left:18px;color:var(--mute);font-size:13px;max-width:80ch}.src-notes li{margin:4px 0}
 .insTog{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0 0;cursor:pointer;color:var(--mute)}.insTog input{width:18px;height:18px;accent-color:var(--ink)}
 .ins-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}.ins-sum div{font-size:14px;color:var(--mute)}.ins-sum b{display:block;font-size:22px;color:var(--ink)}
@@ -220,6 +221,13 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
   <p class="sub" style="margin-bottom:0" id="retSub"></p>
   <div class="scroll"><table><thead id="retHead"></thead><tbody id="retBody"></tbody></table></div>
   <ul class="src-notes" id="retNotes"></ul>
+  <div id="mfWrap" hidden>
+    <h3 class="mf-h">Mutual funds since your first investment</h3>
+    <p class="sub" style="margin-bottom:0" id="mfSub"></p>
+    <div class="scroll" id="mfTable"><table><thead id="mfHead"></thead><tbody id="mfBody"></tbody></table></div>
+    <button type="button" class="cs ghost mf-add" id="mfAdd" hidden>+ Add your mutual fund statement</button>
+    <ul class="src-notes" id="mfNotes"></ul>
+  </div>
 </div></section>
 
 <section data-fold="moved" class="fold band" style="padding-top:0"><div class="wrap">
@@ -291,7 +299,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.12.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.13.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -537,6 +545,7 @@ function retFlows(list, pickVI){
   return {flows: out, from: list.find(r => pickVI(r)).date, days: last.t - out[0].t};
 }
 function renderReturns(){
+  renderMF();
   const band = $('retBand'), hist = fullRows.filter(r => r.inv), L = hist[hist.length - 1];
   if (!L){ band.hidden = true; return; }
   band.hidden = false;
@@ -565,7 +574,101 @@ function renderReturns(){
   if (hist.some(r => r.adj && r.adj.some(a => a.kind === 'price'))) notes.push('Days adjusted for a likely INDmoney pricing error use the corrected value here too.');
   const ul = $('retNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
   const all = rowsOut[rowsOut.length - 1], aAbs = all.i > 0 ? all.v / all.i - 1 : null, aX = ready && all.f ? xirr(all.f.flows) : null;
-  setSum('ret', (aAbs === null ? '' : '<b class="' + (aAbs >= 0 ? 'up' : 'down') + '">' + pctTxt(aAbs) + '</b> on all investments') + (aX !== null ? ' · XIRR <b>' + pctTxt(aX) + '</b> a year' : ' · XIRR from ' + fmtDate(readyOn, {day: 'numeric', month: 'short'})));
+  setSum('ret', (aAbs === null ? '' : '<b class="' + (aAbs >= 0 ? 'up' : 'down') + '">' + pctTxt(aAbs) + '</b> on all investments') + (aX !== null ? ' · XIRR <b>' + pctTxt(aX) + '</b> a year' : ' · XIRR from ' + fmtDate(readyOn, {day: 'numeric', month: 'short'})) + mfSummary);
+}
+// ---- Mutual funds since the first investment: the CAS statement (imported in chat into mf_cas/<member>) gives each
+// fund's cash flows up to the statement; from bridge_date the morning task's per-fund holdings (mf_funds, task 1.6.0)
+// carry it on: a change in units is money in or out at that day's NAV, and the latest value closes the flows.
+let mfDocs = {}, mfSub = null, mfSummary = '';
+const MF_DAY = (d) => Date.parse(d + 'T00:00:00Z') / 864e5;
+function mfDocValid(d){ return d && typeof d.member === 'string' && Array.isArray(d.funds) && d.statement && DATE_RE.test(d.statement.to || ''); }
+function mfFundFlows(F, doc, rows){
+  const flows = [];
+  (Array.isArray(F.flows) ? F.flows : []).forEach(x => { if (Array.isArray(x) && DATE_RE.test(x[0]) && Number.isFinite(Number(x[1])) && Number(x[1]) !== 0) flows.push({t: MF_DAY(x[0]), amt: Number(x[1]), d: x[0]}); });
+  let value = numOr(F.value) || 0, asOf = DATE_RE.test(F.value_date || '') ? F.value_date : doc.statement.to, live = false;
+  const B = F.bridge, bd = doc.bridge_date;
+  if (F.code && B && DATE_RE.test(bd || '') && Number.isFinite(Number(B.units))){
+    let pu = Number(B.units), pnav = pu > 0 ? num(B.value) / pu : num(F.nav);
+    value = num(B.value); asOf = bd;
+    rows.forEach(r => {
+      if (r.date <= bd || !r.funds) return;
+      const h = r.funds.find(x => x.code === String(F.code)), u = h ? h.units : 0, nav = h && h.units > 0 ? h.value / h.units : pnav;
+      const du = u - pu; if (Math.abs(du) > 0.001) flows.push({t: MF_DAY(r.date), amt: -du * (du > 0 ? nav : pnav), d: r.date});
+      pu = u; pnav = nav; value = h ? h.value : 0; asOf = r.date; live = true;
+    });
+  }
+  flows.sort((a, b) => a.t - b.t);
+  return {flows, value, asOf, live};
+}
+function mfNewFunds(doc, rows){
+  // funds that first appear in the morning log after the statement was imported
+  const known = new Set(doc.funds.map(f => String(f.code || '')).concat((doc.not_in_statement || []).map(f => String(f.code || ''))));
+  const out = {}, bd = doc.bridge_date || doc.statement.to;
+  rows.forEach(r => { if (r.date <= bd || !r.funds) return;
+    const seen = new Set();
+    r.funds.forEach(h => { if (!h.code || known.has(h.code)) return; seen.add(h.code);
+      let o = out[h.code];
+      if (!o){ o = out[h.code] = {code: h.code, name: h.name, first: r.date, flows: [{t: MF_DAY(r.date), amt: -h.invested, d: r.date}], pu: h.units, pnav: h.units > 0 ? h.value / h.units : 0, value: h.value, asOf: r.date, live: true, isNew: true}; return; }
+      const nav = h.units > 0 ? h.value / h.units : o.pnav, du = h.units - o.pu;
+      if (Math.abs(du) > 0.001) o.flows.push({t: MF_DAY(r.date), amt: -du * (du > 0 ? nav : o.pnav), d: r.date});
+      o.pu = h.units; o.pnav = nav; o.value = h.value; o.asOf = r.date; });
+    Object.values(out).forEach(o => { if (!seen.has(o.code) && o.asOf < r.date && o.pu > 0){ o.flows.push({t: MF_DAY(r.date), amt: o.pu * o.pnav, d: r.date}); o.pu = 0; o.value = 0; o.asOf = r.date; } });
+  });
+  return Object.values(out);
+}
+function renderMF(){
+  const wrap = $('mfWrap'); if (!wrap) return;
+  const ids = view === 'family' ? members.map(m => m.id) : [view];
+  const docs = ids.map(id => mfDocs[id]).filter(mfDocValid);
+  const body = $('mfBody'), notes = [];
+  body.textContent = ''; $('mfAdd').hidden = true;
+  if (!docs.length){
+    if (!cfgNow){ wrap.hidden = true; return; }
+    wrap.hidden = false; $('mfTable').hidden = true;
+    $('mfSub').textContent = 'INDmoney shows what your funds are worth, not how they grew since your first investment. Add your mutual fund statement (CAS) in Claude once, and this table shows each fund’s yearly return (XIRR) since you started, kept up to date every morning.';
+    const b = $('mfAdd'); b.hidden = false;
+    const who = view === 'family' || members.length < 2 ? '' : ' for ' + ((members.find(m => m.id === view) || {}).label || view);
+    const msg = 'Please add my mutual fund statement (CAS) to my INDmoney net worth log' + who + '.';
+    b.onclick = async () => { try { await navigator.clipboard.writeText(msg); b.textContent = 'Copied: paste it into a new Claude chat'; } catch (e) { b.textContent = 'Tell Claude: “' + msg + '”'; } };
+    $('mfNotes').textContent = '';
+    mfSummary = '';
+    return;
+  }
+  wrap.hidden = false; $('mfTable').hidden = false;
+  const lines = [];
+  docs.forEach(doc => {
+    const id = doc.member, rows = store[id] || [], lab = view === 'family' && members.length > 1 ? ((members.find(m => m.id === id) || {}).label || id) : '';
+    doc.funds.forEach(F => { if (!F || typeof F.name !== 'string') return; const r = mfFundFlows(F, doc, rows); lines.push(Object.assign(r, {name: F.name.slice(0, 90), first: DATE_RE.test(F.first || '') ? F.first : (r.flows[0] || {}).d, who: lab, plan: F.plan, note: txt(F.note, 200)})); });
+    mfNewFunds(doc, rows).forEach(o => lines.push(Object.assign(o, {who: lab})));
+    (doc.not_in_statement || []).forEach(h => { if (h && num(h.value) >= 1000) notes.push(`${txt(h.name, 90)}${lab ? ' · ' + lab : ''} (${short(num(h.value))}) isn’t in ${lab ? lab + '’s' : 'your'} statement, so it’s left out here. Funds bought through a demat account appear only in the NSDL or CDSL statement.`); });
+    if (!rows.some(r => r.funds && r.date > (doc.bridge_date || doc.statement.to))) notes.push(`${lab ? lab + ': ' : ''}figures are as of the statement (${fmtDate(doc.statement.to, {day: 'numeric', month: 'short', year: 'numeric'})}) until the morning task logs fund holdings${cfgNow && newer('1.6.0', cfgNow.task_version || '1.0.0') ? ' (it needs the update at the top of this page)' : ''}.`);
+    (Array.isArray(doc.warnings) ? doc.warnings : []).slice(0, 3).forEach(w => notes.push(txt(w, 200)));
+  });
+  const pctTxt = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(1) + '%';
+  const stats = (l) => { const put = -l.flows.reduce((s, f) => s + (f.amt < 0 ? f.amt : 0), 0), out = l.flows.reduce((s, f) => s + (f.amt > 0 ? f.amt : 0), 0);
+    const fl = l.flows.map(f => ({t: f.t, amt: f.amt})); if (l.value > 0) fl.push({t: MF_DAY(l.asOf), amt: l.value});
+    fl.sort((a, b) => a.t - b.t); const days = fl.length ? fl[fl.length - 1].t - fl[0].t : 0;
+    return {put, out, x: days >= 30 ? xirr(fl) : null, fl, days}; };
+  const held = lines.filter(l => l.value > 0).sort((a, b) => b.value - a.value), sold = lines.filter(l => !(l.value > 0) && l.flows.length);
+  headRow('mfHead', ['Fund', 'Since', 'Put in', 'Taken out', 'Value', 'XIRR'], 1);
+  const addRow = (name, since, s, value, bold, title) => { const tr = el('tr'); if (bold) tr.style.fontWeight = '700';
+    const td = el('td', 'tl', name); if (title) td.title = title; tr.append(td, el('td', null, since ? fmtDate(since, {month: 'short', year: 'numeric'}) : '—'), el('td', null, short(s.put)), el('td', null, s.out >= 1 ? short(s.out) : '—'), el('td', null, value > 0 ? short(value) : '—'));
+    tr.append(el('td', s.x === null ? '' : s.x >= 0 ? 'up' : 'down', s.x === null ? '—' : pctTxt(s.x))); body.append(tr); };
+  held.forEach(l => addRow(l.name + (l.who ? ' · ' + l.who : '') + (l.isNew ? ' (new)' : '') + (l.note ? ' ⓘ' : ''), l.first, stats(l), l.value, false, l.note || (l.isNew ? 'Bought after your statement; tracked from the morning log.' : '')));
+  if (sold.length){ const all = {flows: [].concat(...sold.map(l => l.flows)), value: 0, asOf: ''}; const firsts = sold.map(l => l.first).filter(Boolean).sort();
+    addRow(`Funds you’ve sold (${sold.length})`, firsts[0], stats(all), 0, false, sold.map(l => l.name).join(', ')); }
+  // total: net same-day flows so a switch between two of your funds counts as neither money in nor out
+  const byDay = new Map(); [].concat(...lines.map(l => l.flows)).forEach(f => byDay.set(f.t, (byDay.get(f.t) || 0) + f.amt));
+  const T = {flows: [...byDay].filter(([, a]) => Math.abs(a) >= 1).map(([t, amt]) => ({t, amt})), value: 0, asOf: ''};
+  const tfl = stats(T).fl; lines.forEach(l => { if (l.value > 0) tfl.push({t: MF_DAY(l.asOf), amt: l.value}); }); tfl.sort((a, b) => a.t - b.t);
+  const tv = held.reduce((s, l) => s + l.value, 0), tx = tfl.length > 1 && tfl[tfl.length - 1].t - tfl[0].t >= 30 ? xirr(tfl) : null;
+  const firstAll = lines.map(l => l.first).filter(Boolean).sort()[0];
+  addRow('All mutual funds', firstAll, Object.assign(stats(T), {x: tx}), tv, true);
+  const asOf = lines.map(l => l.asOf).filter(Boolean).sort().pop();
+  $('mfSub').textContent = `Every rupee you put in and took out since ${firstAll ? fmtDate(firstAll, {month: 'short', year: 'numeric'}) : 'your first investment'}, from your CAS statement${lines.some(l => l.live) ? ' and the morning log since' : ''}. Values as of ${asOf ? fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'}) : '—'}.`;
+  notes.unshift('XIRR is the yearly return on each rupee for the time it was invested, so SIPs, top-ups and withdrawals are all counted fairly. A switch from one fund to another shows as taken out of one and put into the other; the total row counts it as neither.');
+  const ul = $('mfNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
+  mfSummary = tx === null ? '' : ` · Mutual funds since ${fmtDate(firstAll, {month: 'short', year: 'numeric'})}: <b class="${tx >= 0 ? 'up' : 'down'}">${pctTxt(tx)}</b> a year`;
 }
 function changeParts(F, L){
   // market gains by investment type where the log has that detail, plus loans, bank and vehicle; falls back to plain part changes
@@ -794,8 +897,8 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.12.0', TASK_VERSION = '1.5.0';
-const WHATS_NEW = 'The morning summary now counts a loan shared by two family members once, and flags overnight jumps that look like INDmoney pricing errors. The dashboard already does both, and adds a Returns section with XIRR.';
+const APP_VERSION = '1.13.0', TASK_VERSION = '1.6.0';
+const WHATS_NEW = 'The morning task now also saves each mutual fund’s units and value, so after you add your CAS statement the Returns section shows every fund’s XIRR since your first investment, kept up to date. It also counts a loan shared by two family members once and flags likely INDmoney pricing errors.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const clip = (v, n) => String(v == null ? '' : v).replace(/[\r\n"]+/g, ' ').slice(0, n);
@@ -846,6 +949,7 @@ function clean(list){
       o.cards = lst(r.cards, a => a && typeof a.name === 'string' && Number.isFinite(Number(a.due)) ? {name: a.name.slice(0, 60), type: 'Credit card', bal: Number(a.due)} : null);
       const inv = r.raw && r.raw.snapshot && Array.isArray(r.raw.snapshot.investments) ? r.raw.snapshot.investments : null;
       if (inv){ o.gain = {}; o.inv = {}; inv.forEach(x => { if (x && typeof x.asset_type === 'string' && Number.isFinite(Number(x.current_value)) && Number.isFinite(Number(x.invested_value))){ const t = x.asset_type.slice(0, 20); o.gain[t] = Number(x.current_value) - Number(x.invested_value); o.inv[t] = {v: Number(x.current_value), i: Number(x.invested_value)}; } }); }
+      if (Array.isArray(r.mf_funds)) o.funds = r.mf_funds.filter(h => h && Number.isFinite(Number(h.units)) && Number.isFinite(Number(h.value))).slice(0, 80).map(h => ({code: String(h.code == null ? '' : h.code).slice(0, 20), name: String(h.name || '').slice(0, 120), units: Number(h.units), value: Number(h.value), invested: num(h.invested)}));
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
 }
@@ -1336,6 +1440,7 @@ window.addEventListener('hashchange', pick);
     buildTabs();
     dbRef = db;
     if (!creditSub) creditSub = db.collection('credit').limit(300).onSnapshot((s) => { credits = (s.docs || []).map(d => typeof d.data === 'function' ? d.data() : d.data).filter(c => c && DATE_RE.test(c.date || '') && Number.isFinite(Number(c.score))); renderCredit(); if (fullRows.length) renderTop(); }, () => {});
+    if (!mfSub) mfSub = db.collection('mf_cas').limit(20).onSnapshot((s) => { const m = {}; (s.docs || []).forEach(d => { const x = typeof d.data === 'function' ? d.data() : d.data; if (x && ID_RE.test(String(x.member))) m[x.member] = x; }); mfDocs = m; if (fullRows.length) render(); }, () => {});
     if (!insSub) insSub = db.collection('insurance').limit(80).onSnapshot((s) => { policies = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)); renderInsurance(); if (fullRows.length) render(); }, () => {});
     if (!reviewSub) reviewSub = db.collection('reviews').orderBy('date', 'desc').limit(12).onSnapshot((s) => {
       reviews = s.docs.map(d => d.data() || {}).filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && r.members && typeof r.members === 'object');

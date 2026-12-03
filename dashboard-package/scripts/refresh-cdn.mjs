@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 
 const { name, version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url)));
 const resolveUrl = `https://data.jsdelivr.com/v1/packages/npm/${name}/resolved?specifier=1`;
-const purgeUrl = `https://purge.jsdelivr.net/npm/${name}@1/dist/dashboard.js`;
+const purgeUrls = ["dashboard.js", "version.js"].map((f) => `https://purge.jsdelivr.net/npm/${name}@1/dist/${f}`);
+const purgeUrl = purgeUrls.join(" ");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function resolved() {
@@ -24,10 +25,13 @@ if (seen !== version) {
   console.log(`jsDelivr still shows ${seen ?? "nothing"}. Run this later yourself:\n  curl -s ${purgeUrl}`);
   process.exit(0);
 }
-try {
-  const r = await fetch(purgeUrl);
-  const body = await r.json().catch(() => ({}));
-  console.log(r.ok ? `jsDelivr cache refreshed (${body.status ?? r.status}). Dashboards now load ${version}.` : `Refresh failed (HTTP ${r.status}). Run: curl -s ${purgeUrl}`);
-} catch (e) {
-  console.log(`Refresh failed (${e.message}). Run: curl -s ${purgeUrl}`);
+for (const u of purgeUrls) {
+  try {
+    const r = await fetch(u);
+    const body = await r.json().catch(() => ({}));
+    console.log(r.ok ? `jsDelivr cache refreshed for ${u.split("/").pop()} (${body.status ?? r.status}).` : `Refresh failed (HTTP ${r.status}). Run: curl -s ${u}`);
+  } catch (e) {
+    console.log(`Refresh failed (${e.message}). Run: curl -s ${u}`);
+  }
 }
+console.log(`Open dashboards switch to ${version} the next time they load.`);
