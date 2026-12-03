@@ -72,6 +72,7 @@ def clean_name(name):
     # CAS scheme lines carry codes and notes, e.g. "B205RG-Aditya Birla ... - Direct Growth (Non-Demat) - ISIN: INF..."
     n = re.sub(r"\(.*?(advisor|demat|isin|formerly|erstwhile).*?\)", "", name, flags=re.I)
     n = re.sub(r"-?\s*ISIN\s*:.*$", "", n, flags=re.I)
+    n = re.sub(r"\s*\((non[\s-]*demat|non)\)?\s*$", "", n, flags=re.I)   # "(Non-Demat)", sometimes cut to "(Non"
     n = re.sub(r"^[A-Z0-9]{2,10}\s*-\s*", "", n.strip())
     return re.sub(r"\s+", " ", n).strip(" -")[:120]
 
@@ -190,6 +191,7 @@ def main():
     ap.add_argument("--member", required=True)
     ap.add_argument("--today", default=dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat())
     ap.add_argument("--out", required=True)
+    ap.add_argument("--keep-closed", action="store_true", help="keep each sold fund as its own entry")
     args = ap.parse_args()
     if not args.pdf and not args.parsed:
         ap.error("give the CAS PDF (or --parsed JSON)")
@@ -266,6 +268,23 @@ def main():
             o["note"] = fd["note"][:200]
         out_funds.append(o)
 
+    # Funds sold in full are kept as one entry with their cash flows netted by day: the dashboard shows them as one
+    # row anyway, the totals and XIRR are unchanged, and the document stays small (a statement can list 100+ funds).
+    closed = [o for o in out_funds if o["value"] <= 0]
+    if len(closed) > 1 and not args.keep_closed:
+        by = {}
+        for o in closed:
+            for d, a in o["flows"]:
+                by[d] = by.get(d, 0.0) + a
+        net = [[d, round(a, 2)] for d, a in sorted(by.items()) if abs(a) >= 1]
+        firsts = sorted(o["first"] for o in closed if o["first"])
+        x = xirr([tuple(v) for v in net])
+        out_funds = [o for o in out_funds if o["value"] > 0] + [{
+            "name": "Funds you've sold", "closed": True, "count": len(closed), "isin": None, "amfi": None, "plan": None,
+            "code": None, "first": firsts[0] if firsts else None, "units": 0, "value": 0, "nav": None, "value_date": None,
+            "xirr_at_statement": round(x, 4) if x is not None else None, "bridge": None, "flows": net,
+            "names": sorted(o["name"][:60] for o in closed)[:150]}]
+
     all_fl = sorted([tuple(x) for o in out_funds for x in o["flows"]] +
                     [((o["value_date"] or p_to), o["value"]) for o in out_funds if o["value"] > 0])
     tx = xirr(all_fl)
@@ -290,7 +309,7 @@ def main():
     for o in out_funds:
         put = -sum(a for _, a in o["flows"] if a < 0)
         took = sum(a for _, a in o["flows"] if a > 0)
-        link = "linked to INDmoney" if o["code"] else ("closed" if o["value"] <= 0 else "NOT found in INDmoney")
+        link = "linked to INDmoney" if o["code"] else (f"{o['count']} funds, sold" if o.get("closed") else "closed" if o["value"] <= 0 else "NOT found in INDmoney")
         print(f"- {o['name']}: since {o['first']}, put in {L(put)}, taken out {L(took)}, value {L(o['value'])}, "
               f"XIRR {pct(o['xirr_at_statement'])} ({link})" + (f" — {o['note']}" if o.get("note") else ""))
     print(f"All funds: XIRR {pct(tx)} a year, as of {p_to}.")

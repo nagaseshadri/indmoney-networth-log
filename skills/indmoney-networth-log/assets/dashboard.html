@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.13.0">
+<meta name="nwlog-version" content="1.13.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -172,6 +172,14 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
     <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
     <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
   </div>
+  <div class="upd" id="newMf" role="region" aria-label="New feature" hidden>
+    <span class="badge">NEW</span>
+    <div class="t1">Mutual fund returns since your first investment</div>
+    <button type="button" class="x" id="newMfX">Not now</button>
+    <div class="t2"><p style="margin:0 0 8px">INDmoney shows what your funds are worth today. Add your CAMS mutual fund statement once and the Returns section shows every fund’s XIRR since you started, including funds you’ve sold, kept up to date each morning.</p><p style="margin:0"><b>1.</b> Request it at <a href="https://www.camsonline.com/Investors/Statements/Consolidated-Account-Statement" target="_blank" rel="noopener">camsonline.com</a>: choose <b>Detailed</b>, period from <b>01-Jan-1990</b> to today, <b>with zero balance folios</b>, and set a new password just for this. It arrives by email in a few minutes. (Not the monthly NSDL or CDSL CAS email: that one has no transaction history.)</p></div>
+    <div class="t3"><b>2.</b>&nbsp;<button type="button" class="copy" id="newMfCopy">Copy message</button>then paste it into a new Claude chat. Claude finds the statement in Gmail if you allow it, or you attach it.</div>
+    <div class="t4"><p class="msg" id="newMfMsg" role="status" hidden></p><textarea id="newMfText" readonly hidden aria-label="Message"></textarea></div>
+  </div>
   <div class="toprow"><nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav></div>
   <section class="att" id="att" aria-label="Needs attention" hidden><div class="att-h"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zm0 6v6m0 3v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Needs attention</b></div><ul id="attList"></ul></section>
   <section class="gl" id="gl" aria-label="Biggest gains and losses" hidden>
@@ -299,7 +307,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.13.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.13.1 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -617,6 +625,7 @@ function mfNewFunds(doc, rows){
   return Object.values(out);
 }
 function renderMF(){
+  renderMfBanner();
   const wrap = $('mfWrap'); if (!wrap) return;
   const ids = view === 'family' ? members.map(m => m.id) : [view];
   const docs = ids.map(id => mfDocs[id]).filter(mfDocValid);
@@ -625,12 +634,16 @@ function renderMF(){
   if (!docs.length){
     if (!cfgNow){ wrap.hidden = true; return; }
     wrap.hidden = false; $('mfTable').hidden = true;
-    $('mfSub').textContent = 'INDmoney shows what your funds are worth, not how they grew since your first investment. Add your mutual fund statement (CAS) in Claude once, and this table shows each fund’s yearly return (XIRR) since you started, kept up to date every morning.';
+    $('mfSub').textContent = 'INDmoney shows what your funds are worth, not how they grew since your first investment. Add your CAMS mutual fund statement in Claude once, and this table shows each fund’s yearly return (XIRR) since you started, kept up to date every morning.';
     const b = $('mfAdd'); b.hidden = false;
     const who = view === 'family' || members.length < 2 ? '' : ' for ' + ((members.find(m => m.id === view) || {}).label || view);
-    const msg = 'Please add my mutual fund statement (CAS) to my INDmoney net worth log' + who + '.';
+    const msg = MF_MSG.replace(/\.$/, who + '.');
     b.onclick = async () => { try { await navigator.clipboard.writeText(msg); b.textContent = 'Copied: paste it into a new Claude chat'; } catch (e) { b.textContent = 'Tell Claude: “' + msg + '”'; } };
-    $('mfNotes').textContent = '';
+    const ul = $('mfNotes'); ul.textContent = '';
+    const li1 = el('li', null, 'Step 1: request your statement at '); const a = el('a', null, 'camsonline.com'); a.href = 'https://www.camsonline.com/Investors/Statements/Consolidated-Account-Statement'; a.target = '_blank'; a.rel = 'noopener';
+    li1.append(a, ': choose Detailed, period from 01-Jan-1990 to today, with zero balance folios, and a new password just for this. Use the email your funds are registered with. It arrives in a few minutes.'); ul.append(li1);
+    ul.append(el('li', null, 'Step 2: click the button above and paste the message into a new Claude chat. Claude finds the statement in Gmail if you allow it (or you attach it), shows you every fund’s XIRR, and saves it once you confirm. The password is used once and never saved.'));
+    ul.append(el('li', null, 'Use the CAMS statement, not the monthly NSDL or CDSL CAS email: that one lists holdings only, with no transaction history. Once per person is enough; the morning log keeps it current.'));
     mfSummary = '';
     return;
   }
@@ -638,11 +651,12 @@ function renderMF(){
   const lines = [];
   docs.forEach(doc => {
     const id = doc.member, rows = store[id] || [], lab = view === 'family' && members.length > 1 ? ((members.find(m => m.id === id) || {}).label || id) : '';
-    doc.funds.forEach(F => { if (!F || typeof F.name !== 'string') return; const r = mfFundFlows(F, doc, rows); lines.push(Object.assign(r, {name: F.name.slice(0, 90), first: DATE_RE.test(F.first || '') ? F.first : (r.flows[0] || {}).d, who: lab, plan: F.plan, note: txt(F.note, 200)})); });
+    doc.funds.forEach(F => { if (!F || typeof F.name !== 'string') return; const r = mfFundFlows(F, doc, rows); lines.push(Object.assign(r, {name: F.name.slice(0, 90), first: DATE_RE.test(F.first || '') ? F.first : (r.flows[0] || {}).d, who: lab, plan: F.plan, note: txt(F.note, 200), count: F.closed && Number.isFinite(Number(F.count)) ? Number(F.count) : 1, names: F.closed && Array.isArray(F.names) ? F.names.filter(x => typeof x === 'string').slice(0, 150) : null})); });
     mfNewFunds(doc, rows).forEach(o => lines.push(Object.assign(o, {who: lab})));
     (doc.not_in_statement || []).forEach(h => { if (h && num(h.value) >= 1000) notes.push(`${txt(h.name, 90)}${lab ? ' · ' + lab : ''} (${short(num(h.value))}) isn’t in ${lab ? lab + '’s' : 'your'} statement, so it’s left out here. Funds bought through a demat account appear only in the NSDL or CDSL statement.`); });
     if (!rows.some(r => r.funds && r.date > (doc.bridge_date || doc.statement.to))) notes.push(`${lab ? lab + ': ' : ''}figures are as of the statement (${fmtDate(doc.statement.to, {day: 'numeric', month: 'short', year: 'numeric'})}) until the morning task logs fund holdings${cfgNow && newer('1.6.0', cfgNow.task_version || '1.0.0') ? ' (it needs the update at the top of this page)' : ''}.`);
     (Array.isArray(doc.warnings) ? doc.warnings : []).slice(0, 3).forEach(w => notes.push(txt(w, 200)));
+    if (Date.parse(doc.statement.to) < Date.now() - 365 * 864e5) notes.push(`${lab ? lab + ': ' : ''}your statement is over a year old. Optional: import a new one (ask Claude to “add my mutual fund statement”) to pick up anything the morning log missed, such as a fund INDmoney doesn’t show.`);
   });
   const pctTxt = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(1) + '%';
   const stats = (l) => { const put = -l.flows.reduce((s, f) => s + (f.amt < 0 ? f.amt : 0), 0), out = l.flows.reduce((s, f) => s + (f.amt > 0 ? f.amt : 0), 0);
@@ -656,7 +670,7 @@ function renderMF(){
     tr.append(el('td', s.x === null ? '' : s.x >= 0 ? 'up' : 'down', s.x === null ? '—' : pctTxt(s.x))); body.append(tr); };
   held.forEach(l => addRow(l.name + (l.who ? ' · ' + l.who : '') + (l.isNew ? ' (new)' : '') + (l.note ? ' ⓘ' : ''), l.first, stats(l), l.value, false, l.note || (l.isNew ? 'Bought after your statement; tracked from the morning log.' : '')));
   if (sold.length){ const all = {flows: [].concat(...sold.map(l => l.flows)), value: 0, asOf: ''}; const firsts = sold.map(l => l.first).filter(Boolean).sort();
-    addRow(`Funds you’ve sold (${sold.length})`, firsts[0], stats(all), 0, false, sold.map(l => l.name).join(', ')); }
+    addRow(`Funds you’ve sold (${sold.reduce((n, l) => n + (l.count || 1), 0)})`, firsts[0], stats(all), 0, false, [].concat(...sold.map(l => l.names || [l.name])).join(', ')); }
   // total: net same-day flows so a switch between two of your funds counts as neither money in nor out
   const byDay = new Map(); [].concat(...lines.map(l => l.flows)).forEach(f => byDay.set(f.t, (byDay.get(f.t) || 0) + f.amt));
   const T = {flows: [...byDay].filter(([, a]) => Math.abs(a) >= 1).map(([t, amt]) => ({t, amt})), value: 0, asOf: ''};
@@ -897,7 +911,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.13.0', TASK_VERSION = '1.6.0';
+const APP_VERSION = '1.13.1', TASK_VERSION = '1.6.0';
 const WHATS_NEW = 'The morning task now also saves each mutual fund’s units and value, so after you add your CAS statement the Returns section shows every fund’s XIRR since your first investment, kept up to date. It also counts a loan shared by two family members once and flags likely INDmoney pricing errors.';
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -1075,13 +1089,23 @@ function renderNewBanner(){
   const invite = cfgNow && !cfgNow.review && !reviews.length;
   const update = cfgNow && typeof cfgNow.review === 'string' && newer(REVIEW_VERSION, cfgNow.review);
   const show = members.length && dbRef && (invite || update) && $('upd').hidden && hid !== REVIEW_VERSION;
-  if (!show){ box.hidden = true; return; }
+  if (!show){ box.hidden = true; renderMfBanner(); return; }
   $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'Your weekly review has new checks';
   $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
     : 'Your SIPs, where your stocks are held, and (if you track insurance) renewals and payouts from your email. One quick step adds them.';
   $('newRvCopy').textContent = invite ? 'Copy setup message' : 'Copy update message';
   $('newRvCopy').onclick = () => copyOut(invite ? reviewMessage(cfgNow) : reviewUpdateMessage(cfgNow), $('newRvMsg'), $('newRvText'));
-  $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; };
+  $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; renderMfBanner(); };
+  box.hidden = false;
+}
+const MF_MSG = 'Please add my mutual fund statement (CAS) to my INDmoney net worth log.';
+function renderMfBanner(){
+  const box = $('newMf'); if (!box) return;
+  let hid = ''; try { hid = localStorage.getItem('nwlog-hide-mfcas') || ''; } catch (e) {}
+  const show = members.length && dbRef && cfgNow && !cfgNow.mf_cas && !Object.keys(mfDocs).length && $('upd').hidden && $('newRv').hidden && hid !== '1.0';
+  if (!show){ box.hidden = true; return; }
+  $('newMfCopy').onclick = () => copyOut(MF_MSG, $('newMfMsg'), $('newMfText'));
+  $('newMfX').onclick = () => { try { localStorage.setItem('nwlog-hide-mfcas', '1.0'); } catch (e) {} box.hidden = true; };
   box.hidden = false;
 }
 function insuranceMessage(cfg){

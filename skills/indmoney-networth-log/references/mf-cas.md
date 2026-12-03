@@ -30,6 +30,10 @@ Ask which family member it is for (default the user; each person needs their own
 
 Never open the CAMS or KFintech site or submit the form yourself; the user does it.
 
+**Which statement.** Two different things are called "CAS". The one needed is the CAMS / KFintech statement the user requests (password they choose, every transaction since 1990). The monthly email from NSDL or CDSL (subject like "Your NSDL CAS - October 2026", PAN password) lists holdings at month end only and can't give XIRR; if the user offers it, say so in one line and point them to the CAMS request above. If they have already typed a PAN-based password, don't repeat it or store it.
+
+**How often.** Once per person. The morning log keeps it current from then on. A new import helps only if a fund appears that INDmoney doesn't show, folios were registered with another email, or (optionally) once a year to re-anchor; the dashboard suggests it when the imported statement is over a year old.
+
 ## 2. Read it
 
 1. `pip install --break-system-packages -q casparser` (MIT licence; reads original CAMS / KFintech PDFs, not re-saved or printed copies). If pip is blocked, tell the user the statement can't be read in this session and stop.
@@ -67,10 +71,10 @@ Write `mf_cas/<member id>` with db_write `set` (db_get first; use `ifVersion` if
  "not_in_statement": [{"code", "name", "value"}],
  "xirr_at_statement": number|null, "warnings": ["..."]}
 ```
-Flows are the investor's cash: negative is money put in (purchases, switch-ins, stamp duty), positive is money taken out (redemptions, switch-outs, dividends paid out). `bridge` is INDmoney's units, value and invested amount on `bridge_date`: the dashboard continues each fund from there with the morning task's per-fund holdings.
+Flows are the investor's cash: negative is money put in (purchases, switch-ins, stamp duty), positive is money taken out (redemptions, switch-outs, dividends paid out). `bridge` is INDmoney's units, value and invested amount on `bridge_date`: the dashboard continues each fund from there with the morning task's per-fund holdings. Funds sold in full are stored as one entry `{"name": "Funds you've sold", "closed": true, "count", "names", "flows"}` with flows netted by day (same totals and XIRR, much smaller document); pass `--keep-closed` to the script to keep them separate.
 
 Then merge `"mf_cas": "1.0"` into `config/setup`. If `config/setup.task_version` is older than 1.6.0, the dashboard's per-fund XIRR stays at the statement date until the morning task is updated: offer the update now (follow *Update an existing log*, step 4).
 
 ## 5. Tell the user
 
-One or two lines: the mutual fund XIRR since their first investment, that the dashboard's Returns section now has a **Mutual funds** table that updates every morning, and when a new statement would help (a new fund INDmoney can't see, or switching between platforms). Not financial advice.
+One or two lines: the mutual fund XIRR since their first investment, that the dashboard's Returns section now has a **Mutual funds** table that updates every morning, and that this was a one-time step: a new statement is only needed if a fund INDmoney can't see appears, or optionally once a year. Not financial advice.
