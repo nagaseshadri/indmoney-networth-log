@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.11.0">
+<meta name="nwlog-version" content="1.12.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -125,10 +125,12 @@ section.fold.open .fhead .chev{transform:rotate(90deg)}.fhead .fsum{color:var(--
 section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not(.fhead){display:none!important}section.fold:not(.open) .rv-head > :not(h2){display:none!important}
 .att li.more{justify-content:flex-start}.att .showall{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .gl-foot{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.adjnote{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;background:var(--card);font-size:14px}.adjnote b{display:block;margin-bottom:2px}.adjnote p{margin:4px 0 0;color:var(--mute)}.adjnote p strong{color:var(--ink)}
+.adjm{color:var(--warn);font-weight:800;margin-left:3px;cursor:help}
 .att{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:12px;padding:12px 16px;margin:0 0 16px;background:var(--card)}
 .att-h{display:flex;align-items:center;gap:8px;color:var(--warn);margin-bottom:6px}.att-h b{color:var(--ink)}
 .att ul{list-style:none;margin:0;padding:0}.att li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.att li:first-child{border-top:0}
-.att .tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--warn);color:#fff}.att .tag.bad{background:var(--down)}.att .tag.info{background:var(--line);color:var(--ink)}
+.att .tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--warn);color:#fff}.att .tag.bad{background:var(--down)}.att .tag.info{background:var(--line);color:var(--ink);display:inline-block;width:auto;height:auto;margin:0;border:0;border-radius:4px;font-size:11px;font-weight:800;line-height:inherit}
 .att .w{flex:1}.att .w small{display:block;color:var(--mute);font-size:13px}.att .amt{font-weight:800;white-space:nowrap}
 .gl{margin:0 0 18px}.gl-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}.seg.sm button{min-height:32px;padding:0 12px;font-size:13px}
 .gl-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:620px){.gl-cols{grid-template-columns:1fr}}
@@ -198,6 +200,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
       <label class="insTog" id="insTog" hidden><input type="checkbox" id="insChk"> Include insurance policy values <span id="insTogV"></span></label>
       <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Net worth by day"></svg><div class="tip" id="tip"></div></div>
       <p class="note" id="chartNote"></p>
+      <div class="adjnote" id="adjNote" hidden></div>
     </div>
   </div>
 </div></section>
@@ -210,6 +213,13 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
   <div class="src-split" id="srcSplit"></div>
   <div class="moves" id="srcMoves"></div>
   <ul class="src-notes" id="srcNotes"></ul>
+</div></section>
+
+<section data-fold="ret" class="fold band" style="padding-top:0" id="retBand" hidden><div class="wrap">
+  <h2>Returns</h2>
+  <p class="sub" style="margin-bottom:0" id="retSub"></p>
+  <div class="scroll"><table><thead id="retHead"></thead><tbody id="retBody"></tbody></table></div>
+  <ul class="src-notes" id="retNotes"></ul>
 </div></section>
 
 <section data-fold="moved" class="fold band" style="padding-top:0"><div class="wrap">
@@ -281,7 +291,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.11.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.12.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -399,6 +409,10 @@ function render(){
   $('kAltLab').textContent = g ? 'Net worth' : 'Liabilities';
   $('kLoan').textContent = short(g ? L.net_worth : L.liabilities);
   $('chart').setAttribute('aria-label', g ? 'Assets before liabilities by day' : 'Net worth by day');
+  { const box = $('adjNote'); box.textContent = '';
+    if (L.adj){ box.append(el('b', null, `Adjusted: INDmoney showed ${full(L.reported)} net worth on ${fmtDate(L.date)}`));
+      L.adj.forEach(a => { const x = adjText(a, view === 'family'); const p = el('p'); p.append(el('strong', null, x.t + '. '), x.s); box.append(p); });
+      box.hidden = false; } else box.hidden = true; }
   const fy = F.date.slice(0, 4) !== L.date.slice(0, 4) ? {day:'numeric', month:'short', year:'numeric'} : undefined;
   $('dStartLab').textContent = 'Since ' + fmtDate(F.date, fy);
   if (P){ setDelta($('dDay'), val(L) - val(P)); } else $('dDay').textContent = 'first day';
@@ -432,12 +446,12 @@ function render(){
     const prev = prevOf.get(r.date), dc = prev ? r.net_worth - prev.net_worth : null;
     const other = num(r.nps) + num(r.sa) + num(r.vehicle) + num(r.other);
     const open = openDays.has(r.date);
-    const main = `<tr><td>${fmtDate(r.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><b>${full(r.net_worth)}</b></td><td class="${dc == null ? '' : dc >= 0 ? 'up' : 'down'}">${dc == null ? '—' : signed(dc)}</td><td>${short(num(r.mf))}</td><td>${short(num(r.bond))}</td><td>${short(num(r.stock))}</td><td>${short(num(r.us_stock))}</td><td><button type="button" class="exp" data-d="${r.date}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} what other assets include on ${fmtDate(r.date)}">${open ? '−' : '+'}</button>${short(other)}</td><td>${short(num(r.liabilities))}</td></tr>`;
+    const main = `<tr><td>${fmtDate(r.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><b>${full(r.net_worth)}</b>${r.adj ? `<span class="adjm" title="Adjusted. INDmoney showed ${full(r.reported)}">✱</span>` : ''}</td><td class="${dc == null ? '' : dc >= 0 ? 'up' : 'down'}">${dc == null ? '—' : signed(dc)}</td><td>${short(num(r.mf))}</td><td>${short(num(r.bond))}</td><td>${short(num(r.stock))}</td><td>${short(num(r.us_stock))}</td><td><button type="button" class="exp" data-d="${r.date}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} what other assets include on ${fmtDate(r.date)}">${open ? '−' : '+'}</button>${short(other)}</td><td>${short(num(r.liabilities))}</td></tr>`;
     return open ? main + `<tr class="det"><td colspan="9">${detail(r)}</td></tr>` : main;
   }).join('');
   $('more').hidden = n <= shown.length;
   $('moreTxt').textContent = `Showing ${shown.length} of ${n} days`;
-  $('tblSub').textContent = `Values as INDmoney reported them that morning, ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})} to ${fmtDate(L.date, {day:'numeric', month:'short', year:'numeric'})}.`;
+  $('tblSub').textContent = `Values as INDmoney reported them that morning, ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})} to ${fmtDate(L.date, {day:'numeric', month:'short', year:'numeric'})}.` + (shown.some(r => r.adj) ? ' Days marked ✱ are adjusted for a likely INDmoney error or a shared loan; point at ✱ to see what INDmoney showed.' : '');
   renderSources(F, L, n);
   renderCredit();
   renderTop();
@@ -450,6 +464,7 @@ function render(){
     setSum('log', n + ' day' + (n > 1 ? 's' : '') + ' in this range'); }
   renderBanks();
   renderLiab();
+  renderReturns();
   draw();
 }
 const CS_BANDS = [[750, 'Excellent', '--up'], [650, 'Good', '--up'], [550, 'Fair', '--warn'], [300, 'Needs work', '--down']];
@@ -494,6 +509,63 @@ function renderCredit(){
     box.append(b);
   }
   box.hidden = false;
+}
+function adjText(a, fam){
+  if (a.kind === 'shared') return {t: `${a.name} ${a.type.toLowerCase()} counted once`, s: `INDmoney lists the same loan (${short(a.amount)}) for ${a.whoList.join(' and ')}, most likely because it's a joint loan. The family total counts it once. Each person's own page still matches INDmoney.`, amt: a.amount};
+  const name = (GAIN_NAMES[a.type] || a.type) + (fam && a.who ? ' · ' + a.who : '');
+  return {t: `${name}: likely INDmoney pricing error`, s: `INDmoney showed ${full(a.reported)}, ${signed(a.reported - a.used)} overnight with nothing bought or sold. The dashboard uses the ${fmtDate(a.since, {day: 'numeric', month: 'short'})} value of ${full(a.used)} until INDmoney corrects it. The log keeps INDmoney's figure.`, amt: a.reported - a.used};
+}
+// ---- Returns: absolute return on what is held now, and XIRR since the first log with per-type detail.
+// Cash flows for XIRR: the value on the first day counts as money put in; after that, each day's change in the
+// invested amount is money added (or taken out, at purchase cost); the latest value counts as money taken out.
+const RET_MIN_DAYS = 90, RET_SKIP = new Set(['SA', 'VEHICLE', 'US_STOCK_WALLET']);
+function xirr(flows){
+  if (flows.length < 2 || !flows.some(f => f.amt > 0) || !flows.some(f => f.amt < 0)) return null;
+  const t0 = flows[0].t, npv = (r) => flows.reduce((s, f) => s + f.amt / Math.pow(1 + r, (f.t - t0) / 365), 0);
+  let lo = -0.99, hi = 10, flo = npv(lo), fhi = npv(hi);
+  if (!Number.isFinite(flo) || !Number.isFinite(fhi) || flo * fhi > 0) return null;
+  for (let k = 0; k < 200; k++){ const mid = (lo + hi) / 2, fm = npv(mid); if (Math.abs(fm) < 0.01) return mid; if (fm * flo > 0){ lo = mid; flo = fm; } else hi = mid; }
+  return (lo + hi) / 2;
+}
+function retFlows(list, pickVI){
+  const out = []; let prevI = null, last = null;
+  list.forEach(r => { const x = pickVI(r); if (!x) return; const t = Date.parse(r.date + 'T00:00:00Z') / 864e5;
+    if (prevI === null) out.push({t, amt: -x.v}); else if (Math.abs(x.i - prevI) >= 1) out.push({t, amt: -(x.i - prevI)});
+    prevI = x.i; last = {t, v: x.v, date: r.date}; });
+  if (!last || !out.length) return null;
+  out.push({t: last.t, amt: last.v});
+  return {flows: out, from: list.find(r => pickVI(r)).date, days: last.t - out[0].t};
+}
+function renderReturns(){
+  const band = $('retBand'), hist = fullRows.filter(r => r.inv), L = hist[hist.length - 1];
+  if (!L){ band.hidden = true; return; }
+  band.hidden = false;
+  const types = Object.keys(L.inv).filter(k => !RET_SKIP.has(k) && L.inv[k].v > 0).sort((a, b) => L.inv[b].v - L.inv[a].v);
+  const total = (r) => { let v = 0, i = 0, any = false; Object.keys(r.inv).forEach(k => { if (RET_SKIP.has(k)) return; v += r.inv[k].v; i += r.inv[k].i; any = true; }); return any ? {v, i} : null; };
+  const pctTxt = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(1) + '%';
+  const rowsOut = types.map(k => ({name: GAIN_NAMES[k] || k, k, v: L.inv[k].v, i: L.inv[k].i, f: retFlows(hist, r => r.inv[k] && r.inv[k].v > 0 ? r.inv[k] : null)}));
+  const T = total(L); rowsOut.push({name: 'All investments', k: '*', v: T.v, i: T.i, f: retFlows(hist, total), tot: true});
+  const from = hist[0].date, span = Math.round((Date.parse(L.date) - Date.parse(from)) / 864e5), ready = span >= RET_MIN_DAYS;
+  const readyOn = isoAddDays(from, RET_MIN_DAYS);
+  headRow('retHead', ['Investment', 'Value', 'Invested', 'Return', 'XIRR since ' + fmtDate(from, {day: 'numeric', month: 'short', year: 'numeric'})], 1);
+  const body = $('retBody'); body.textContent = '';
+  rowsOut.forEach(o => {
+    const tr = el('tr'); if (o.tot) tr.style.fontWeight = '700';
+    const abs = o.i > 0 ? o.v / o.i - 1 : null;
+    let xr = null; if (ready && o.f && o.f.days >= RET_MIN_DAYS) xr = xirr(o.f.flows);
+    tr.append(el('td', 'tl', o.name + (o.k === 'STOCK' ? ' *' : '')), el('td', null, short(o.v)), el('td', null, short(o.i)));
+    tr.append(el('td', abs === null ? '' : abs >= 0 ? 'up' : 'down', abs === null ? '—' : pctTxt(abs)));
+    tr.append(el('td', xr === null ? '' : xr >= 0 ? 'up' : 'down', xr !== null ? pctTxt(xr) + ' a year' : ready ? '—' : 'from ' + fmtDate(readyOn, {day: 'numeric', month: 'short'})));
+    body.append(tr);
+  });
+  $('retSub').textContent = ready ? `What you hold now against what you put in, and the yearly return since your log began on ${fmtDate(from, {day: 'numeric', month: 'short', year: 'numeric'})}.` : `What you hold now against what you put in. XIRR appears on ${fmtDate(readyOn, {day: 'numeric', month: 'short', year: 'numeric'})}, after ${RET_MIN_DAYS} days of history: over a shorter period a small move turns into a misleading yearly figure.`;
+  const notes = ['Return is the value now against what INDmoney says you invested, for what you hold today.',
+    'XIRR is the yearly return since your log began. It counts money added or taken out on each day, so SIPs and top-ups don’t inflate it. Profit already taken out by selling isn’t included, so it can read a little low after a sale.'];
+  if (L.inv.STOCK && L.inv.STOCK.v > 0) notes.push('* Indian stocks: stocks at a linked broker (not bought through INDmoney) have no purchase price in INDmoney, so they count as invested at today’s value. Their return reads close to 0% and pulls this figure down.');
+  if (hist.some(r => r.adj && r.adj.some(a => a.kind === 'price'))) notes.push('Days adjusted for a likely INDmoney pricing error use the corrected value here too.');
+  const ul = $('retNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
+  const all = rowsOut[rowsOut.length - 1], aAbs = all.i > 0 ? all.v / all.i - 1 : null, aX = ready && all.f ? xirr(all.f.flows) : null;
+  setSum('ret', (aAbs === null ? '' : '<b class="' + (aAbs >= 0 ? 'up' : 'down') + '">' + pctTxt(aAbs) + '</b> on all investments') + (aX !== null ? ' · XIRR <b>' + pctTxt(aX) + '</b> a year' : ' · XIRR from ' + fmtDate(readyOn, {day: 'numeric', month: 'short'})));
 }
 function changeParts(F, L){
   // market gains by investment type where the log has that detail, plus loans, bank and vehicle; falls back to plain part changes
@@ -554,6 +626,7 @@ function renderTop(){
     P.items.filter(it => it && it.severity === 'high' && it.kind !== 'insurance').slice(0, 2).forEach(it => items.push({rank: 5, tag: 'Review', cls: '', t: txt(it.title, 100) + who(id), s: 'From your weekly review on ' + fmtDate(R.date, {day: 'numeric', month: 'short'}), amt: numOr(it.impact)})); }); }
   (view === 'family' ? members.map(m => m.id) : [view]).forEach(id => { const list = credits.filter(c => (c.member || 'me') === id).sort((a, b) => a.date < b.date ? 1 : -1);
     if (list.length && days(list[0].date) < -60) items.push({rank: 9, tag: 'Update', cls: 'info', t: 'Credit score is over 2 months old' + who(id), s: 'Check it in your CIBIL, Experian or bank app and tell Claude the new number.', amt: null}); });
+  if (L2 && L2.adj && L2.date === (L || {}).date) L2.adj.forEach(a => { const x = adjText(a, view === 'family'); items.push({rank: 4, tag: 'Adjusted', cls: 'info', t: x.t, s: x.s, amt: null}); });
   items.sort((a, b) => a.rank - b.rank);
   if (!items.length){ att.hidden = true; return; }
   const lim = attAll ? items.length : 3;
@@ -681,7 +754,9 @@ function renderLiab(){
   });
   const tr = document.createElement('tr'); cell(tr, 'Total owed'); if (fam) cell(tr, ''); cell(tr, ''); cell(tr, full(L.liabilities)); cell(tr, P ? signed(L.liabilities - P.liabilities) : '—');
   tr.style.fontWeight = '700'; body.append(tr);
-  $('liabSub').textContent = list.length ? 'What is owed, item by item. A fall in what is owed shows in green.' : 'No loans or card dues reported.';
+  let shared = [];
+  if (!fam && members.length > 1) (L.loans || []).forEach(a => members.forEach(m => { if (m.id === view) return; const o = (store[m.id] || []).find(r => r.date === L.date); if (o && (o.loans || []).some(b => b.name.trim().toLowerCase() === a.name.trim().toLowerCase() && b.type.trim().toLowerCase() === a.type.trim().toLowerCase() && Math.round(b.bal) === Math.round(a.bal))) shared.push(`${a.name} is also listed for ${m.label}, so the family total counts it once`); }));
+  $('liabSub').textContent = (list.length ? 'What is owed, item by item. A fall in what is owed shows in green.' : 'No loans or card dues reported.') + (shared.length ? ' ' + shared.join('. ') + '.' : '');
 }
 document.querySelector('.seg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-b]'); if (!b) return;
@@ -719,9 +794,9 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.11.0', TASK_VERSION = '1.4.0';
-const WHATS_NEW = 'The morning check-in now sends a random install code (made once, kept in your dashboard) with the version, so the author can count distinct users. No names, emails or figures are sent.';
-const TASK_TEMPLATE = "Log today's net worth snapshots from INDmoney into the user's \"Net worth log\" dashboard. This is an unattended daily run; do not ask questions. (Task version 1.4.0)\n\nMEMBERS (family_member argument -> document path):\n{{MEMBERS}}\n\n1. Load the tools with ToolSearch: the INDmoney tools networth_snapshot and networth_holdings, the artifact database tools db_get and db_write, and WebFetch. If the INDmoney tools are missing, or a call fails because INDmoney needs signing in again, write nothing and finish with exactly: \"ACTION NEEDED: INDmoney needs you to sign in again (claude.ai connector settings). Today's net worth wasn't logged.\" Then stop.\n\n2. For each member: call networth_snapshot, then networth_holdings with asset_type = \"SA\" (same family_member argument; none for the user). RETRIES: if a call fails for any reason other than sign-in (timeout, server error, empty or malformed result, total_networth missing), wait 60 seconds (run `sleep 60` in Bash) and try again, up to 3 attempts in all. If only networth_holdings keeps failing, still log that member without sa_accounts and raw.sa. If a family member's snapshot still fails, or they no longer share their portfolio, still log the others and say so in the summary. If the user's own snapshot fails after 3 attempts, say so in the summary starting with \"ACTION NEEDED:\".\n\n3. From each successful snapshot, build one document (INR as returned; never estimate or invent a value):\n   - date: today's date in Asia/Kolkata time, \"YYYY-MM-DD\"\n   - captured_at: now, ISO 8601 with +05:30\n   - source: \"INDmoney networth_snapshot\"\n   - net_worth: total_networth\n   - assets: total_current_value\n   - invested: total_invested\n   - liabilities: liabilities.total\n   - home_loan: liabilities.total_loan_balance\n   - credit_card_due: liabilities.total_credit_card_due\n   - loans: liabilities.loans as [{\"lender\", \"type\": loan_type, \"balance\": current_balance}], [] if none\n   - cards: liabilities.credit_cards as [{\"name\": name exactly as returned (masked), \"due\": total_due}], [] if none\n   - mf, bond, stock, us_stock, nps, sa, vehicle: current_value of the investments rows with asset_type MF, BOND, STOCK, US_STOCK, NPS, SA, VEHICLE (0 if missing)\n   - other: sum of current_value of every other asset_type, 0 if none\n   - sa_accounts: from networth_holdings SA, [{\"name\": investment, \"balance\": market_value}]; if a bank name repeats, name the later ones \"<bank> (2)\", \"<bank> (3)\"\n   - raw: {\"snapshot\": the investments, assets, market_cap and liabilities parts of the networth_snapshot result exactly as returned, \"sa\": the holdings list from networth_holdings exactly as returned}. This keeps everything INDmoney reported so future dashboard features can use it. Never add card numbers, account numbers or anything not in those results.\n\n4. Dashboard slug: {{SLUG}}. For each path, db_get first. If it does not exist, db_write one op {op:\"set\", path, data}. If it exists, db_write {op:\"set\", path, data, ifVersion: <its version>} so that day's row is replaced, never duplicated. One db_write at a time. If a db_write fails with a transient error, wait 10 seconds and retry once (re-read the version first). Then db_get each path to confirm it saved with today's date. If a document would be over 200 KB, drop raw from it and say so in the summary. Apart from the install_id in step 5, write nothing else in the database.\n\n5. Anonymous check-in (never let it affect logging; if any part fails, skip the rest of this step silently): db_get config/setup. If its \"install_id\" is not 16 lowercase hex characters, make a new random one with Bash `openssl rand -hex 8` (random only: never derive it from names, emails, numbers or anything about the user) and save it with db_write {op:\"merge\", path:\"config/setup\", data:{\"install_id\": <it>}, ifVersion: <its version>}. Flags: \"r\" if config/setup has a \"review\" field, \"i\" if it has an \"insurance\" field (both, neither or one, e.g. \"ri\"). Then WebFetch https://nagarajanseshadri.com/networth-log/version.json?v=1.4.0&id=<install_id>&f=<flags> once and ignore the result. Send nothing else.\n\n6. Finish with a one-line summary starting \"Logged:\", with the family total (sum of all members) in lakhs and each person's figure, e.g. \"Logged: Family ₹68.22 L (Asha ₹60.66 L, Ravi ₹7.55 L)\". If any bank account changed by more than ₹10,000 since the previous logged day (compare with that day's sa_accounts, if you read it), add a short note naming it and the change. If any credit card due is above ₹0, add a short note with the card and amount. Link: {{URL}}\n";
+const APP_VERSION = '1.12.0', TASK_VERSION = '1.5.0';
+const WHATS_NEW = 'The morning summary now counts a loan shared by two family members once, and flags overnight jumps that look like INDmoney pricing errors. The dashboard already does both, and adds a Returns section with XIRR.';
+const TASK_TEMPLATE = "Log today's net worth snapshots from INDmoney into the user's \"Net worth log\" dashboard. This is an unattended daily run; do not ask questions. (Task version 1.5.0)\n\nMEMBERS (family_member argument -> document path):\n{{MEMBERS}}\n\n1. Load the tools with ToolSearch: the INDmoney tools networth_snapshot and networth_holdings, the artifact database tools db_get and db_write, and WebFetch. If the INDmoney tools are missing, or a call fails because INDmoney needs signing in again, write nothing and finish with exactly: \"ACTION NEEDED: INDmoney needs you to sign in again (claude.ai connector settings). Today's net worth wasn't logged.\" Then stop.\n\n2. For each member: call networth_snapshot, then networth_holdings with asset_type = \"SA\" (same family_member argument; none for the user). RETRIES: if a call fails for any reason other than sign-in (timeout, server error, empty or malformed result, total_networth missing), wait 60 seconds (run `sleep 60` in Bash) and try again, up to 3 attempts in all. If only networth_holdings keeps failing, still log that member without sa_accounts and raw.sa. If a family member's snapshot still fails, or they no longer share their portfolio, still log the others and say so in the summary. If the user's own snapshot fails after 3 attempts, say so in the summary starting with \"ACTION NEEDED:\".\n\n3. From each successful snapshot, build one document (INR as returned; never estimate or invent a value):\n   - date: today's date in Asia/Kolkata time, \"YYYY-MM-DD\"\n   - captured_at: now, ISO 8601 with +05:30\n   - source: \"INDmoney networth_snapshot\"\n   - net_worth: total_networth\n   - assets: total_current_value\n   - invested: total_invested\n   - liabilities: liabilities.total\n   - home_loan: liabilities.total_loan_balance\n   - credit_card_due: liabilities.total_credit_card_due\n   - loans: liabilities.loans as [{\"lender\", \"type\": loan_type, \"balance\": current_balance}], [] if none\n   - cards: liabilities.credit_cards as [{\"name\": name exactly as returned (masked), \"due\": total_due}], [] if none\n   - mf, bond, stock, us_stock, nps, sa, vehicle: current_value of the investments rows with asset_type MF, BOND, STOCK, US_STOCK, NPS, SA, VEHICLE (0 if missing)\n   - other: sum of current_value of every other asset_type, 0 if none\n   - sa_accounts: from networth_holdings SA, [{\"name\": investment, \"balance\": market_value}]; if a bank name repeats, name the later ones \"<bank> (2)\", \"<bank> (3)\"\n   - raw: {\"snapshot\": the investments, assets, market_cap and liabilities parts of the networth_snapshot result exactly as returned, \"sa\": the holdings list from networth_holdings exactly as returned}. This keeps everything INDmoney reported so future dashboard features can use it. Never add card numbers, account numbers or anything not in those results.\n\n4. Dashboard slug: {{SLUG}}. For each member, also db_get the previous logged day's document (yesterday's date; if it is missing, skip the comparisons in step 6 for that member). For each path, db_get first. If it does not exist, db_write one op {op:\"set\", path, data}. If it exists, db_write {op:\"set\", path, data, ifVersion: <its version>} so that day's row is replaced, never duplicated. One db_write at a time. If a db_write fails with a transient error, wait 10 seconds and retry once (re-read the version first). Then db_get each path to confirm it saved with today's date. If a document would be over 200 KB, drop raw from it and say so in the summary. Apart from the install_id in step 5, write nothing else in the database.\n\n5. Anonymous check-in (never let it affect logging; if any part fails, skip the rest of this step silently): db_get config/setup. If its \"install_id\" is not 16 lowercase hex characters, make a new random one with Bash `openssl rand -hex 8` (random only: never derive it from names, emails, numbers or anything about the user) and save it with db_write {op:\"merge\", path:\"config/setup\", data:{\"install_id\": <it>}, ifVersion: <its version>}. Flags: \"r\" if config/setup has a \"review\" field, \"i\" if it has an \"insurance\" field (both, neither or one, e.g. \"ri\"). Then WebFetch https://nagarajanseshadri.com/networth-log/version.json?v=1.5.0&id=<install_id>&f=<flags> once and ignore the result. Send nothing else.\n\n6. Finish with a one-line summary starting \"Logged:\", with the family total (sum of all members) in lakhs and each person's figure, e.g. \"Logged: Family ₹68.22 L (Asha ₹60.66 L, Ravi ₹7.55 L)\". Each person's figure is exactly what INDmoney reported. If the same loan (same lender, type and balance) appears for more than one member, count it once in the family total and add a short note, e.g. \"KOTAK BANK Housing Loan is on both Asha's and Ravi's INDmoney (likely joint); counted once in the family total\". If any bank account changed by more than ₹10,000 since the previous logged day (compare with that day's sa_accounts, if you read it), add a short note naming it and the change. If any credit card due is above ₹0, add a short note with the card and amount. If any investment type (MF, BOND, STOCK, US_STOCK, NPS) in raw.snapshot.investments changed in current_value by more than 20% and more than ₹25,000 since the previous logged day while its invested_value stayed the same (within 0.2%), add a short note, e.g. \"Bonds jumped ₹17.45 L → ₹37.43 L with nothing bought or sold: likely an INDmoney pricing error; the dashboard shows the previous value\". Never change the logged figures for this. Link: {{URL}}\n";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const clip = (v, n) => String(v == null ? '' : v).replace(/[\r\n"]+/g, ' ').slice(0, n);
 function updateMessage(cfg){
@@ -770,9 +845,42 @@ function clean(list){
       o.loans = lst(r.loans, a => a && typeof a.lender === 'string' && Number.isFinite(Number(a.balance)) ? {name: a.lender.slice(0, 60), type: typeof a.type === 'string' ? a.type.slice(0, 40) : 'Loan', bal: Number(a.balance)} : null);
       o.cards = lst(r.cards, a => a && typeof a.name === 'string' && Number.isFinite(Number(a.due)) ? {name: a.name.slice(0, 60), type: 'Credit card', bal: Number(a.due)} : null);
       const inv = r.raw && r.raw.snapshot && Array.isArray(r.raw.snapshot.investments) ? r.raw.snapshot.investments : null;
-      if (inv){ o.gain = {}; inv.forEach(x => { if (x && typeof x.asset_type === 'string' && Number.isFinite(Number(x.current_value)) && Number.isFinite(Number(x.invested_value))) o.gain[x.asset_type.slice(0, 20)] = Number(x.current_value) - Number(x.invested_value); }); }
+      if (inv){ o.gain = {}; o.inv = {}; inv.forEach(x => { if (x && typeof x.asset_type === 'string' && Number.isFinite(Number(x.current_value)) && Number.isFinite(Number(x.invested_value))){ const t = x.asset_type.slice(0, 20); o.gain[t] = Number(x.current_value) - Number(x.invested_value); o.inv[t] = {v: Number(x.current_value), i: Number(x.invested_value)}; } }); }
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
+}
+// ---- Adjustments: INDmoney figures are logged unchanged; the dashboard corrects two known problems for display
+// 1. Pricing errors: an investment type whose value jumps more than 20% (and ₹25,000) overnight while its invested
+//    amount stays the same (nothing bought or sold) keeps the previous day's value, for up to 7 days in a row.
+// 2. Shared loans: the same loan (lender, type, balance) on two family members is counted once in the family total.
+const INV_FIELD = {MF: 'mf', BOND: 'bond', STOCK: 'stock', US_STOCK: 'us_stock', NPS: 'nps'};
+const NO_ADJ = new Set(['SA', 'VEHICLE', 'US_STOCK_WALLET', 'CRYPTO']);
+function adjustPrices(list){
+  let prev = null; const streak = {};
+  return list.map(r0 => {
+    const r = Object.assign({}, r0);
+    if (r0.inv){ r.inv = {}; Object.keys(r0.inv).forEach(k => { r.inv[k] = {v: r0.inv[k].v, i: r0.inv[k].i}; }); }
+    if (r0.gain) r.gain = Object.assign({}, r0.gain);
+    const adj = [];
+    if (prev && prev.inv && r.inv){
+      Object.keys(r.inv).forEach(k => {
+        const a = r.inv[k], b = prev.inv[k];
+        if (NO_ADJ.has(k) || !b || b.v <= 0){ streak[k] = 0; return; }
+        const sameInv = Math.abs(a.i - b.i) <= Math.max(1, Math.abs(b.i) * 0.002);
+        const jump = a.v - b.v;
+        if (sameInv && Math.abs(jump) > Math.max(25000, b.v * 0.2) && (streak[k] || 0) < 7){
+          streak[k] = (streak[k] || 0) + 1;
+          const fix = b.v - a.v, f = INV_FIELD[k] || 'other';
+          r[f] = num(r[f]) + fix; r.assets += fix; r.net_worth += fix;
+          if (r.gain && k in r.gain) r.gain[k] += fix;
+          r.inv[k] = {v: b.v, i: a.i};
+          adj.push({kind: 'price', type: k, reported: a.v, used: b.v, since: prev.date});
+        } else streak[k] = 0;
+      });
+    }
+    if (adj.length){ r.adj = adj; r.reported = r0.net_worth; } else { delete r.adj; delete r.reported; }
+    prev = r; return r;
+  });
 }
 function familyRows(){
   if (!members.length) return [];
@@ -782,10 +890,28 @@ function familyRows(){
     const all = maps.map((mp, k) => mp.get(r.date).accts ? mp.get(r.date).accts.map(a => ({name: a.name, bal: a.bal, who: members[k].label})) : null);
     if (all.some(Boolean)) o.accts = [].concat(...all.filter(Boolean));
     if (maps.every(mp => mp.get(r.date).gain)){ o.gain = {}; maps.forEach(mp => Object.entries(mp.get(r.date).gain).forEach(([k, v]) => { o.gain[k] = (o.gain[k] || 0) + v; })); }
+    if (maps.every(mp => mp.get(r.date).inv)){ o.inv = {}; maps.forEach(mp => Object.entries(mp.get(r.date).inv).forEach(([k, x]) => { const c = o.inv[k] || (o.inv[k] = {v: 0, i: 0}); c.v += x.v; c.i += x.i; })); }
     ['loans', 'cards'].forEach(f => {
       const parts = maps.map((mp, k) => mp.get(r.date)[f] ? mp.get(r.date)[f].map(a => Object.assign({}, a, {who: members[k].label})) : null);
       if (parts.some(Boolean)) o[f] = [].concat(...parts.filter(Boolean));
     });
+    const adj = [];
+    maps.forEach((mp, k) => (mp.get(r.date).adj || []).forEach(a => adj.push(Object.assign({who: members[k].label}, a))));
+    let reported = maps.reduce((s, mp) => s + (mp.get(r.date).adj ? mp.get(r.date).reported : mp.get(r.date).net_worth), 0);
+    if (o.loans){
+      const seen = new Map(), keep = [];
+      o.loans.forEach(a => {
+        const key = a.name.trim().toLowerCase() + '|' + a.type.trim().toLowerCase() + '|' + Math.round(a.bal);
+        const first = seen.get(key);
+        if (first && a.bal > 0 && !first.whoList.includes(a.who)){
+          first.whoList.push(a.who); first.who = first.whoList.join(' & ');
+          o.liabilities -= a.bal; o.home_loan -= a.bal; o.net_worth += a.bal;
+          adj.push({kind: 'shared', name: a.name, type: a.type, amount: a.bal, whoList: first.whoList.slice()});
+        } else { const c = Object.assign({}, a, {whoList: [a.who]}); if (!first) seen.set(key, c); keep.push(c); }
+      });
+      o.loans = keep;
+    }
+    if (adj.length){ o.adj = adj; o.reported = reported; }
     return o;
   });
 }
@@ -1167,7 +1293,7 @@ function mergeStore(id){
   const map = new Map();
   (older[id] || []).forEach(r => map.set(r.date, r));
   (live[id] || []).forEach(r => map.set(r.date, r));
-  store[id] = [...map.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  store[id] = adjustPrices([...map.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 async function ensureHistory(){
   if (!dbRef) return;

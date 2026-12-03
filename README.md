@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.12.0**: adjusted figures for two known INDmoney problems: a joint loan listed for two family members is counted once in the family total, and an overnight price jump with nothing bought or sold (a pricing error) keeps the previous day's value. Each adjustment is explained on the dashboard, and your log keeps INDmoney's original numbers. New **Returns** section with return and XIRR by investment type (XIRR after 90 days). The morning summary (task 1.5.0) does the same; one-step task update for existing users.
 - **1.11.0**: the morning check-in sends a random install code (task 1.4.0), so distinct users can be counted; one-step task update for existing users.
 - **1.10.0**: a compact, one-page layout with folding sections; gains and losses show market changes only.
 - **1.9.0**: a "Needs attention" box at the top, your top 3 gains and losses, and 1-day to 1-month ranges (1 day by default).
