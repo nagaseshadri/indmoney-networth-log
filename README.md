@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.11.0**: the morning check-in sends a random install code (task 1.4.0), so distinct users can be counted; one-step task update for existing users.
 - **1.10.0**: a compact, one-page layout with folding sections; gains and losses show market changes only.
 - **1.9.0**: a "Needs attention" box at the top, your top 3 gains and losses, and 1-day to 1-month ranges (1 day by default).
 - **1.8.0**: see where each change came from (markets vs money you saved), and a credit score badge with the change since last time.
@@ -75,7 +76,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 - Everything is created **in your own Claude account**, under **your own INDmoney sign-in**. Your figures are never sent anywhere else.
 - The INDmoney connector is **read-only**: no trades, no transfers, no changes to your account.
 - The dashboard is **private to you** by default. Only you, the owner, can write to it, and the page itself never writes.
-- **Anonymous usage count:** each morning your task reads one small public file on nagarajanseshadri.com, and those reads are counted per day and version. No names, figures or IP addresses are kept.
+- **Anonymous usage count:** each morning your task reads one small public file on nagarajanseshadri.com and sends its version, which features are on (weekly review, insurance) and a random install code. The code is made once by your task, kept in your own dashboard's settings, and isn't based on anything about you. Counts are kept per day, version and code; no names, emails, figures or IP addresses.
 - **The dashboard runs this project's code**, loaded from the published npm package. Dashboard pages in Claude can't send data to other websites.
 
 ## Things to know

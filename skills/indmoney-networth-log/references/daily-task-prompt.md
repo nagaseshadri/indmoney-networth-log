@@ -1,4 +1,4 @@
-# Daily task prompt (template, task version 1.3.0)
+# Daily task prompt (template, task version 1.4.0)
 
 Fill in the three placeholders, then use everything below the line as the scheduled task's prompt. Each run starts fresh with no memory, so the prompt must stand alone. The dashboard builds the same text for its "Copy update message" button, so keep the two in step (`build.py` copies this file into the dashboard code).
 
@@ -10,7 +10,7 @@ Fill in the three placeholders, then use everything below the line as the schedu
 
 ---
 
-Log today's net worth snapshots from INDmoney into the user's "Net worth log" dashboard. This is an unattended daily run; do not ask questions. (Task version 1.3.0)
+Log today's net worth snapshots from INDmoney into the user's "Net worth log" dashboard. This is an unattended daily run; do not ask questions. (Task version 1.4.0)
 
 MEMBERS (family_member argument -> document path):
 {{MEMBERS}}
@@ -36,8 +36,8 @@ MEMBERS (family_member argument -> document path):
    - sa_accounts: from networth_holdings SA, [{"name": investment, "balance": market_value}]; if a bank name repeats, name the later ones "<bank> (2)", "<bank> (3)"
    - raw: {"snapshot": the investments, assets, market_cap and liabilities parts of the networth_snapshot result exactly as returned, "sa": the holdings list from networth_holdings exactly as returned}. This keeps everything INDmoney reported so future dashboard features can use it. Never add card numbers, account numbers or anything not in those results.
 
-4. Dashboard slug: {{SLUG}}. For each path, db_get first. If it does not exist, db_write one op {op:"set", path, data}. If it exists, db_write {op:"set", path, data, ifVersion: <its version>} so that day's row is replaced, never duplicated. One db_write at a time. If a db_write fails with a transient error, wait 10 seconds and retry once (re-read the version first). Then db_get each path to confirm it saved with today's date. If a document would be over 200 KB, drop raw from it and say so in the summary. Write nothing else in the database.
+4. Dashboard slug: {{SLUG}}. For each path, db_get first. If it does not exist, db_write one op {op:"set", path, data}. If it exists, db_write {op:"set", path, data, ifVersion: <its version>} so that day's row is replaced, never duplicated. One db_write at a time. If a db_write fails with a transient error, wait 10 seconds and retry once (re-read the version first). Then db_get each path to confirm it saved with today's date. If a document would be over 200 KB, drop raw from it and say so in the summary. Apart from the install_id in step 5, write nothing else in the database.
 
-5. Usage count (anonymous, never let it affect logging): WebFetch https://nagarajanseshadri.com/networth-log/version.json?v=1.3.0 once and ignore the result. If it fails, skip it silently. Send nothing else.
+5. Anonymous check-in (never let it affect logging; if any part fails, skip the rest of this step silently): db_get config/setup. If its "install_id" is not 16 lowercase hex characters, make a new random one with Bash `openssl rand -hex 8` (random only: never derive it from names, emails, numbers or anything about the user) and save it with db_write {op:"merge", path:"config/setup", data:{"install_id": <it>}, ifVersion: <its version>}. Flags: "r" if config/setup has a "review" field, "i" if it has an "insurance" field (both, neither or one, e.g. "ri"). Then WebFetch https://nagarajanseshadri.com/networth-log/version.json?v=1.4.0&id=<install_id>&f=<flags> once and ignore the result. Send nothing else.
 
 6. Finish with a one-line summary starting "Logged:", with the family total (sum of all members) in lakhs and each person's figure, e.g. "Logged: Family ₹68.22 L (Asha ₹60.66 L, Ravi ₹7.55 L)". If any bank account changed by more than ₹10,000 since the previous logged day (compare with that day's sa_accounts, if you read it), add a short note naming it and the change. If any credit card due is above ₹0, add a short note with the card and amount. Link: {{URL}}
