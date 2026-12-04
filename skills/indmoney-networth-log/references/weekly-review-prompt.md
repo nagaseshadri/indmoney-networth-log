@@ -1,4 +1,4 @@
-# Weekly review task prompt (template, review version 1.3)
+# Weekly review task prompt (template, review version 1.4)
 
 Optional add-on. Fill in `{{MEMBERS}}`, `{{SLUG}}` and `{{URL}}` as for the daily task, then use everything below the line as the prompt of a scheduled task named **Weekly net worth review** (default: Sundays, `CRON_TZ=Asia/Kolkata 36 9 * * 0`). Each run starts fresh, so the prompt stands alone.
 
@@ -9,7 +9,7 @@ Optional add-on. Fill in `{{MEMBERS}}`, `{{SLUG}}` and `{{URL}}` as for the dail
 
 ---
 
-Write this week's net worth review into the user's "Net worth log" dashboard. This is an unattended weekly run; do not ask questions. (Review version 1.3)
+Write this week's net worth review into the user's "Net worth log" dashboard. This is an unattended weekly run; do not ask questions. (Review version 1.4)
 
 MEMBERS (id (label): family_member argument):
 {{MEMBERS}}
@@ -29,7 +29,7 @@ RULES
    d. mf_sips, indian_stocks_sips and us_stocks_sips (active SIPs only). If one of these fails after retries, leave that part out and continue.
 
 3. Work out, per member:
-   - allocation (share of total assets): Equity (Indian stocks + funds whose assetclass_l2 is equity), Multi-asset (assetclass_l2 others), Global (US stocks + global_equity funds), Gold (gold funds/ETFs PLUS bonds whose name contains "Sovereign Gold Bond"), Debt (other bonds and bond ETFs), Cash (savings accounts + liquid funds/ETFs), Other (NPS, vehicle, everything else). Note when INDmoney's "Debt" is mostly Sovereign Gold Bonds.
+   - allocation (share of total assets): Equity (Indian stocks + funds whose assetclass_l2 is equity), Multi-asset (assetclass_l2 others), Global (US stocks + global_equity funds), Gold (gold funds/ETFs PLUS bonds whose name contains "Sovereign Gold Bond"), Debt (other bonds and bond ETFs), Cash (savings accounts + liquid funds/ETFs), Real estate (asset_type RE in networth_snapshot investments: a property the user added at their own value), Other (NPS, vehicle, everything else). Note when INDmoney's "Debt" is mostly Sovereign Gold Bonds. When there is real estate, say in the summary what share each of the other groups is of assets excluding real estate, and never raise a review item about the property's value, share or concentration (it is the user's own figure, not a market price).
    - review items, checking at least these, and keep the largest by rupee impact:
      • a fund whose name contains "Unclaimed" (money the fund house could not pay out: worth claiming)
      • a fund INDmoney tags "Bad" or ranks in the bottom quarter of its category, with its rank, cost, and 3-year return vs category
@@ -72,7 +72,7 @@ RULES
 4. Compare with the previous review: db_list the "reviews" collection on dashboard {{SLUG}}, take the latest document before today. Mark each item "new" or "ongoing" (same subject), and list subjects that disappeared as "resolved" (short strings).
 
 5. Write ONE document to path "reviews/<today YYYY-MM-DD, Asia/Kolkata>" with db_write op "set" (use ifVersion if it already exists):
-   {"date", "generated_at": now ISO +05:30, "version": "1.3",
+   {"date", "generated_at": now ISO +05:30, "version": "1.4",
     "members": { "<id>": {
        "summary": "one or two sentences",
        "net_worth": number, "assets": number, "liabilities": number,

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.14.0">
+<meta name="nwlog-version" content="1.14.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -203,6 +203,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
         <dt id="dStartLab">Since first log</dt><dd id="dStart">—</dd>
         <dt id="kAssetsLab">Assets</dt><dd id="kAssets">—</dd>
         <dt id="kAltLab">Liabilities</dt><dd id="kLoan">—</dd>
+        <dt id="kReLab" hidden>Without real estate</dt><dd id="kRe" hidden>—</dd>
       </dl>
     </div>
     <div>
@@ -327,14 +328,14 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.14.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.14.1 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const PARTS = [
   ['mf','Mutual funds',1],['bond','Bonds',1],['stock','Indian stocks',1],['us_stock','US stocks',1],
-  ['nps','NPS',1],['sa','Savings',1],['vehicle','Vehicle',1],['other','Other',1],['home_loan','Loans',-1],['credit_card_due','Card dues',-1]
+  ['nps','NPS',1],['sa','Savings',1],['re','Real estate',1],['vehicle','Vehicle',1],['other','Other',1],['home_loan','Loans',-1],['credit_card_due','Card dues',-1]
 ];
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const full = (v) => '₹' + Math.round(v).toLocaleString('en-IN');
@@ -444,6 +445,8 @@ function render(){
   $('kAssets').textContent = short(g ? L.liabilities : L.assets + (withIns ? IV.value : 0));
   $('kAltLab').textContent = g ? 'Net worth' : 'Liabilities';
   $('kLoan').textContent = short(g ? L.net_worth : L.liabilities);
+  { const re = num(L.re), show = re > 0; $('kReLab').hidden = !show; $('kRe').hidden = !show;
+    if (show){ $('kRe').textContent = short(val(L) - re + (withIns ? IV.value : 0)); $('kRe').title = `Real estate counted at ${full(re)}, the value you entered in INDmoney`; } }
   $('chart').setAttribute('aria-label', g ? 'Assets before liabilities by day' : 'Net worth by day');
   { const box = $('adjNote'); box.textContent = '';
     if (L.adj){ box.append(el('b', null, `Adjusted: INDmoney showed ${full(L.reported)} net worth on ${fmtDate(L.date)}`));
@@ -480,7 +483,7 @@ function render(){
   const shown = rows.slice().reverse().slice(0, tableLimit);
   $('tbody').innerHTML = shown.map((r) => {
     const prev = prevOf.get(r.date), dc = prev ? r.net_worth - prev.net_worth : null;
-    const other = num(r.nps) + num(r.sa) + num(r.vehicle) + num(r.other);
+    const other = num(r.nps) + num(r.sa) + num(r.vehicle) + num(r.other) + num(r.re);
     const open = openDays.has(r.date);
     const main = `<tr><td>${fmtDate(r.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><b>${full(r.net_worth)}</b>${r.adj ? `<span class="adjm" title="Adjusted. INDmoney showed ${full(r.reported)}">✱</span>` : ''}</td><td class="${dc == null ? '' : dc >= 0 ? 'up' : 'down'}">${dc == null ? '—' : signed(dc)}</td><td>${short(num(r.mf))}</td><td>${short(num(r.bond))}</td><td>${short(num(r.stock))}</td><td>${short(num(r.us_stock))}</td><td><button type="button" class="exp" data-d="${r.date}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} what other assets include on ${fmtDate(r.date)}">${open ? '−' : '+'}</button>${short(other)}</td><td>${short(num(r.liabilities))}</td></tr>`;
     return open ? main + `<tr class="det"><td colspan="9">${detail(r)}</td></tr>` : main;
@@ -713,6 +716,7 @@ function changeParts(F, L){
     const paid = -(num(L.liabilities) - num(F.liabilities)); if (Math.abs(paid) >= 1) out.push({kind: 'move', name: paid > 0 ? 'Loan balance down' : 'Loans and card dues up', v: paid});
     const bank = num(L.sa) - num(F.sa); if (Math.abs(bank) >= 1) out.push({kind: 'move', name: 'Bank balances', v: bank});
     const veh = num(L.vehicle) - num(F.vehicle); if (Math.abs(veh) >= 1) out.push({name: 'Vehicle value', v: veh});
+    const re = num(L.re) - num(F.re); if (Math.abs(re) >= 1) out.push({kind: 'home', name: num(F.re) ? 'Real estate value (yours)' : 'Real estate added', v: re});
     return {parts: out, detailed: true, from: G === F ? '' : G.date};
   }
   PARTS.forEach(([k, name, sign]) => { const v = sign * (num(L[k]) - num(F[k])); if (Math.abs(v) >= 1) out.push({kind: sign < 0 || k === 'sa' ? 'move' : '', name: name + (sign < 0 ? ' paid down' : ''), v}); });
@@ -726,7 +730,7 @@ function renderTop(){
   if (!L2 || !F){ gl.hidden = true; } else {
     gl.hidden = false;
     const {parts, detailed, from} = changeParts(F, L2);
-    const moved = parts.filter(o => o.kind === 'move'); const mk = parts.filter(o => o.kind !== 'move');
+    const moved = parts.filter(o => o.kind === 'move'), homeP = parts.find(o => o.kind === 'home'); const mk = parts.filter(o => o.kind !== 'move' && o.kind !== 'home');
     const up = mk.filter(o => o.v > 0).sort((a, b) => b.v - a.v).slice(0, 3), dn = mk.filter(o => o.v < 0).sort((a, b) => a.v - b.v).slice(0, 3);
     const fill = (ol, list, none) => { ol.textContent = ''; if (!list.length){ ol.append(el('li', 'none', none)); return; } list.forEach(o => { const li = el('li'); li.append(el('span', null, o.name), el('b', null, signed(o.v))); ol.append(li); }); };
     fill($('glUp'), up, 'No market gains in this period'); fill($('glDown'), dn, 'No market losses in this period');
@@ -736,6 +740,7 @@ function renderTop(){
       foot.textContent = 'Not counted as gains or losses: ' + moved.map(o => `${o.name.toLowerCase()} ${signed(o.v)}`).join(', ') + '. This is money moving between your bank and your loans (an EMI, say), not money earned or lost.' + (staleBank && moved.some(o => o.name === 'Loan balance down') ? ' Your bank balances haven’t refreshed lately, so the money leaving your bank doesn’t show yet.' : '');
       foot.hidden = false;
     } else foot.hidden = true;
+    if (homeP){ foot.textContent = (foot.hidden ? '' : foot.textContent + ' ') + (homeP.name === 'Real estate added' ? `Real estate added to INDmoney (${signed(homeP.v)}) isn’t a gain: it’s now counted at the value you entered.` : `Real estate ${signed(homeP.v)} isn’t counted as a gain or loss: it’s the value you entered in INDmoney.`); foot.hidden = false; }
     const fy = {day: 'numeric', month: 'short'};
     $('glTitle').textContent = `Biggest gains and losses, ${fmtDate(F.date, fy)} to ${fmtDate(L2.date, fy)}`;
     $('glTitle').title = '“Market” means the change in value beyond what you put in. Money moved between your own accounts isn’t counted.';
@@ -790,16 +795,17 @@ function setupFolds(){
 }
 { const hn = document.getElementById('foldHint'); if (hn && !foldState._seen) hn.hidden = false; }
 function setSum(key, html){ const e = document.getElementById('sum-' + key); if (e) e.innerHTML = html; }
-const GAIN_NAMES = {MF: 'Mutual funds', STOCK: 'Indian stocks', BOND: 'Bonds and gold bonds', US_STOCK: 'US stocks', NPS: 'NPS', CRYPTO: 'Crypto'};
+const GAIN_NAMES = {RE: 'Real estate', MF: 'Mutual funds', STOCK: 'Indian stocks', BOND: 'Bonds and gold bonds', US_STOCK: 'US stocks', NPS: 'NPS', CRYPTO: 'Crypto'};
 function renderSources(F, L, n){
   const band = $('srcBand');
   if (n < 2 || !F.invested || !L.invested){ band.hidden = true; return; }
   band.hidden = false;
   const fy = rows.length && (L.date.slice(0, 4) !== F.date.slice(0, 4) || (new Date(L.date) - new Date(F.date)) > 300 * 864e5) ? {day: 'numeric', month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'};
   const d = (k) => num(L[k]) - num(F[k]);
-  const market = (num(L.assets) - num(L.invested)) - (num(F.assets) - num(F.invested));
-  const bank = d('sa'), vehicle = d('vehicle'), paid = -d('liabilities');
-  const added = d('invested') - bank - vehicle;
+  const market = (num(L.assets) - num(L.invested)) - (num(F.assets) - num(F.invested)) - ((num(L.re) - num(L.re_i)) - (num(F.re) - num(F.re_i)));
+  const bank = d('sa'), vehicle = d('vehicle'), paid = -d('liabilities'), home = d('re');
+  const homeNew = num(L.re) > 0 && !num(F.re);
+  const added = d('invested') - bank - vehicle - d('re_i');
   const saved = added + bank + paid, total = d('net_worth');
   $('srcSub').textContent = `Your net worth changed ${signed(total)} from ${fmtDate(F.date, fy)} to ${fmtDate(L.date, fy)}. Here it is split into what the markets did and what you saved.`;
   const sp = $('srcSplit'); sp.textContent = '';
@@ -807,11 +813,13 @@ function renderSources(F, L, n){
   stat(market, 'from the markets: price and NAV moves on what you hold', 'Change in value beyond what you put in');
   stat(saved, 'saved from income: salary, interest, dividends and cashback, less spending', 'Shows up as more invested, more in the bank, or less owed');
   if (Math.abs(vehicle) >= 1) stat(vehicle, 'vehicle value', 'Change in the value INDmoney gives your vehicle');
+  if (Math.abs(home) >= 1) stat(home, homeNew ? 'real estate added to INDmoney' : 'real estate value you entered', 'Not a market move: the value you gave INDmoney for your property');
   const lines = [['Market gains', market, false]];
   const G0 = F.gain ? F : rows.find(r => r.gain && r.date < L.date);
   if (L.gain && G0){ Object.keys(Object.assign({}, G0.gain, L.gain)).map(k => [k, (L.gain[k] || 0) - (G0.gain[k] || 0)]).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6).forEach(([k, v]) => lines.push([GAIN_NAMES[k] || k, v, true])); }
   lines.push(['Saved from income', saved, false], ['Added to investments', added, true], ['Change in bank balances', bank, true], ['Loans and card dues paid down', paid, true]);
   if (Math.abs(vehicle) >= 1) lines.push(['Vehicle value', vehicle, false]);
+  if (Math.abs(home) >= 1) lines.push([homeNew ? 'Real estate added' : 'Real estate value (yours)', home, false]);
   const max = Math.max(1, ...lines.map(o => Math.abs(o[1])));
   $('srcMoves').innerHTML = lines.map(([name, v, sub]) => { const w = (Math.abs(v) / max * 50).toFixed(2), left = v >= 0 ? 50 : 50 - w;
     return `<div class="mv${sub ? ' subrow' : ''}"><span>${esc(name)}</span><span class="track"><span class="axis"></span><span class="bar" style="left:${left}%;width:${w}%;background:var(${v >= 0 ? '--up' : '--down'})"></span></span><span class="val ${v >= 0 ? 'up' : 'down'}">${signed(v)}</span></div>`; }).join('');
@@ -835,6 +843,7 @@ function detail(r){
   line('Savings accounts', num(r.sa));
   if (r.accts && r.accts.length) r.accts.slice().sort((a, b) => b.bal - a.bal).forEach(a => line('↳ ' + esc(a.name) + (fam && a.who ? ' · ' + esc(a.who) : ''), a.bal, 'sub2'));
   if (num(r.nps)) line('NPS', num(r.nps));
+  if (num(r.re)) line('Real estate (your value)', num(r.re));
   if (num(r.vehicle)) line('Vehicle', num(r.vehicle));
   if (num(r.other)) line('Other (wallets, crypto, FD, EPF, PPF, gold…)', num(r.other));
   return `<dl class="dl">${h}</dl>`;
@@ -843,7 +852,7 @@ const NOTES = {
   nw: ['Net worth', 'Everything owned (funds, stocks, bonds, savings, NPS, vehicle and more) minus loans and card dues, as INDmoney reported it that morning.'],
   dc: ['Day change', 'Difference from the previous logged day. It includes market moves and money you added, spent or moved, so a drop isn’t always a loss.'],
   us: ['US stocks', 'Shown in rupees at that day’s exchange rate, so a rupee move changes this even when the shares don’t.'],
-  oa: ['Other assets', 'Savings accounts, NPS, vehicle, and small balances such as wallets, FD, EPF, PPF or gold. Click + on any day to see the amounts.'],
+  oa: ['Other assets', 'Savings accounts, NPS, real estate and vehicle (at the values you entered in INDmoney), and small balances such as wallets, FD, EPF, PPF or gold. Click + on any day to see the amounts.'],
   ln: ['Liabilities', 'Everything owed: loan balances plus credit card dues. Each one is listed under Loans and credit cards. Paying them down raises net worth.']
 };
 let noteKey = '';
@@ -895,6 +904,12 @@ function renderLiab(){
   let shared = [];
   if (!fam && members.length > 1) (L.loans || []).forEach(a => members.forEach(m => { if (m.id === view) return; const o = (store[m.id] || []).find(r => r.date === L.date); if (o && (o.loans || []).some(b => b.name.trim().toLowerCase() === a.name.trim().toLowerCase() && b.type.trim().toLowerCase() === a.type.trim().toLowerCase() && Math.round(b.bal) === Math.round(a.bal))) shared.push(`${a.name} is also listed for ${m.label}, so the family total counts it once`); }));
   $('liabSub').textContent = (list.length ? 'What is owed, item by item. A fall in what is owed shows in green.' : 'No loans or card dues reported.') + (shared.length ? ' ' + shared.join('. ') + '.' : '');
+  { const hl = (L.loans || []).filter(a => /hous|home/i.test(a.type)), owe = hl.reduce((t, a) => t + a.bal, 0), re = num(L.re);
+    let t = '';
+    if (hl.length && re > 0) t = ` Real estate is counted at ${short(re)} (the value you entered in INDmoney); after ${fam ? 'the home loans' : 'this home loan'}, that leaves about ${short(re - owe)} of equity.`;
+    else if (hl.length && !fam && members.length > 1){ const o = members.filter(m => m.id !== view).map(m => ({m, r: (store[m.id] || []).find(r => r.date === L.date)})).find(x => x.r && num(x.r.re) > 0);
+      if (o) t = ` The property is recorded under ${o.m.label} in INDmoney (${short(num(o.r.re))}), so it isn’t on this page; the family total counts both.`; }
+    if (t) $('liabSub').textContent += t; }
 }
 document.querySelector('.seg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-b]'); if (!b) return;
@@ -932,7 +947,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.14.0', TASK_VERSION = '1.7.0';
+const APP_VERSION = '1.14.1', TASK_VERSION = '1.7.0';
 const WHATS_NEW = 'In the last week of each month, the morning summary now adds a heads-up for next month: about how much is going out, the biggest items and the total per bank account, from your EMIs, mandates, SIPs and premiums. The dashboard adds a Coming up section with the same.'
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -974,7 +989,7 @@ function checkTask(cfg){
   box.hidden = false;
 }
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^[a-z0-9-]{1,40}$/, COL_RE = /^[A-Za-z0-9_-]{1,60}$/;
-const FIELDS = ['net_worth','assets','liabilities','invested','home_loan','credit_card_due','mf','bond','stock','us_stock','nps','sa','vehicle','other'];
+const FIELDS = ['net_worth','assets','liabilities','invested','home_loan','credit_card_due','mf','bond','stock','us_stock','nps','sa','vehicle','other','re','re_i'];
 let members = [], VIEWS = {}, view = '', store = {}, loaded = {}, subs = [];
 function clean(list){
   return list.filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && Number.isFinite(Number(r.net_worth)))
@@ -984,6 +999,9 @@ function clean(list){
       o.cards = lst(r.cards, a => a && typeof a.name === 'string' && Number.isFinite(Number(a.due)) ? {name: a.name.slice(0, 60), type: 'Credit card', bal: Number(a.due)} : null);
       const inv = r.raw && r.raw.snapshot && Array.isArray(r.raw.snapshot.investments) ? r.raw.snapshot.investments : null;
       if (inv){ o.gain = {}; o.inv = {}; inv.forEach(x => { if (x && typeof x.asset_type === 'string' && Number.isFinite(Number(x.current_value)) && Number.isFinite(Number(x.invested_value))){ const t = x.asset_type.slice(0, 20); o.gain[t] = Number(x.current_value) - Number(x.invested_value); o.inv[t] = {v: Number(x.current_value), i: Number(x.invested_value)}; } }); }
+      // Real estate (a home added in INDmoney) is valued by the user, not the market: keep it apart from investment
+      // returns, market gains and the pricing-error check, and out of "other"
+      if (o.inv && o.inv.RE){ o.re = o.inv.RE.v; o.re_i = o.inv.RE.i; o.other = Math.max(0, o.other - o.re); delete o.inv.RE; delete o.gain.RE; }
       if (Array.isArray(r.mf_funds)) o.funds = r.mf_funds.filter(h => h && Number.isFinite(Number(h.units)) && Number.isFinite(Number(h.value))).slice(0, 80).map(h => ({code: String(h.code == null ? '' : h.code).slice(0, 20), name: String(h.name || '').slice(0, 120), units: Number(h.units), value: Number(h.value), invested: num(h.invested)}));
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
@@ -1065,7 +1083,7 @@ function buildTabs(){
   nav.hidden = list.length < 2;
 }
 // ---- Weekly review (written each Sunday by the optional review task)
-const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.3';
+const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.4';
 const INS_TEMPLATE = "__INSURANCE_TEMPLATE__", INS_VERSION = '1.0';
 let policies = [], insSub = null, credits = [], creditSub = null;
 let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
@@ -1113,7 +1131,7 @@ function renderNewBanner(){
   if (!show){ box.hidden = true; renderMfBanner(); return; }
   $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'Your weekly review has new checks';
   $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
-    : 'It now keeps your EMIs, mandates and subscriptions current from your email (if you track them), alongside SIPs, brokers and insurance. One quick step adds it.';
+    : 'It now shows real estate as its own line in your allocation and keeps your EMIs, mandates and subscriptions current from your email (if you track them). One quick step adds it.';
   $('newRvCopy').textContent = invite ? 'Copy setup message' : 'Copy update message';
   $('newRvCopy').onclick = () => copyOut(invite ? reviewMessage(cfgNow) : reviewUpdateMessage(cfgNow), $('newRvMsg'), $('newRvText'));
   $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; renderMfBanner(); };
