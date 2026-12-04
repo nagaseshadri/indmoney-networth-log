@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.13.1">
+<meta name="nwlog-version" content="1.14.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -82,7 +82,8 @@ tbody tr:hover{background:var(--card)}
 td.tl,th.tl{text-align:left}
 .src-split{display:flex;flex-wrap:wrap;gap:10px 32px;margin:6px 0 14px}.src-split div{font-size:14px;color:var(--mute);max-width:34ch}.src-split b{display:block;font-size:24px}
 .mv.subrow span:first-child{padding-left:16px;color:var(--mute);font-size:14px}
-.mf-h{font-size:18px;margin:28px 0 4px}.mf-add{margin-top:14px}
+.mf-h{font-size:18px;margin:28px 0 4px}.due-how{margin:14px 0 0;max-width:80ch;font-size:14px}.due-how summary{cursor:pointer;font-weight:700}.due-how ol{padding-left:20px;margin:8px 0}.due-how li{margin:6px 0}.due-how p{margin:8px 0}.due-how .muted{color:var(--mute);font-size:13px}
+.due-month{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);max-width:80ch}.due-mh{font-weight:700;margin-bottom:4px}.due-ms{font-size:14px;color:var(--mute);margin-top:2px}.mf-add{margin-top:14px}
 .src-notes{margin:12px 0 0;padding-left:18px;color:var(--mute);font-size:13px;max-width:80ch}.src-notes li{margin:4px 0}
 .insTog{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0 0;cursor:pointer;color:var(--mute)}.insTog input{width:18px;height:18px;accent-color:var(--ink)}
 .ins-sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}.ins-sum div{font-size:14px;color:var(--mute)}.ins-sum b{display:block;font-size:22px;color:var(--ink)}
@@ -216,6 +217,25 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 <div class="folds">
 <section class="band" style="padding-top:0;padding-bottom:0"><div class="wrap"><p class="fold-hint" id="foldHint" hidden>▸ Click any section below to open it. Your choices are remembered.</p></div></section>
+<section data-fold="due" class="fold band" style="padding-top:0" id="dueBand" hidden><div class="wrap">
+  <h2>Coming up</h2>
+  <p class="sub" style="margin-bottom:0" id="dueSub"></p>
+  <div class="due-month" id="dueMonth" hidden></div>
+  <div class="scroll" id="dueTable"><table><thead id="dueHead"></thead><tbody id="dueBody"></tbody></table></div>
+  <button type="button" class="cs ghost mf-add" id="dueAdd" hidden>+ Add EMIs, mandates and subscriptions</button>
+  <ul class="src-notes" id="dueNotes"></ul>
+  <details class="due-how" id="dueHow">
+    <summary>How to add UPI AutoPay and app subscriptions (screenshots)</summary>
+    <p>Most UPI apps and app stores don’t email these, so a screenshot is the quickest way. Take one or more of these (app menus can differ slightly by version):</p>
+    <ol>
+      <li><b>UPI AutoPay</b> (one app is enough: since 2026 every UPI app shows mandates from all apps). <b>Google Pay</b>: tap your profile photo &gt; <b>Autopay</b> &gt; Active. <b>PhonePe</b>: profile &gt; <b>Autopay</b>. <b>Paytm</b>: profile &gt; UPI &amp; payment settings &gt; <b>Automatic payments</b>. Or your bank app’s <b>Mandates / AutoPay</b> section.</li>
+      <li><b>Google subscriptions and Google Cloud</b>: open <b>payments.google.com</b> &gt; <b>Subscriptions &amp; services</b>, both the Active and Canceled tabs.</li>
+      <li><b>Apple</b>: Settings &gt; your name &gt; <b>Subscriptions</b>. <b>Amazon</b>: Your Account &gt; <b>Memberships &amp; subscriptions</b>.</li>
+      <li>Open a new chat in Claude, attach the screenshots and say: <i>“Please add these to my INDmoney net worth log.”</i> Claude shows you what it read and saves only what you confirm.</li>
+    </ol>
+    <p class="muted">Kept: payee, amount, how often, dates, which app or card. Never kept: UPI IDs, mandate or reference numbers, phone numbers. <b>Coming later:</b> a semi-automatic monthly check through NPCI’s UPI Help portal, where you sign in with your mobile number and OTP and Claude reads every mandate in one go.</p>
+  </details>
+</div></section>
 <section data-fold="src" class="fold band" style="padding-top:0" id="srcBand" hidden><div class="wrap">
   <h2>Where the change came from</h2>
   <p class="sub" id="srcSub" style="margin-bottom:0"></p>
@@ -307,7 +327,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.13.1 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.14.0 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
 
 <script>
 {
@@ -743,6 +763,7 @@ function renderTop(){
     P.items.filter(it => it && it.severity === 'high' && it.kind !== 'insurance').slice(0, 2).forEach(it => items.push({rank: 5, tag: 'Review', cls: '', t: txt(it.title, 100) + who(id), s: 'From your weekly review on ' + fmtDate(R.date, {day: 'numeric', month: 'short'}), amt: numOr(it.impact)})); }); }
   (view === 'family' ? members.map(m => m.id) : [view]).forEach(id => { const list = credits.filter(c => (c.member || 'me') === id).sort((a, b) => a.date < b.date ? 1 : -1);
     if (list.length && days(list[0].date) < -60) items.push({rank: 9, tag: 'Update', cls: 'info', t: 'Credit score is over 2 months old' + who(id), s: 'Check it in your CIBIL, Experian or bank app and tell Claude the new number.', amt: null}); });
+  dueAttention().forEach(x => items.push(x));
   if (L2 && L2.adj && L2.date === (L || {}).date) L2.adj.forEach(a => { const x = adjText(a, view === 'family'); items.push({rank: 4, tag: 'Adjusted', cls: 'info', t: x.t, s: x.s, amt: null}); });
   items.sort((a, b) => a.rank - b.rank);
   if (!items.length){ att.hidden = true; return; }
@@ -911,8 +932,8 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.13.1', TASK_VERSION = '1.6.0';
-const WHATS_NEW = 'The morning task now also saves each mutual fund’s units and value, so after you add your CAS statement the Returns section shows every fund’s XIRR since your first investment, kept up to date. It also counts a loan shared by two family members once and flags likely INDmoney pricing errors.';
+const APP_VERSION = '1.14.0', TASK_VERSION = '1.7.0';
+const WHATS_NEW = 'In the last week of each month, the morning summary now adds a heads-up for next month: about how much is going out, the biggest items and the total per bank account, from your EMIs, mandates, SIPs and premiums. The dashboard adds a Coming up section with the same.'
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 const clip = (v, n) => String(v == null ? '' : v).replace(/[\r\n"]+/g, ' ').slice(0, n);
@@ -1044,7 +1065,7 @@ function buildTabs(){
   nav.hidden = list.length < 2;
 }
 // ---- Weekly review (written each Sunday by the optional review task)
-const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.2';
+const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.3';
 const INS_TEMPLATE = "__INSURANCE_TEMPLATE__", INS_VERSION = '1.0';
 let policies = [], insSub = null, credits = [], creditSub = null;
 let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
@@ -1092,7 +1113,7 @@ function renderNewBanner(){
   if (!show){ box.hidden = true; renderMfBanner(); return; }
   $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'Your weekly review has new checks';
   $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
-    : 'Your SIPs, where your stocks are held, and (if you track insurance) renewals and payouts from your email. One quick step adds them.';
+    : 'It now keeps your EMIs, mandates and subscriptions current from your email (if you track them), alongside SIPs, brokers and insurance. One quick step adds it.';
   $('newRvCopy').textContent = invite ? 'Copy setup message' : 'Copy update message';
   $('newRvCopy').onclick = () => copyOut(invite ? reviewMessage(cfgNow) : reviewUpdateMessage(cfgNow), $('newRvMsg'), $('newRvText'));
   $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; renderMfBanner(); };
@@ -1217,6 +1238,140 @@ function insTip(){
   return p;
 }
 function headRow(id, cols, left){ const h = $(id); h.textContent = ''; const r = el('tr'); cols.forEach((c, i) => r.append(el('th', i < left ? 'tl' : null, c))); h.append(r); }
+// ---- Coming up: money going out in the next 35 days. EMIs, mandates, AutoPay and subscriptions come from the
+// schedules collection (set up in chat from bank and service emails, or from the user); SIPs from the latest weekly
+// review; premiums and renewals from insurance. Dates roll forward from the day of month, so they stay current.
+const DUE_DAYS = 35, DUE_MSG = 'Please add my EMIs, mandates and subscriptions to my INDmoney net worth log.';
+const DUE_KIND = {emi: 'EMI', nach: 'Mandate', 'upi-autopay': 'AutoPay', 'standing-instruction': 'Standing instruction', subscription: 'Subscription', renewal: 'Renewal', other: 'Scheduled', sip: 'SIP', insurance: 'Insurance'};
+const FREQ_MONTHS = {monthly: 1, quarterly: 3, 'half-yearly': 6, yearly: 12};
+let schedules = [], schedSub = null;
+function isoToday(){ return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); }
+function addMonthsIso(d, n, day){
+  const [y, m] = d.split('-').map(Number); const t = (m - 1) + n, yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12;
+  const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate(), dd = Math.min(day || Number(d.slice(8, 10)), last);
+  return `${yy}-${String(mm + 1).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+}
+function nextDue(x, today){
+  // next date on or after today, from an explicit next date (rolled forward) or a monthly day
+  const freq = String(x.frequency || 'monthly').toLowerCase(), months = FREQ_MONTHS[freq], day = numOr(x.day);
+  let d = DATE_RE.test(x.next || '') ? x.next : null;
+  if (d){
+    let k = 0;
+    while (d < today && k++ < 400){ if (freq === 'weekly') d = isoAddDays(d, 7); else if (months) d = addMonthsIso(d, months, day || Number(x.next.slice(8, 10))); else return null; }
+    return d >= today ? d : null;
+  }
+  if (day && day >= 1 && day <= 31 && (!freq || freq === 'monthly')){
+    const cand = addMonthsIso(today.slice(0, 8) + '01', 0, day);
+    return cand >= today ? cand : addMonthsIso(today.slice(0, 8) + '01', 1, day);
+  }
+  return null;
+}
+function monthlyOf(x){ const a = numOr(x.amount); if (a === null) return 0; const f = String(x.frequency || 'monthly').toLowerCase(); return f === 'weekly' ? a * 52 / 12 : FREQ_MONTHS[f] ? a / FREQ_MONTHS[f] : a; }
+function dueItems(ids, from, until, withReminders){
+  // everything due between from and until (inclusive): schedules (not SIP or insurance duplicates), SIPs from the
+  // latest weekly review, insurance premiums. Renewal reminders only within their own window when asked for.
+  const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
+  const mine = (m) => ids.includes(m || 'me'), items = [];
+  schedules.forEach(s => { if (!s || !txt(s.name) || !mine(s.member) || ['ended', 'paused'].includes(s.status) || s.sip || s.covered) return;
+    const manual = s.kind === 'renewal' || s.auto === false, win = numOr(s.remind_days);
+    if (manual && !withReminders) return;
+    const d = nextDue(s, from); if (!d) return;
+    if (d > (manual && win && win > 0 ? isoAddDays(from, Math.min(win, 366)) : until)) return;
+    items.push({d, kind: DUE_KIND[s.kind] || 'Scheduled', name: txt(s.name, 80) + (manual ? ' (renew yourself)' : ''), amt: numOr(s.amount), varies: !!s.amount_varies, from: txt(s.account, 40), who: label(s.member || 'me'), unconf: s.confirmed === false, manual}); });
+  const R = reviews[0];
+  if (R && R.members) ids.forEach(id => { const p = R.members[id]; if (!p || !Array.isArray(p.sips)) return;
+    p.sips.forEach(x => { if (!x || !txt(x.name) || x.currency === 'USD' || /fail|cancel|stop|pause/i.test(txt(x.status))) return;
+      const d = nextDue({next: x.next, day: x.day, frequency: /month/i.test(txt(x.frequency)) || !x.frequency ? 'monthly' : txt(x.frequency).toLowerCase()}, from);
+      if (d && d <= until) items.push({d, kind: 'SIP', name: txt(x.name, 80), amt: numOr(x.amount), from: '', who: label(id)}); }); });
+  policies.forEach(p => { if (!p || !txt(p.insurer) || !mine(p.member) || ['paid-up', 'matured', 'lapsed'].includes(p.status)) return;
+    const f = String(p.frequency || '').toLowerCase(), rolls = f === 'monthly' || f === 'quarterly' || f === 'half-yearly' || f === 'yearly';
+    const d = DATE_RE.test(p.next_due || '') ? (rolls ? nextDue({next: p.next_due, frequency: f}, from) : p.next_due) : DATE_RE.test(p.expiry || '') ? p.expiry : null;
+    if (d && d >= from && d <= until) items.push({d, kind: 'Insurance', name: `${txt(p.insurer, 40)}${txt(p.plan) ? ' ' + txt(p.plan, 40) : ''} ${txt(p.policy_ref, 8)}`.trim(), amt: numOr(p.premium), from: '', who: label(p.member || 'me')}); });
+  items.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (b.amt || 0) - (a.amt || 0));
+  return items;
+}
+function accountSplit(ids, from, until){
+  // money leaving each known bank account in the period, from schedules that name the account (SIP and insurance
+  // mandates included, since they debit that account too)
+  const m = new Map();
+  schedules.forEach(s => { if (!s || !ids.includes(s.member || 'me') || ['ended', 'paused'].includes(s.status) || s.kind === 'renewal' || s.auto === false) return;
+    const acc = txt(s.account, 40), a = numOr(s.amount); if (!acc || /card|upi/i.test(acc) || a === null) return;
+    const d = nextDue(s, from); if (d && d <= until) m.set(acc, (m.get(acc) || 0) + a); });
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+function monthBounds(iso){ const s = iso.slice(0, 8) + '01'; const n = addMonthsIso(s, 1, 1); return {start: s, end: isoAddDays(n, -1), next: n}; }
+function renderDue(){
+  const band = $('dueBand'); if (!band) return;
+  const today = isoToday(), until = isoAddDays(today, DUE_DAYS);
+  const ids = view === 'family' ? members.map(m => m.id) : [view], fam = view === 'family' && members.length > 1;
+  const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
+  const mine = (m) => ids.includes(m || 'me');
+  const notes = [];
+  const sch = schedules.filter(s => s && txt(s.name) && mine(s.member) && !['ended', 'paused'].includes(s.status));
+  const items = dueItems(ids, today, until, true);
+  // month view: in the last 7 days, next month's estimate; otherwise this month so far
+  const mb = monthBounds(today), left = Math.round((Date.parse(mb.next) - Date.parse(today)) / 864e5), mbox = $('dueMonth'); mbox.textContent = '';
+  const monthName = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', {month: 'long'});
+  if (left <= 7){
+    const nb = monthBounds(mb.next), nm = dueItems(ids, nb.start, nb.end, false), tot = nm.reduce((t, x) => t + (x.amt || 0), 0);
+    if (nm.length){
+      mbox.append(el('div', 'due-mh', `${monthName(nb.start)} starts in ${left} day${left === 1 ? '' : 's'}: about ${full(tot)} going out`));
+      const top = nm.filter(x => x.amt).sort((a, b) => b.amt - a.amt).slice(0, 5).map(x => `${x.kind === 'SIP' ? 'SIP ' : ''}${x.name} ${short(x.amt)} (${fmtDate(x.d, {day: 'numeric', month: 'short'})})`);
+      mbox.append(el('div', 'due-ms', 'Biggest: ' + top.join(' · ')));
+      const acc = accountSplit(ids, nb.start, nb.end); if (acc.length) mbox.append(el('div', 'due-ms', 'From: ' + acc.map(([a, v]) => `${a} ${full(v)}`).join(' · ') + '. Make sure each has enough by the 1st.'));
+      mbox.hidden = false;
+    } else mbox.hidden = true;
+  } else {
+    const all = dueItems(ids, mb.start, mb.end, false), gone = all.filter(x => x.d < today).reduce((t, x) => t + (x.amt || 0), 0), togo = all.filter(x => x.d >= today).reduce((t, x) => t + (x.amt || 0), 0);
+    if (all.length){ mbox.append(el('div', 'due-ms', `${monthName(mb.start)}: about ${full(gone + togo)} in all, ${full(gone)} gone so far and ${full(togo)} still to come.`)); mbox.hidden = false; } else mbox.hidden = true;
+  }
+  const hasSched = schedules.some(s => s && mine(s.member));
+  if (!items.length && !hasSched && !(cfgNow && cfgNow.schedules)){
+    // nothing yet: invite
+    band.hidden = !cfgNow; $('dueTable').hidden = true; setSum('due', 'Add EMIs, mandates and subscriptions');
+    $('dueSub').textContent = 'INDmoney doesn’t share EMI dates, mandates or subscriptions. Claude can find them in your bank and service emails (with your OK), or you can list them, and this shows everything due in the next five weeks.';
+    const b = $('dueAdd'); b.hidden = false; b.onclick = async () => { try { await navigator.clipboard.writeText(DUE_MSG); b.textContent = 'Copied: paste it into a new Claude chat'; } catch (e) { b.textContent = 'Tell Claude: “' + DUE_MSG + '”'; } };
+    $('dueNotes').textContent = ''; return;
+  }
+  band.hidden = false; $('dueTable').hidden = !items.length;
+  const invite = !hasSched && !(cfgNow && cfgNow.schedules), ab = $('dueAdd'); ab.hidden = !invite;
+  if (invite) ab.onclick = async () => { try { await navigator.clipboard.writeText(DUE_MSG); ab.textContent = 'Copied: paste it into a new Claude chat'; } catch (e) { ab.textContent = 'Tell Claude: “' + DUE_MSG + '”'; } };
+  if (invite) notes.push('EMIs, mandates and subscriptions aren’t shown yet: INDmoney doesn’t share them. Claude can find them in your bank and service emails (with your OK), or you can list them.');
+  const total = items.reduce((s, x) => s + (x.manual ? 0 : x.amt || 0), 0);
+  headRow('dueHead', ['Date', 'What'].concat(fam ? ['Who'] : []).concat(['Amount', 'From']), fam ? 3 : 2);
+  const tb = $('dueBody'); tb.textContent = '';
+  items.forEach(x => { const r = el('tr'); const dd = Math.round((Date.parse(x.d) - Date.parse(today)) / 864e5);
+    const dc = el('td', 'tl', fmtDate(x.d, {weekday: 'short', day: 'numeric', month: 'short'})); if (dd <= 1) dc.append(el('span', 'rv-tag', dd === 0 ? 'TODAY' : 'TOMORROW'));
+    const w = el('td', 'tl', x.name); { const tg = el('span', 'rv-tag', x.kind.toUpperCase()); tg.style.margin = '0 8px 0 0'; w.prepend(tg); } if (x.unconf) w.title = 'Found in email, not confirmed yet';
+    r.append(dc, w); if (fam) r.append(el('td', 'tl', x.who));
+    r.append(el('td', null, x.amt === null ? '—' : (x.varies ? 'about ' : '') + full(x.amt)), el('td', 'tl', x.from || '—')); tb.append(r); });
+  const nx = items.find(x => x.kind !== 'SIP' && !x.manual) || items.find(x => !x.manual) || items[0];
+  setSum('due', items.length ? `<b>${full(total)}</b> in the next ${DUE_DAYS} days` + (nx ? ` · next: ${nx.kind === 'Subscription' ? '' : nx.kind + ' '}${short(nx.amt || 0)} on ${fmtDate(nx.d, {day: 'numeric', month: 'short'})}` : '') : 'Nothing due in the next ' + DUE_DAYS + ' days');
+  $('dueSub').textContent = `What’s due to leave your accounts in the next ${DUE_DAYS} days: ${full(total)}${items.some(x => x.amt === null) ? ' plus amounts not known yet' : ''}. Dates repeat from each payment’s usual day.${items.some(x => x.manual) ? ' Renewals you make yourself are listed but not counted.' : ''}`;
+  // subscriptions total, accounts INDmoney can't see
+  const subs = sch.filter(s => s.kind === 'subscription' || (s.kind === 'renewal' && numOr(s.amount) !== null));
+  if (subs.length){ const m = subs.reduce((t, s) => t + monthlyOf(s), 0); notes.push(`Subscriptions: ${subs.length}, about ${full(m)} a month (${full(m * 12)} a year): ${subs.map(s => txt(s.name, 30)).join(', ')}.`); }
+  const latest = (id) => { const list = store[id] || []; return list.length ? list[list.length - 1] : null; };
+  const seen = new Set();
+  sch.forEach(s => { const acc = txt(s.account, 40); if (!acc || /card|upi/i.test(acc) || s.sip) return;
+    const bank = acc.split(/\s+/)[0].toLowerCase(), L = latest(s.member || 'me'); if (!L || !L.accts || seen.has(acc)) return;
+    if (!L.accts.some(a => a.name.toLowerCase().includes(bank))){ seen.add(acc);
+      const due = sch.filter(t => txt(t.account, 40) === acc).reduce((t, x) => t + monthlyOf(x), 0);
+      notes.push(`${acc} pays about ${short(due)} a month in EMIs and mandates but isn’t among the bank accounts INDmoney shows${fam ? ' for ' + label(s.member || 'me') : ''}, so this dashboard can’t tell whether it has enough. Linking it in INDmoney would show its balance here.`); } });
+  if (schedules.some(s => s && s.sip && mine(s.member))) notes.push('SIP mandates are shown from your weekly review, so they aren’t counted twice.');
+  if (sch.some(s => s.confirmed === false)) notes.push('Items found in email but not confirmed yet are included; tell Claude which to keep.');
+  const ul = $('dueNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
+}
+function dueAttention(){
+  // EMIs and other large debits due within 3 days, for Needs attention
+  const today = isoToday(), ids = view === 'family' ? members.map(m => m.id) : [view], out = [];
+  schedules.forEach(s => { if (!s || s.sip || s.covered || !txt(s.name) || !ids.includes(s.member || 'me') || ['ended', 'paused'].includes(s.status)) return;
+    const d = nextDue(s, today), a = numOr(s.amount); if (!d) return; const n = Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+    if ((s.kind === 'renewal' || s.auto === false) && n <= 14) out.push({rank: 6 + n / 100, tag: n <= 1 ? 'Renew now' : `${n} days`, cls: n <= 3 ? 'bad' : '', t: `Renew ${txt(s.name, 60)}: ends ${fmtDate(d, {day: 'numeric', month: 'short'})}`, s: 'Prepaid plan; it won’t renew by itself.', amt: a});
+    else if (n <= 3 && (s.kind === 'emi' || (a || 0) >= 10000)) out.push({rank: 0.5 + n / 10, tag: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days`, cls: n <= 1 ? 'bad' : '', t: `${DUE_KIND[s.kind] || 'Debit'} due ${n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'}: ${txt(s.name, 60)}`, s: (txt(s.account, 40) ? 'From ' + txt(s.account, 40) + '. ' : '') + 'Make sure the account has enough.', amt: a});
+    if (s.confirmed === false) out.push({rank: 8, tag: 'Check', cls: 'info', t: `Found in email, not confirmed: ${txt(s.name, 60)}`, s: 'Tell Claude whether to keep it.', amt: null}); });
+  return out;
+}
 function renderExtras(){
   const sb = $('sipBand'), bb = $('brkBand');
   const R = reviews[0];
@@ -1271,7 +1426,7 @@ function renderExtras(){
   $('brkNote').hidden = !rows.some(o => o.unk);
 }
 function renderReview(){
-  renderNewBanner(); renderExtras(); renderInsurance(); renderCredit(); if (fullRows.length) renderTop();
+  renderNewBanner(); renderExtras(); renderInsurance(); renderCredit(); renderDue(); if (fullRows.length) renderTop();
   const band = $('reviewBand'), body = $('rvBody');
   if (!members.length || !dbRef){ band.hidden = true; return; }
   band.hidden = false; body.textContent = '';
@@ -1464,6 +1619,7 @@ window.addEventListener('hashchange', pick);
     buildTabs();
     dbRef = db;
     if (!creditSub) creditSub = db.collection('credit').limit(300).onSnapshot((s) => { credits = (s.docs || []).map(d => typeof d.data === 'function' ? d.data() : d.data).filter(c => c && DATE_RE.test(c.date || '') && Number.isFinite(Number(c.score))); renderCredit(); if (fullRows.length) renderTop(); }, () => {});
+    if (!schedSub) schedSub = db.collection('schedules').limit(200).onSnapshot((s) => { schedules = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)).filter(x => x && typeof x === 'object'); if (fullRows.length) render(); else renderDue(); }, () => {});
     if (!mfSub) mfSub = db.collection('mf_cas').limit(20).onSnapshot((s) => { const m = {}; (s.docs || []).forEach(d => { const x = typeof d.data === 'function' ? d.data() : d.data; if (x && ID_RE.test(String(x.member))) m[x.member] = x; }); mfDocs = m; if (fullRows.length) render(); }, () => {});
     if (!insSub) insSub = db.collection('insurance').limit(80).onSnapshot((s) => { policies = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)); renderInsurance(); if (fullRows.length) render(); }, () => {});
     if (!reviewSub) reviewSub = db.collection('reviews').orderBy('date', 'desc').limit(12).onSnapshot((s) => {

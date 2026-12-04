@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.14.0**: a **Coming up** section with everything due in the next 35 days: loan EMIs, mandates, UPI AutoPay and subscriptions (from your bank and service emails, or from you), plus SIPs and insurance premiums; EMIs due within 3 days show under Needs attention. Weekly review 1.3 keeps them current. In the last week of each month, the dashboard and the morning summary (task 1.7.0) show next month's estimate by account.
 - **1.13.1**: a one-time dashboard banner with the two steps to add your CAMS statement (and a note that the monthly NSDL / CDSL CAS email won't work); sold funds stored as one combined entry.
 - **1.13.0**: mutual fund XIRR since your first investment, from your CAMS / KFintech statement (imported once in Claude); the morning task (1.6.0) saves each fund's units and value so it stays current, and its check-in sends only the version.
 - **1.12.0**: adjusted figures for two known INDmoney problems: a joint loan listed for two family members is counted once in the family total, and an overnight price jump with nothing bought or sold (a pricing error) keeps the previous day's value. Each adjustment is explained on the dashboard, and your log keeps INDmoney's original numbers. New **Returns** section with return and XIRR by investment type (XIRR after 90 days). The morning summary (task 1.5.0) does the same; one-step task update for existing users.
