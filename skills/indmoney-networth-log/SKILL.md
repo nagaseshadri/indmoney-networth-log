@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.14.1** (task version 1.7.0, review version 1.4, insurance version 1.0, mf_cas version 1.0, schedules version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.14.2** (task version 1.7.0, review version 1.4, insurance version 1.0, mf_cas version 1.0, schedules version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
@@ -57,7 +57,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.14.1", "task_version": "1.7.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.14.2", "task_version": "1.7.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -85,7 +85,7 @@ Use when the user asks to update, or setup finds an existing log. Logged days li
 2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.7.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.14.1", "task_version": "1.7.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.14.2", "task_version": "1.7.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Offer the weekly review** if `config/setup.review` is missing (as in setup step 5b), EMIs, mandates and subscriptions if `config/setup.schedules` is missing, and the mutual fund statement if `config/setup.mf_cas` is missing (one line: XIRR for each fund since the first investment).
 7. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
@@ -124,6 +124,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.14.2**: a **Send feedback** link in the dashboard footer opens the guide page's feedback form (emailed to the author and added to the project's GitHub issues, without the sender's email).
 - **1.14.1** (review 1.4): **real estate** you add in INDmoney (your home, say) is counted in net worth but kept apart from market figures: it isn't shown as a market gain when added or revalued, isn't in Returns or the pricing-error check, and has its own line in Other assets. The headline adds "Without real estate", Loans shows home equity (value minus loan), and a joint loan's other owner sees where the property is recorded. The weekly review (1.4) shows real estate as its own allocation line and never flags the property's value or share.
 - **1.14.0** (task 1.7.0, review 1.3): **Coming up**: money due to leave your accounts in the next 35 days, in one list: loan EMIs, NACH / e-mandates, UPI AutoPay, standing instructions and subscriptions (Netflix, Prime, Hotstar, Spotify and the like), plus SIPs from the weekly review and insurance premiums. EMIs and mandates come from your bank emails (Claude finds them with your OK) or from you; dates repeat from each payment's usual day. An EMI due within 3 days shows under Needs attention, and an account that pays EMIs but isn't visible in INDmoney is pointed out. Prepaid plans you renew yourself (YouTube Premium bought for 12 months, say) can be kept as renewal reminders that appear only in the last 90 days. In the last 7 days of each month, Coming up shows next month's estimate (total, biggest items, total per bank account), and the morning summary (task 1.7.0) adds the same as one line; the rest of the month it shows what's gone and what's still to come. The weekly review (1.3) watches for EMI amount changes, bounced debits, new mandates and subscription price changes; existing users get one-step update banners for the task and the review.
 - **1.13.1**: a one-time **NEW** banner on the dashboard explains how to get the CAMS statement (and that the monthly NSDL / CDSL email won't work), with a copy-message button; the empty Mutual funds table shows the same steps. Sold funds are stored as one combined entry (smaller documents, same totals). A gentle note suggests a new statement only when the imported one is over a year old.

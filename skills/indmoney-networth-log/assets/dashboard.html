@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.14.1">
+<meta name="nwlog-version" content="1.14.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -328,7 +328,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.14.1 · figures from INDmoney · a tracking tool, not financial advice</p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.14.2 · figures from INDmoney · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
 
 <script>
 {
@@ -947,7 +947,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.14.1', TASK_VERSION = '1.7.0';
+const APP_VERSION = '1.14.2', TASK_VERSION = '1.7.0';
 const WHATS_NEW = 'In the last week of each month, the morning summary now adds a heads-up for next month: about how much is going out, the biggest items and the total per bank account, from your EMIs, mandates, SIPs and premiums. The dashboard adds a Coming up section with the same.'
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -971,6 +971,7 @@ function updateMessage(cfg){
 ${body}
 ----- end of new task prompt -----`;
 }
+{ const fl = document.getElementById('fbLink'); if (fl) fl.href = 'https://nagarajanseshadri.com/networth-log/?v=' + APP_VERSION + '#feedback'; }
 function checkTask(cfg){
   const box = $('upd');
   const have = cfg && typeof cfg.task_version === 'string' ? cfg.task_version : '1.0.0';
