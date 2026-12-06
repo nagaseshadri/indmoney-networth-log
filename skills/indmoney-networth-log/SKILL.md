@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.15.0** (task version 1.8.0, review version 1.5, insurance version 1.0, mf_cas version 1.0, schedules version 1.0, p2p version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.15.1** (task version 1.8.0, review version 1.5, insurance version 1.0, mf_cas version 1.0, schedules version 1.0, p2p version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
@@ -58,7 +58,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.15.0", "task_version": "1.8.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.15.1", "task_version": "1.8.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -86,7 +86,7 @@ Use when the user asks to update, or setup finds an existing log. Logged days li
 2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.8.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.15.0", "task_version": "1.8.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.15.1", "task_version": "1.8.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Offer the weekly review** if `config/setup.review` is missing (as in setup step 5b), EMIs, mandates and subscriptions if `config/setup.schedules` is missing, and the mutual fund statement if `config/setup.mf_cas` is missing (one line: XIRR for each fund since the first investment).
 7. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
@@ -129,6 +129,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.15.1**: housekeeping for the project author's own dashboard (task update messages keep its stats marker); nothing changes for anyone else.
 - **1.15.0** (task 1.8.0, review 1.5): **P2P lending**: import a Rang De account statement (CSV) in chat and the dashboard adds it to net worth (money still lent out plus the wallet), with a **P2P lending** table in Returns showing money in and out, value and XIRR since the first loan, loans that have stopped repaying, and a reminder to refresh the statement monthly. The morning summary mentions it and the weekly review flags late loans. Borrower names are never stored.
 - **1.14.2**: a **Send feedback** link in the dashboard footer opens the guide page's feedback form (emailed to the author and added to the project's GitHub issues, without the sender's email).
 - **1.14.1** (review 1.4): **real estate** you add in INDmoney (your home, say) is counted in net worth but kept apart from market figures: it isn't shown as a market gain when added or revalued, isn't in Returns or the pricing-error check, and has its own line in Other assets. The headline adds "Without real estate", Loans shows home equity (value minus loan), and a joint loan's other owner sees where the property is recorded. The weekly review (1.4) shows real estate as its own allocation line and never flags the property's value or share.

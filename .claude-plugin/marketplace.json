@@ -6,7 +6,7 @@
       "name": "indmoney-networth-log",
       "source": "./",
       "description": "Daily net worth log from INDmoney for you and your family, with a private dashboard and a morning scheduled task.",
-      "version": "1.15.0"
+      "version": "1.15.1"
     }
   ]
 }
