@@ -1028,7 +1028,9 @@ function updateMessage(cfg){
   const slug = /^[0-9a-f-]{36}$/i.test(String(cfg.artifact_slug || '')) ? cfg.artifact_slug : '';
   const url = /^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(String(cfg.artifact_url || '')) ? cfg.artifact_url : '';
   const task = clip(cfg.task_name || 'Daily net worth log', 80);
-  const body = TASK_TEMPLATE.replace('{{MEMBERS}}', mem).replace('{{SLUG}}', slug || '(the slug of my artifact titled "Net worth log")').replace('{{URL}}', url || 'my "Net worth log" dashboard');
+  const body = TASK_TEMPLATE.replace('{{MEMBERS}}', mem).replace('{{SLUG}}', slug || '(the slug of my artifact titled "Net worth log")').replace('{{URL}}', url || 'my "Net worth log" dashboard')
+    // the author's own dashboard (config/setup.owner) marks its check-ins so the stats page can leave them out of the user count
+    .replace(/(version\.json\?v=[0-9.]+)(?!&o=1)/, cfg && cfg.owner === true ? '$1&o=1' : '$1');
   return `Please update my INDmoney net worth log's morning task to version ${TASK_VERSION}.
 
 1. Find my scheduled task named "${task}"${slug ? ` (its prompt mentions ${slug})` : ''}.
