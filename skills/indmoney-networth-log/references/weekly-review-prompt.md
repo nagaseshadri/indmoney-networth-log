@@ -1,4 +1,4 @@
-# Weekly review task prompt (template, review version 1.4)
+# Weekly review task prompt (template, review version 1.5)
 
 Optional add-on. Fill in `{{MEMBERS}}`, `{{SLUG}}` and `{{URL}}` as for the daily task, then use everything below the line as the prompt of a scheduled task named **Weekly net worth review** (default: Sundays, `CRON_TZ=Asia/Kolkata 36 9 * * 0`). Each run starts fresh, so the prompt stands alone.
 
@@ -9,7 +9,7 @@ Optional add-on. Fill in `{{MEMBERS}}`, `{{SLUG}}` and `{{URL}}` as for the dail
 
 ---
 
-Write this week's net worth review into the user's "Net worth log" dashboard. This is an unattended weekly run; do not ask questions. (Review version 1.4)
+Write this week's net worth review into the user's "Net worth log" dashboard. This is an unattended weekly run; do not ask questions. (Review version 1.5)
 
 MEMBERS (id (label): family_member argument):
 {{MEMBERS}}
@@ -69,15 +69,17 @@ RULES
    - Never store full loan, account or card numbers, UMRN or mandate references, UPI IDs, PAN or addresses. Never guess an amount or date.
    - Review items (kind "schedule", for the member it belongs to): an EMI amount or interest rate change, a bounced, returned or failed debit, a new unconfirmed mandate or subscription, a mandate or subscription that ended or was cancelled, a subscription price increase.
 
+3d. P2P lending (only if the "p2p" collection on dashboard {{SLUG}} has documents; read only; otherwise skip without comment): for each document, review items (kind "p2p", for its member): each watch entry with kind "late" (severity medium: a loan that repaid before but not for N days; give the amount still owed and the dates; tell them to check it in the platform's app), loans with no repayment yet more than 120 days after lending (severity low; some repay in one lump sum, so say to check the repayment schedule), and, if statement.to is more than 30 days before today, "Update your <platform> statement" (severity low: download the full-period account statement CSV and send it to Claude; net worth uses the old value until then). Never name borrowers. Count P2P value (the document's value) in the member's allocation as its own line, "P2P lending".
+
 4. Compare with the previous review: db_list the "reviews" collection on dashboard {{SLUG}}, take the latest document before today. Mark each item "new" or "ongoing" (same subject), and list subjects that disappeared as "resolved" (short strings).
 
 5. Write ONE document to path "reviews/<today YYYY-MM-DD, Asia/Kolkata>" with db_write op "set" (use ifVersion if it already exists):
-   {"date", "generated_at": now ISO +05:30, "version": "1.4",
+   {"date", "generated_at": now ISO +05:30, "version": "1.5",
     "members": { "<id>": {
        "summary": "one or two sentences",
        "net_worth": number, "assets": number, "liabilities": number,
        "allocation": [{"label", "value", "share"}],            // share as a percentage number
-       "items": [{"title", "detail", "impact": number|null, "kind": "money"|"fund"|"cost"|"overlap"|"concentration"|"cash"|"loss"|"stock"|"gold"|"allocation"|"sip"|"broker"|"insurance"|"schedule", "severity": "high"|"medium"|"low", "status": "new"|"ongoing"}],
+       "items": [{"title", "detail", "impact": number|null, "kind": "money"|"fund"|"cost"|"overlap"|"concentration"|"cash"|"loss"|"stock"|"gold"|"allocation"|"sip"|"broker"|"insurance"|"schedule"|"p2p", "severity": "high"|"medium"|"low", "status": "new"|"ongoing"}],
        "resolved": ["..."],
        "funds": [{"name", "value", "rank", "tag", "cost", "r3y", "cat3y"}],
        "stocks": [{"name", "pnl_pct", "analysts", "buy_pct", "upside"}],

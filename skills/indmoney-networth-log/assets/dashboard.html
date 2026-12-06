@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.14.2">
+<meta name="nwlog-version" content="1.15.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -257,6 +257,12 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
     <button type="button" class="cs ghost mf-add" id="mfAdd" hidden>+ Add your mutual fund statement</button>
     <ul class="src-notes" id="mfNotes"></ul>
   </div>
+  <div id="p2pWrap" hidden>
+    <h3 class="mf-h">P2P lending</h3>
+    <p class="sub" style="margin-bottom:0" id="p2pSub"></p>
+    <div class="scroll"><table><thead id="p2pHead"></thead><tbody id="p2pBody"></tbody></table></div>
+    <ul class="src-notes" id="p2pNotes"></ul>
+  </div>
 </div></section>
 
 <section data-fold="moved" class="fold band" style="padding-top:0"><div class="wrap">
@@ -328,14 +334,14 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.14.2 · figures from INDmoney · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.15.0 · figures from INDmoney · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
 
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const PARTS = [
   ['mf','Mutual funds',1],['bond','Bonds',1],['stock','Indian stocks',1],['us_stock','US stocks',1],
-  ['nps','NPS',1],['sa','Savings',1],['re','Real estate',1],['vehicle','Vehicle',1],['other','Other',1],['home_loan','Loans',-1],['credit_card_due','Card dues',-1]
+  ['nps','NPS',1],['sa','Savings',1],['re','Real estate',1],['p2p','P2P lending',1],['vehicle','Vehicle',1],['other','Other',1],['home_loan','Loans',-1],['credit_card_due','Card dues',-1]
 ];
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const full = (v) => '₹' + Math.round(v).toLocaleString('en-IN');
@@ -483,7 +489,7 @@ function render(){
   const shown = rows.slice().reverse().slice(0, tableLimit);
   $('tbody').innerHTML = shown.map((r) => {
     const prev = prevOf.get(r.date), dc = prev ? r.net_worth - prev.net_worth : null;
-    const other = num(r.nps) + num(r.sa) + num(r.vehicle) + num(r.other) + num(r.re);
+    const other = num(r.nps) + num(r.sa) + num(r.vehicle) + num(r.other) + num(r.re) + num(r.p2p);
     const open = openDays.has(r.date);
     const main = `<tr><td>${fmtDate(r.date, {weekday:'short', day:'numeric', month:'short'})}</td><td><b>${full(r.net_worth)}</b>${r.adj ? `<span class="adjm" title="Adjusted. INDmoney showed ${full(r.reported)}">✱</span>` : ''}</td><td class="${dc == null ? '' : dc >= 0 ? 'up' : 'down'}">${dc == null ? '—' : signed(dc)}</td><td>${short(num(r.mf))}</td><td>${short(num(r.bond))}</td><td>${short(num(r.stock))}</td><td>${short(num(r.us_stock))}</td><td><button type="button" class="exp" data-d="${r.date}" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} what other assets include on ${fmtDate(r.date)}">${open ? '−' : '+'}</button>${short(other)}</td><td>${short(num(r.liabilities))}</td></tr>`;
     return open ? main + `<tr class="det"><td colspan="9">${detail(r)}</td></tr>` : main;
@@ -557,7 +563,7 @@ function adjText(a, fam){
 // ---- Returns: absolute return on what is held now, and XIRR since the first log with per-type detail.
 // Cash flows for XIRR: the value on the first day counts as money put in; after that, each day's change in the
 // invested amount is money added (or taken out, at purchase cost); the latest value counts as money taken out.
-const RET_MIN_DAYS = 90, RET_SKIP = new Set(['SA', 'VEHICLE', 'US_STOCK_WALLET']);
+const RET_MIN_DAYS = 90, RET_SKIP = new Set(['SA', 'VEHICLE', 'US_STOCK_WALLET', 'P2P']);
 function xirr(flows){
   if (flows.length < 2 || !flows.some(f => f.amt > 0) || !flows.some(f => f.amt < 0)) return null;
   const t0 = flows[0].t, npv = (r) => flows.reduce((s, f) => s + f.amt / Math.pow(1 + r, (f.t - t0) / 365), 0);
@@ -576,7 +582,7 @@ function retFlows(list, pickVI){
   return {flows: out, from: list.find(r => pickVI(r)).date, days: last.t - out[0].t};
 }
 function renderReturns(){
-  renderMF();
+  renderMF(); renderP2P();
   const band = $('retBand'), hist = fullRows.filter(r => r.inv), L = hist[hist.length - 1];
   if (!L){ band.hidden = true; return; }
   band.hidden = false;
@@ -605,7 +611,66 @@ function renderReturns(){
   if (hist.some(r => r.adj && r.adj.some(a => a.kind === 'price'))) notes.push('Days adjusted for a likely INDmoney pricing error use the corrected value here too.');
   const ul = $('retNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
   const all = rowsOut[rowsOut.length - 1], aAbs = all.i > 0 ? all.v / all.i - 1 : null, aX = ready && all.f ? xirr(all.f.flows) : null;
-  setSum('ret', (aAbs === null ? '' : '<b class="' + (aAbs >= 0 ? 'up' : 'down') + '">' + pctTxt(aAbs) + '</b> on all investments') + (aX !== null ? ' · XIRR <b>' + pctTxt(aX) + '</b> a year' : ' · XIRR from ' + fmtDate(readyOn, {day: 'numeric', month: 'short'})) + mfSummary);
+  setSum('ret', (aAbs === null ? '' : '<b class="' + (aAbs >= 0 ? 'up' : 'down') + '">' + pctTxt(aAbs) + '</b> on all investments') + (aX !== null ? ' · XIRR <b>' + pctTxt(aX) + '</b> a year' : ' · XIRR from ' + fmtDate(readyOn, {day: 'numeric', month: 'short'})) + mfSummary + p2pSummary);
+}
+// ---- P2P lending (Rang De): imported in chat from the account statement CSV into p2p/<member> (scripts/rangde_import.py).
+// INDmoney doesn't see it, so the dashboard adds it to each logged day: value = principal still lent out + wallet, and
+// invested = money put in less money withdrawn, both taken from the statement's day-end series and carried forward
+// after the statement date until the next import. Only totals and dates are stored, never borrower names.
+let p2pDocs = {}, p2pSub = null, p2pSummary = '';
+function p2pValid(d){ return d && typeof d === 'object' && ID_RE.test(String(d.member)) && Array.isArray(d.series) && d.series.length && d.statement && DATE_RE.test(d.statement.to || ''); }
+function addP2P(id, list){
+  const doc = p2pDocs[id]; if (!p2pValid(doc)) return list;
+  const ser = doc.series.filter(x => Array.isArray(x) && DATE_RE.test(x[0]) && Number.isFinite(Number(x[1])) && Number.isFinite(Number(x[2]))).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  let k = -1;
+  return list.map(r => {
+    while (k + 1 < ser.length && ser[k + 1][0] <= r.date) k++;
+    if (k < 0) return r;
+    const v = Number(ser[k][1]), ni = Number(ser[k][2]), o = Object.assign({}, r);
+    o.p2p = v; o.p2p_i = ni; o.assets = num(o.assets) + v; o.net_worth = num(o.net_worth) + v; o.invested = num(o.invested) + ni;
+    if (r.inv){ o.inv = Object.assign({}, r.inv, {P2P: {v, i: ni}}); o.gain = Object.assign({}, r.gain || {}, {P2P: v - ni}); }
+    return o;
+  });
+}
+function renderP2P(){
+  const wrap = $('p2pWrap'); if (!wrap) return;
+  const ids = view === 'family' ? members.map(m => m.id) : [view];
+  const docs = ids.map(id => p2pDocs[id]).filter(p2pValid);
+  p2pSummary = '';
+  if (!docs.length){ wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const pctTxt = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(1) + '%';
+  const fy = {day: 'numeric', month: 'short', year: 'numeric'};
+  const body = $('p2pBody'), notes = []; body.textContent = '';
+  headRow('p2pHead', ['Platform', 'Since', 'Put in', 'Taken out', 'Value', 'XIRR'], 1);
+  let allFlows = [], tv = 0, tin = 0, tout = 0, first = '';
+  docs.forEach(doc => {
+    const lab = view === 'family' && members.length > 1 ? ((members.find(m => m.id === doc.member) || {}).label || doc.member) : '';
+    const fl = (Array.isArray(doc.flows) ? doc.flows : []).filter(x => Array.isArray(x) && DATE_RE.test(x[0]) && Number.isFinite(Number(x[1]))).map(x => ({t: MF_DAY(x[0]), amt: Number(x[1])}));
+    const value = num(doc.value), to = doc.statement.to, since = DATE_RE.test(doc.statement.from || '') ? doc.statement.from : to;
+    const xf = fl.concat(value > 0 ? [{t: MF_DAY(to), amt: value}] : []).sort((a, b) => a.t - b.t);
+    const days = xf.length ? xf[xf.length - 1].t - xf[0].t : 0, x = days >= 30 ? xirr(xf) : null;
+    const tr = el('tr'), plat = txt(doc.platform, 40) || 'P2P';
+    tr.append(el('td', 'tl', plat + (lab ? ' · ' + lab : '')), el('td', null, fmtDate(since, {month: 'short', year: 'numeric'})), el('td', null, short(num(doc.put_in))), el('td', null, num(doc.withdrawn) >= 1 ? short(num(doc.withdrawn)) : '—'), el('td', null, short(value)), el('td', x === null ? '' : x >= 0 ? 'up' : 'down', x === null ? '—' : pctTxt(x)));
+    body.append(tr);
+    allFlows = allFlows.concat(xf); tv += value; tin += num(doc.put_in); tout += num(doc.withdrawn); if (!first || since < first) first = since;
+    const who = lab ? lab + ': ' : '';
+    const L = doc.loans && typeof doc.loans === 'object' ? doc.loans : {};
+    notes.push(`${who}${plat} as of ${fmtDate(to, fy)}: ${short(num(doc.lent_out))} still lent out and ${short(num(doc.wallet))} in the wallet. Interest received ${short(num(doc.interest))}, fees paid ${short(num(doc.fees))}${Number.isFinite(Number(L.count)) ? `; ${L.running} loans running, ${L.repaid} fully repaid` : ''}.`);
+    const watch = (Array.isArray(doc.watch) ? doc.watch : []).filter(w => w && DATE_RE.test(w.since || '')).slice(0, 12);
+    watch.forEach(w => { if (w.kind === 'late' && DATE_RE.test(w.last_paid || '')) notes.push(`⚠ ${who}A loan from ${fmtDate(w.since, fy)} has had no repayment since ${fmtDate(w.last_paid, fy)} (${num(w.days)} days to the statement date), with ${short(num(w.outstanding))} still owed. Check it in the ${plat} app.`); });
+    const ny = watch.filter(w => w.kind === 'none_yet');
+    if (ny.length) notes.push(`${who}No repayment yet: ` + ny.map(w => `${num(w.count) > 1 ? num(w.count) + ' loans' : '1 loan'} from ${fmtDate(w.since, {day: 'numeric', month: 'short'})} (${short(num(w.outstanding))}, ${num(w.days)} days)`).join(', ') + `. Some loans repay in one lump sum at the end; each loan’s repayment schedule in the ${plat} app shows which.`);
+    (Array.isArray(doc.warnings) ? doc.warnings : []).slice(0, 3).forEach(t => notes.push(who + txt(t, 200)));
+    if (Date.parse(to) < Date.now() - 35 * 864e5) notes.push(`${who}This statement is over a month old, so net worth still uses its ${fmtDate(to, fy)} value. Download a new account statement from ${plat} (full period, CSV) and send it to Claude with “update my ${plat} statement”.`);
+  });
+  if (docs.length > 1){ allFlows.sort((a, b) => a.t - b.t); const x = xirr(allFlows), tr = el('tr'); tr.style.fontWeight = '700';
+    tr.append(el('td', 'tl', 'All P2P lending'), el('td', null, fmtDate(first, {month: 'short', year: 'numeric'})), el('td', null, short(tin)), el('td', null, tout >= 1 ? short(tout) : '—'), el('td', null, short(tv)), el('td', x === null ? '' : x >= 0 ? 'up' : 'down', x === null ? '—' : pctTxt(x))); body.append(tr); }
+  $('p2pSub').textContent = 'Not in INDmoney, so added to your net worth from the statement you imported: money still lent out plus the wallet. “Put in” includes the compliance fees; “Taken out” is what was paid back to your bank.';
+  notes.push('XIRR counts only money between your bank and the platform. The fee is paid when you lend, but interest arrives over the life of each loan, so XIRR starts low and rises as loans run. Interest counts when it’s received, not as it builds up.');
+  const ul = $('p2pNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
+  allFlows.sort((a, b) => a.t - b.t); const ax = allFlows.length > 1 && allFlows[allFlows.length - 1].t - allFlows[0].t >= 30 ? xirr(allFlows) : null;
+  p2pSummary = ax === null ? '' : ` · P2P lending: <b class="${ax >= 0 ? 'up' : 'down'}">${pctTxt(ax)}</b> a year`;
 }
 // ---- Mutual funds since the first investment: the CAS statement (imported in chat into mf_cas/<member>) gives each
 // fund's cash flows up to the statement; from bridge_date the morning task's per-fund holdings (mf_funds, task 1.6.0)
@@ -712,7 +777,7 @@ function changeParts(F, L){
   const out = [];
   const G = F.gain ? F : rows.find(r => r.gain && r.date >= F.date && r.date < L.date);
   if (G && L.gain){
-    Object.keys(Object.assign({}, G.gain, L.gain)).forEach(k => { if (k === 'SA' || k === 'VEHICLE' || k === 'US_STOCK_WALLET') return; const v = (L.gain[k] || 0) - (G.gain[k] || 0); if (Math.abs(v) >= 1) out.push({name: (GAIN_NAMES[k] || k) + ' (market)', v}); });
+    Object.keys(Object.assign({}, G.gain, L.gain)).forEach(k => { if (k === 'SA' || k === 'VEHICLE' || k === 'US_STOCK_WALLET') return; const v = (L.gain[k] || 0) - (G.gain[k] || 0); if (Math.abs(v) >= 1) out.push({name: k === 'P2P' ? GAIN_NAMES.P2P : (GAIN_NAMES[k] || k) + ' (market)', v}); });
     const paid = -(num(L.liabilities) - num(F.liabilities)); if (Math.abs(paid) >= 1) out.push({kind: 'move', name: paid > 0 ? 'Loan balance down' : 'Loans and card dues up', v: paid});
     const bank = num(L.sa) - num(F.sa); if (Math.abs(bank) >= 1) out.push({kind: 'move', name: 'Bank balances', v: bank});
     const veh = num(L.vehicle) - num(F.vehicle); if (Math.abs(veh) >= 1) out.push({name: 'Vehicle value', v: veh});
@@ -795,7 +860,7 @@ function setupFolds(){
 }
 { const hn = document.getElementById('foldHint'); if (hn && !foldState._seen) hn.hidden = false; }
 function setSum(key, html){ const e = document.getElementById('sum-' + key); if (e) e.innerHTML = html; }
-const GAIN_NAMES = {RE: 'Real estate', MF: 'Mutual funds', STOCK: 'Indian stocks', BOND: 'Bonds and gold bonds', US_STOCK: 'US stocks', NPS: 'NPS', CRYPTO: 'Crypto'};
+const GAIN_NAMES = {RE: 'Real estate', MF: 'Mutual funds', STOCK: 'Indian stocks', BOND: 'Bonds and gold bonds', US_STOCK: 'US stocks', NPS: 'NPS', CRYPTO: 'Crypto', P2P: 'P2P lending: interest less fees'};
 function renderSources(F, L, n){
   const band = $('srcBand');
   if (n < 2 || !F.invested || !L.invested){ band.hidden = true; return; }
@@ -844,6 +909,7 @@ function detail(r){
   if (r.accts && r.accts.length) r.accts.slice().sort((a, b) => b.bal - a.bal).forEach(a => line('↳ ' + esc(a.name) + (fam && a.who ? ' · ' + esc(a.who) : ''), a.bal, 'sub2'));
   if (num(r.nps)) line('NPS', num(r.nps));
   if (num(r.re)) line('Real estate (your value)', num(r.re));
+  if (num(r.p2p)) line('P2P lending (from your last statement)', num(r.p2p));
   if (num(r.vehicle)) line('Vehicle', num(r.vehicle));
   if (num(r.other)) line('Other (wallets, crypto, FD, EPF, PPF, gold…)', num(r.other));
   return `<dl class="dl">${h}</dl>`;
@@ -947,7 +1013,10 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.14.2', TASK_VERSION = '1.7.0';
+const APP_VERSION = '1.15.0', TASK_VERSION = '1.8.0';
+// Task 1.8.0 and review 1.5 only add P2P lending lines, so only people who imported a P2P statement are asked to update
+const TASK_NEEDED = (cfg) => cfg && cfg.p2p ? TASK_VERSION : '1.7.0', REVIEW_NEEDED = (cfg) => cfg && cfg.p2p ? REVIEW_VERSION : '1.4';
+const WHATS_NEW_P2P = 'The morning summary now mentions your P2P lending value and the statement date, and reminds you when the statement is over a month old.';
 const WHATS_NEW = 'In the last week of each month, the morning summary now adds a heads-up for next month: about how much is going out, the biggest items and the total per bank account, from your EMIs, mandates, SIPs and premiums. The dashboard adds a Coming up section with the same.'
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
 const newer = (a, b) => { const p = (v) => String(v).split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++){ if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -975,11 +1044,11 @@ ${body}
 function checkTask(cfg){
   const box = $('upd');
   const have = cfg && typeof cfg.task_version === 'string' ? cfg.task_version : '1.0.0';
-  if (!cfg || !newer(TASK_VERSION, have)){ box.hidden = true; return; }
+  if (!cfg || !newer(TASK_NEEDED(cfg), have)){ box.hidden = true; return; }
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-task') || ''; } catch (e) {}
   if (hid === TASK_VERSION){ box.hidden = true; return; }
   $('updV').textContent = 'Your dashboard is on version ' + APP_VERSION + '. One quick step finishes the update.';
-  const h = $('updH'); h.textContent = ''; const b = document.createElement('b'); b.textContent = 'What’s new: '; h.append(b, WHATS_NEW);
+  const h = $('updH'); h.textContent = ''; const b = document.createElement('b'); b.textContent = 'What’s new: '; h.append(b, cfg.p2p && !newer('1.7.0', have) ? WHATS_NEW_P2P : WHATS_NEW);
   const msg = updateMessage(cfg);
   $('updCopy').onclick = async () => {
     const note = $('updMsg'), ta = $('updText');
@@ -990,7 +1059,7 @@ function checkTask(cfg){
   box.hidden = false;
 }
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^[a-z0-9-]{1,40}$/, COL_RE = /^[A-Za-z0-9_-]{1,60}$/;
-const FIELDS = ['net_worth','assets','liabilities','invested','home_loan','credit_card_due','mf','bond','stock','us_stock','nps','sa','vehicle','other','re','re_i'];
+const FIELDS = ['net_worth','assets','liabilities','invested','home_loan','credit_card_due','mf','bond','stock','us_stock','nps','sa','vehicle','other','re','re_i','p2p','p2p_i'];
 let members = [], VIEWS = {}, view = '', store = {}, loaded = {}, subs = [];
 function clean(list){
   return list.filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && Number.isFinite(Number(r.net_worth)))
@@ -1012,7 +1081,7 @@ function clean(list){
 //    amount stays the same (nothing bought or sold) keeps the previous day's value, for up to 7 days in a row.
 // 2. Shared loans: the same loan (lender, type, balance) on two family members is counted once in the family total.
 const INV_FIELD = {MF: 'mf', BOND: 'bond', STOCK: 'stock', US_STOCK: 'us_stock', NPS: 'nps'};
-const NO_ADJ = new Set(['SA', 'VEHICLE', 'US_STOCK_WALLET', 'CRYPTO']);
+const NO_ADJ = new Set(['SA', 'VEHICLE', 'US_STOCK_WALLET', 'CRYPTO', 'P2P']);
 function adjustPrices(list){
   let prev = null; const streak = {};
   return list.map(r0 => {
@@ -1084,7 +1153,7 @@ function buildTabs(){
   nav.hidden = list.length < 2;
 }
 // ---- Weekly review (written each Sunday by the optional review task)
-const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.4';
+const REVIEW_TEMPLATE = "__REVIEW_TEMPLATE__", REVIEW_VERSION = '1.5';
 const INS_TEMPLATE = "__INSURANCE_TEMPLATE__", INS_VERSION = '1.0';
 let policies = [], insSub = null, credits = [], creditSub = null;
 let reviews = [], reviewPick = '', cfgNow = null, reviewSub = null;
@@ -1127,12 +1196,12 @@ function renderNewBanner(){
   const box = $('newRv');
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-review') || ''; } catch (e) {}
   const invite = cfgNow && !cfgNow.review && !reviews.length;
-  const update = cfgNow && typeof cfgNow.review === 'string' && newer(REVIEW_VERSION, cfgNow.review);
+  const update = cfgNow && typeof cfgNow.review === 'string' && newer(REVIEW_NEEDED(cfgNow), cfgNow.review);
   const show = members.length && dbRef && (invite || update) && $('upd').hidden && hid !== REVIEW_VERSION;
   if (!show){ box.hidden = true; renderMfBanner(); return; }
   $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'Your weekly review has new checks';
   $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
-    : 'It now shows real estate as its own line in your allocation and keeps your EMIs, mandates and subscriptions current from your email (if you track them). One quick step adds it.';
+    : cfgNow.p2p && !newer('1.4', cfgNow.review) ? 'It now checks your P2P lending: loans that have stopped repaying, and a reminder when your statement is over a month old. One quick step adds it.' : 'It now shows real estate as its own line in your allocation and keeps your EMIs, mandates and subscriptions current from your email (if you track them). One quick step adds it.';
   $('newRvCopy').textContent = invite ? 'Copy setup message' : 'Copy update message';
   $('newRvCopy').onclick = () => copyOut(invite ? reviewMessage(cfgNow) : reviewUpdateMessage(cfgNow), $('newRvMsg'), $('newRvText'));
   $('newRvX').onclick = () => { try { localStorage.setItem('nwlog-hide-review', REVIEW_VERSION); } catch (e) {} box.hidden = true; renderMfBanner(); };
@@ -1595,7 +1664,7 @@ function mergeStore(id){
   const map = new Map();
   (older[id] || []).forEach(r => map.set(r.date, r));
   (live[id] || []).forEach(r => map.set(r.date, r));
-  store[id] = adjustPrices([...map.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  store[id] = adjustPrices(addP2P(id, [...map.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)));
 }
 async function ensureHistory(){
   if (!dbRef) return;
@@ -1640,6 +1709,7 @@ window.addEventListener('hashchange', pick);
     if (!creditSub) creditSub = db.collection('credit').limit(300).onSnapshot((s) => { credits = (s.docs || []).map(d => typeof d.data === 'function' ? d.data() : d.data).filter(c => c && DATE_RE.test(c.date || '') && Number.isFinite(Number(c.score))); renderCredit(); if (fullRows.length) renderTop(); }, () => {});
     if (!schedSub) schedSub = db.collection('schedules').limit(200).onSnapshot((s) => { schedules = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)).filter(x => x && typeof x === 'object'); if (fullRows.length) render(); else renderDue(); }, () => {});
     if (!mfSub) mfSub = db.collection('mf_cas').limit(20).onSnapshot((s) => { const m = {}; (s.docs || []).forEach(d => { const x = typeof d.data === 'function' ? d.data() : d.data; if (x && ID_RE.test(String(x.member))) m[x.member] = x; }); mfDocs = m; if (fullRows.length) render(); }, () => {});
+    if (!p2pSub) p2pSub = db.collection('p2p').limit(20).onSnapshot((s) => { const m = {}; (s.docs || []).forEach(d => { const x = typeof d.data === 'function' ? d.data() : d.data; if (p2pValid(x)) m[x.member] = x; }); p2pDocs = m; members.forEach(x => { if (live[x.id]) mergeStore(x.id); }); if (fullRows.length) pick(); }, () => {});
     if (!insSub) insSub = db.collection('insurance').limit(80).onSnapshot((s) => { policies = (s.docs || []).map(d => Object.assign({id: d.id}, typeof d.data === 'function' ? d.data() : d.data)); renderInsurance(); if (fullRows.length) render(); }, () => {});
     if (!reviewSub) reviewSub = db.collection('reviews').orderBy('date', 'desc').limit(12).onSnapshot((s) => {
       reviews = s.docs.map(d => d.data() || {}).filter(r => typeof r.date === 'string' && DATE_RE.test(r.date) && r.members && typeof r.members === 'object');

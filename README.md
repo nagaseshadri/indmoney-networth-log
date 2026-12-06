@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.15.0**: P2P lending from a Rang De statement (CSV): counted in net worth, with a P2P lending table (money in and out, value, XIRR), loans that stopped repaying, and a monthly refresh reminder. Optional task 1.8.0 and review 1.5 for those who import one.
 - **1.14.2**: Send feedback link in the dashboard footer, to the guide page's feedback form.
 - **1.14.1**: real estate added in INDmoney is counted in net worth but never shown as a market gain; "Without real estate" figure, home equity under Loans, and real estate as its own line in the weekly review (1.4).
 - **1.14.0**: a **Coming up** section with everything due in the next 35 days: loan EMIs, mandates, UPI AutoPay and subscriptions (from your bank and service emails, or from you), plus SIPs and insurance premiums; EMIs due within 3 days show under Needs attention. Weekly review 1.3 keeps them current. In the last week of each month, the dashboard and the morning summary (task 1.7.0) show next month's estimate by account.

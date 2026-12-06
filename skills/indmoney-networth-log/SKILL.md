@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.14.2** (task version 1.7.0, review version 1.4, insurance version 1.0, mf_cas version 1.0, schedules version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.15.0** (task version 1.8.0, review version 1.5, insurance version 1.0, mf_cas version 1.0, schedules version 1.0, p2p version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
@@ -19,6 +19,7 @@ Everything is created in the user's account, under their own INDmoney sign-in. T
 - **Scheduled payments (optional)**: EMIs, NACH / e-mandates, UPI AutoPay, standing instructions and subscriptions (OTT, music, apps), set up in chat from the user's bank and service emails or from what they list, saved to `schedules/<member>-<slug>` (see *EMIs, mandates and subscriptions*). The dashboard's **Coming up** section shows them with SIPs and insurance premiums due in the next 35 days; the weekly review (1.3+) keeps them current.
 - **Weekly review (optional)**: a second scheduled task, Sundays 9:36 am IST, built from `references/weekly-review-prompt.md`. It reads holdings, fund details and analyst data, and writes one `reviews/<date>` document: real allocation (Sovereign Gold Bonds counted as gold), up to 6 "things to review" with numbers, a funds table and a stocks table. The dashboard shows it as a **Weekly review** section. Observations only, never buy/sell calls.
 - **Mutual fund XIRR (optional)**: the user's CAMS / KFintech CAS statement, imported once in chat into `mf_cas/<member id>` (see *Mutual fund XIRR from the CAS statement*). The dashboard continues each fund from the import day with the per-fund holdings the morning task saves (`mf_funds`, task 1.6.0+) and shows a **Mutual funds** table in Returns.
+- **P2P lending (optional)**: a Rang De account statement CSV, imported in chat (and refreshed about monthly) into `p2p/<member id>` (see *P2P lending from Rang De*). INDmoney doesn't see it, so the dashboard adds its value to each logged day and shows a **P2P lending** table in Returns.
 - **Anonymous usage count**: each morning run reads `https://nagarajanseshadri.com/networth-log/version.json?v=<task version>` once. It sends nothing else: no install code, no feature flags, no names, emails or figures. (Tasks 1.4.0–1.5.0 also sent a random install code; task 1.6.0 dropped it so task updates apply cleanly in unattended runs. Any `install_id` left in `config/setup` is unused.)
 
 ## What you need in this session
@@ -57,7 +58,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.14.2", "task_version": "1.7.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.15.0", "task_version": "1.8.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -82,10 +83,10 @@ In a few lines: the dashboard (card or link) with today's figure per person and 
 Use when the user asks to update, or setup finds an existing log. Logged days live in the database, separately from the page, so updating never touches them.
 
 1. **Find their log**: artifacts titled "Net worth log" with a `config/setup`. If several, ask once which is in use (show each one's latest logged date). If none, run setup.
-2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.7.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
+2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.8.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.14.2", "task_version": "1.7.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.15.0", "task_version": "1.8.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Offer the weekly review** if `config/setup.review` is missing (as in setup step 5b), EMIs, mandates and subscriptions if `config/setup.schedules` is missing, and the mutual fund statement if `config/setup.mf_cas` is missing (one line: XIRR for each fund since the first investment).
 7. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
@@ -100,6 +101,10 @@ When the user asks to track their insurance, attaches policy documents, or paste
 ## Mutual fund XIRR from the CAS statement (optional)
 
 When the user asks for mutual fund returns or XIRR since they started, attaches a CAS PDF, or pastes a message starting "Please add my mutual fund statement (CAS) to my INDmoney net worth log", follow `references/mf-cas.md` with the bundled `scripts/cas_import.py`. In short: get the CAMS / KFintech **detailed** statement (from Gmail only after the user agrees, attached in chat, or by guiding them to request one with a new password chosen just for it); ask for that password once and never store or repeat it; never accept a PAN-locked NSDL / CDSL statement or ask for a PAN; run the script with the person's INDmoney MF holdings; show the funds, their XIRR and anything unmatched; save `mf_cas/<member id>` only after they confirm; delete the PDF; merge `"mf_cas": "1.0"` into `config/setup`. Folio numbers, PAN and contact details are never kept. If the morning task is older than 1.6.0, offer the task update too, since live per-fund XIRR needs it.
+
+## P2P lending from Rang De (optional)
+
+When the user mentions Rang De or P2P lending, or attaches a Rang De account statement CSV, follow `references/p2p-rangde.md` with the bundled `scripts/rangde_import.py`. In short: ask for the full-period account statement CSV (no password, nothing from Gmail); run the script; show the value counted in net worth, money in and out, interest, fees, XIRR and loans to check; save `p2p/<member id>` only after they confirm; delete the file; merge `"p2p": "1.0"` into `config/setup`. Borrower names, account IDs and bank details are never kept. Re-import about monthly with the same steps. Offer the task update to 1.8.0 and the review update to 1.5 if theirs are older, so the morning summary and weekly review mention it.
 
 ## EMIs, mandates and subscriptions (optional)
 
@@ -124,6 +129,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.15.0** (task 1.8.0, review 1.5): **P2P lending**: import a Rang De account statement (CSV) in chat and the dashboard adds it to net worth (money still lent out plus the wallet), with a **P2P lending** table in Returns showing money in and out, value and XIRR since the first loan, loans that have stopped repaying, and a reminder to refresh the statement monthly. The morning summary mentions it and the weekly review flags late loans. Borrower names are never stored.
 - **1.14.2**: a **Send feedback** link in the dashboard footer opens the guide page's feedback form (emailed to the author and added to the project's GitHub issues, without the sender's email).
 - **1.14.1** (review 1.4): **real estate** you add in INDmoney (your home, say) is counted in net worth but kept apart from market figures: it isn't shown as a market gain when added or revalued, isn't in Returns or the pricing-error check, and has its own line in Other assets. The headline adds "Without real estate", Loans shows home equity (value minus loan), and a joint loan's other owner sees where the property is recorded. The weekly review (1.4) shows real estate as its own allocation line and never flags the property's value or share.
 - **1.14.0** (task 1.7.0, review 1.3): **Coming up**: money due to leave your accounts in the next 35 days, in one list: loan EMIs, NACH / e-mandates, UPI AutoPay, standing instructions and subscriptions (Netflix, Prime, Hotstar, Spotify and the like), plus SIPs from the weekly review and insurance premiums. EMIs and mandates come from your bank emails (Claude finds them with your OK) or from you; dates repeat from each payment's usual day. An EMI due within 3 days shows under Needs attention, and an account that pays EMIs but isn't visible in INDmoney is pointed out. Prepaid plans you renew yourself (YouTube Premium bought for 12 months, say) can be kept as renewal reminders that appear only in the last 90 days. In the last 7 days of each month, Coming up shows next month's estimate (total, biggest items, total per bank account), and the morning summary (task 1.7.0) adds the same as one line; the rest of the month it shows what's gone and what's still to come. The weekly review (1.3) watches for EMI amount changes, bounced debits, new mandates and subscription price changes; existing users get one-step update banners for the task and the review.
