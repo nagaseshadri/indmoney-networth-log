@@ -1,6 +1,6 @@
 {
   "name": "indmoney-networth-log",
-  "version": "1.15.1",
+  "version": "1.15.2",
   "description": "Daily net worth log from INDmoney for you and your family, with a private dashboard and a morning scheduled task.",
   "author": { "name": "Nagarajan Seshadri", "url": "https://nagarajanseshadri.com" },
   "homepage": "https://nagarajanseshadri.com",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.15.1">
+<meta name="nwlog-version" content="1.15.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -334,7 +334,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.15.1 · figures from INDmoney · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.15.2 · figures from INDmoney · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
 
 <script>
 {
@@ -1013,7 +1013,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.15.1', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.15.2', TASK_VERSION = '1.8.0';
 // Task 1.8.0 and review 1.5 only add P2P lending lines, so only people who imported a P2P statement are asked to update
 const TASK_NEEDED = (cfg) => cfg && cfg.p2p ? TASK_VERSION : '1.7.0', REVIEW_NEEDED = (cfg) => cfg && cfg.p2p ? REVIEW_VERSION : '1.4';
 const WHATS_NEW_P2P = 'The morning summary now mentions your P2P lending value and the statement date, and reminds you when the statement is over a month old.';

@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.15.2**: morning summary uses crores for ₹1 Cr and above.
 - **1.15.1**: housekeeping only (the author's own dashboard keeps its stats marker in task updates).
 - **1.15.0**: P2P lending from a Rang De statement (CSV): counted in net worth, with a P2P lending table (money in and out, value, XIRR), loans that stopped repaying, and a monthly refresh reminder. Optional task 1.8.0 and review 1.5 for those who import one.
 - **1.14.2**: Send feedback link in the dashboard footer, to the guide page's feedback form.
