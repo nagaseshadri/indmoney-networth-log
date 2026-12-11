@@ -110,6 +110,11 @@ build.py                             # builds dashboard-package and the shell fr
 
 **Releasing:** run `python3 build.py`, bump `dashboard-package/package.json`, `npm publish` from `dashboard-package/` (it then waits for jsDelivr and refreshes its cache by itself, so dashboards pick up the new version within minutes; if it says to, run the `curl` line it prints), and attach the new skill zip to a GitHub release. When the task prompt changes, also bump `TASK_VERSION` in `assets/dashboard.html` and the version in `daily-task-prompt.md`.
 
+## Related skills
+
+- **Paisa Pulse**: the same daily net worth log without INDmoney. Holdings come from the monthly NSDL/CDSL CAS statement and are valued each morning at public NSE/BSE closing prices and AMFI NAVs, on the same dashboard.
+- **Paisa Trail**: where your money goes, from your bank statements.
+
 ## Disclaimer
 
 This is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by INDmoney or Anthropic. It is a tracking tool, not financial advice. Figures are shown as INDmoney reports them and may differ from your statements.

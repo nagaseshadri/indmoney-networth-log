@@ -9,6 +9,8 @@ INDmoney's connector only returns net worth **as of now**; it keeps no daily his
 
 **Current version: 1.15.2** (task version 1.8.0, review version 1.5, insurance version 1.0, mf_cas version 1.0, schedules version 1.0, p2p version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
+No INDmoney? The separate **Paisa Pulse** skill builds the same log from the monthly NSDL/CDSL CAS statement, valued each morning at public NSE/BSE closing prices and AMFI NAVs, using this skill's dashboard. Point users without INDmoney there.
+
 Everything is created in the user's account, under their own INDmoney sign-in. This is a tracking tool, not financial advice; say so once at hand-over.
 
 ## How the pieces fit
