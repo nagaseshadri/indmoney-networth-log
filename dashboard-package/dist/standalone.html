@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.15.2">
+<meta name="nwlog-version" content="1.16.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -334,7 +334,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note">Net worth log v1.15.2 · figures from INDmoney · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.16.0 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
 
 <script>
 {
@@ -437,13 +437,13 @@ function render(){
   const lateToday = newest.date < todayIST && nowH >= 9.25;
   const plus = members.some(m => moreOlder[m.id]) ? '+' : '';
   let st = `${fullRows.length}${plus} ${fullRows.length === 1 && !plus ? 'day' : 'days'} logged${n < fullRows.length ? ` · ${n} in this range` : ''} · latest ${fmtDate(newest.date, {weekday:'short', day:'numeric', month:'short', year:'numeric'})}`;
-  if (lateToday) st += ' · ⚠ today not logged yet: check INDmoney sign-in';
+  if (lateToday) st += PP ? ' · ⚠ today not logged yet: check the Paisa Pulse morning task' : ' · ⚠ today not logged yet: check INDmoney sign-in';
   if (gaps.length) st += ` · ⚠ missing ${gaps.length} ${gaps.length === 1 ? 'day' : 'days'}: ${gaps.slice(-5).map(d => fmtDate(d)).join(', ')}`;
   $('status').textContent = st;
   $('status').style.color = (lateToday || gaps.length) ? 'var(--down)' : '';
   const g = basis === 'gross';
   const IV = insValueFor();
-  $('insTog').hidden = !IV.count; $('insChk').checked = incIns; $('insTogV').textContent = IV.count ? '(' + short(IV.value) + ', headline only; the chart stays on INDmoney figures)' : '';
+  $('insTog').hidden = !IV.count; $('insChk').checked = incIns; $('insTogV').textContent = IV.count ? '(' + short(IV.value) + ', headline only; the chart stays on ' + (PP ? 'the logged' : 'INDmoney') + ' figures)' : '';
   const withIns = incIns && IV.count > 0;
   $('nwBig').textContent = short(val(L) + (withIns ? IV.value : 0));
   $('slabLab').textContent = (g ? 'Assets before liabilities' : 'Net worth') + (withIns ? ' incl. insurance' : '') + ' on ' + fmtDate(L.date, {day:'numeric', month:'short'});
@@ -452,7 +452,7 @@ function render(){
   $('kAltLab').textContent = g ? 'Net worth' : 'Liabilities';
   $('kLoan').textContent = short(g ? L.net_worth : L.liabilities);
   { const re = num(L.re), show = re > 0; $('kReLab').hidden = !show; $('kRe').hidden = !show;
-    if (show){ $('kRe').textContent = short(val(L) - re + (withIns ? IV.value : 0)); $('kRe').title = `Real estate counted at ${full(re)}, the value you entered in INDmoney`; } }
+    if (show){ $('kRe').textContent = short(val(L) - re + (withIns ? IV.value : 0)); $('kRe').title = `Real estate counted at ${full(re)}, the value you entered${PP ? '' : ' in INDmoney'}`; } }
   $('chart').setAttribute('aria-label', g ? 'Assets before liabilities by day' : 'Net worth by day');
   { const box = $('adjNote'); box.textContent = '';
     if (L.adj){ box.append(el('b', null, `Adjusted: INDmoney showed ${full(L.reported)} net worth on ${fmtDate(L.date)}`));
@@ -465,7 +465,7 @@ function render(){
     const ch = L.net_worth - F.net_worth;
     setDelta($('dStart'), val(L) - val(F));
     $('headline').textContent = `${VIEWS[view]} ${ch >= 0 ? 'up' : 'down'} ${short(Math.abs(ch)).replace('−','')} since ${rangeSel.id === '1d' ? 'the previous day (' + fmtDate(F.date, fy) + ')' : fmtDate(F.date, fy) + (fullRows.length && F.date === fullRows[0].date && rangeBounds().from < F.date ? ', your first log' : '')}`;
-    $('lede').textContent = `${short(L.net_worth)} on ${fmtDate(L.date)}, ${pct(ch, F.net_worth)} ${ch >= 0 ? 'higher' : 'lower'} than on ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})}. Logged each morning from INDmoney: everything owned minus loans.`;
+    $('lede').textContent = `${short(L.net_worth)} on ${fmtDate(L.date)}, ${pct(ch, F.net_worth)} ${ch >= 0 ? 'higher' : 'lower'} than on ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})}. Logged each morning from ${SRC()}: everything owned minus loans.`;
     $('chartNote').textContent = 'Point at the line to see any day.';
   } else {
     $('dStart').textContent = '—';
@@ -496,7 +496,7 @@ function render(){
   }).join('');
   $('more').hidden = n <= shown.length;
   $('moreTxt').textContent = `Showing ${shown.length} of ${n} days`;
-  $('tblSub').textContent = `Values as INDmoney reported them that morning, ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})} to ${fmtDate(L.date, {day:'numeric', month:'short', year:'numeric'})}.` + (shown.some(r => r.adj) ? ' Days marked ✱ are adjusted for a likely INDmoney error or a shared loan; point at ✱ to see what INDmoney showed.' : '');
+  $('tblSub').textContent = `Values as ${PP ? 'logged' : 'INDmoney reported them'} that morning, ${fmtDate(F.date, {day:'numeric', month:'short', year:'numeric'})} to ${fmtDate(L.date, {day:'numeric', month:'short', year:'numeric'})}.` + (shown.some(r => r.adj) ? ' Days marked ✱ are adjusted for a likely INDmoney error or a shared loan; point at ✱ to see what INDmoney showed.' : '');
   renderSources(F, L, n);
   renderCredit();
   renderTop();
@@ -546,6 +546,7 @@ function renderCredit(){
     t.append(el('div', 's', age > 45 ? `As of ${fmtDate(L.date, {day: 'numeric', month: 'short'})} · time to update` : `As of ${fmtDate(L.date, {day: 'numeric', month: 'short'})}`));
     card.append(g, t); box.append(card); shown++;
   });
+  if (!shown && PP){ box.hidden = true; return; }
   if (!shown){
     const b = el('button', 'cs ghost', '+ Track your credit score'); b.type = 'button';
     b.title = 'Copies a message to paste into Claude with your latest score';
@@ -556,7 +557,7 @@ function renderCredit(){
   box.hidden = false;
 }
 function adjText(a, fam){
-  if (a.kind === 'shared') return {t: `${a.name} ${a.type.toLowerCase()} counted once`, s: `INDmoney lists the same loan (${short(a.amount)}) for ${a.whoList.join(' and ')}, most likely because it's a joint loan. The family total counts it once. Each person's own page still matches INDmoney.`, amt: a.amount};
+  if (a.kind === 'shared') return {t: `${a.name} ${a.type.toLowerCase()} counted once`, s: PP ? `The same loan (${short(a.amount)}) is entered for ${a.whoList.join(' and ')}, most likely because it's a joint loan. The family total counts it once. Each person's own page still shows it.` : `INDmoney lists the same loan (${short(a.amount)}) for ${a.whoList.join(' and ')}, most likely because it's a joint loan. The family total counts it once. Each person's own page still matches INDmoney.`, amt: a.amount};
   const name = (GAIN_NAMES[a.type] || a.type) + (fam && a.who ? ' · ' + a.who : '');
   return {t: `${name}: likely INDmoney pricing error`, s: `INDmoney showed ${full(a.reported)}, ${signed(a.reported - a.used)} overnight with nothing bought or sold. The dashboard uses the ${fmtDate(a.since, {day: 'numeric', month: 'short'})} value of ${full(a.used)} until INDmoney corrects it. The log keeps INDmoney's figure.`, amt: a.reported - a.used};
 }
@@ -720,7 +721,7 @@ function renderMF(){
   const body = $('mfBody'), notes = [];
   body.textContent = ''; $('mfAdd').hidden = true;
   if (!docs.length){
-    if (!cfgNow){ wrap.hidden = true; return; }
+    if (!cfgNow || PP){ wrap.hidden = true; return; }
     wrap.hidden = false; $('mfTable').hidden = true;
     $('mfSub').textContent = 'INDmoney shows what your funds are worth, not how they grew since your first investment. Add your CAMS mutual fund statement in Claude once, and this table shows each fund’s yearly return (XIRR) since you started, kept up to date every morning.';
     const b = $('mfAdd'); b.hidden = false;
@@ -1013,7 +1014,24 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.15.2', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.16.0', TASK_VERSION = '1.8.0';
+// Paisa Pulse: the same dashboard for people without INDmoney. Its config/setup has "source": "cas": each day is the
+// person's CAS statement holdings valued at public closing prices (NSE, BSE, AMFI). Only wording, invites and the
+// update message differ; INDmoney-only features (weekly review, CAMS XIRR, insurance, EMIs, credit score) aren't offered.
+let PP = false;
+const PP_TASK_VERSION = '0.1.0';
+const SRC = () => PP ? 'your CAS holdings at public closing prices' : 'INDmoney';
+const NOTES_IND = {};
+function applySource(){
+  const t = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  t('footSrc', PP ? `Paisa Pulse · dashboard v${APP_VERSION} · holdings from your CAS statement, prices from NSE, BSE and AMFI` : `Net worth log v${APP_VERSION} · figures from INDmoney`);
+  if (!fullRows.length) t('lede', PP ? 'One snapshot each morning at about 8:40 am IST: your CAS statement holdings at the previous day’s closing prices, minus any loans you added, for each person and the family together.'
+    : 'One snapshot from INDmoney each day at about 8:40 am IST: everything owned minus loans, for each person and the family together.');
+  if (PP){ if (!NOTES_IND.nw){ NOTES_IND.nw = NOTES.nw; NOTES_IND.oa = NOTES.oa; }
+    NOTES.nw = ['Net worth', 'Everything in your CAS statement (stocks, ETFs, REITs, mutual funds, bonds, gold bonds, NPS) at the previous day’s closing prices, plus any bank balances and other assets you added, minus loans and card dues you added.'];
+    NOTES.oa = ['Other assets', 'Bank balances, FDs, EPF, PPF, real estate and other assets you added in Claude, at the values you gave. Click + on any day to see the amounts.']; }
+  else if (NOTES_IND.nw){ NOTES.nw = NOTES_IND.nw; NOTES.oa = NOTES_IND.oa; }
+}
 // Task 1.8.0 and review 1.5 only add P2P lending lines, so only people who imported a P2P statement are asked to update
 const TASK_NEEDED = (cfg) => cfg && cfg.p2p ? TASK_VERSION : '1.7.0', REVIEW_NEEDED = (cfg) => cfg && cfg.p2p ? REVIEW_VERSION : '1.4';
 const WHATS_NEW_P2P = 'The morning summary now mentions your P2P lending value and the statement date, and reminds you when the statement is over a month old.';
@@ -1043,21 +1061,28 @@ ${body}
 ----- end of new task prompt -----`;
 }
 { const fl = document.getElementById('fbLink'); if (fl) fl.href = 'https://nagarajanseshadri.com/networth-log/?v=' + APP_VERSION + '#feedback'; }
+function ppUpdateMessage(cfg){
+  const slug = /^[0-9a-f-]{36}$/i.test(String(cfg.artifact_slug || '')) ? cfg.artifact_slug : '';
+  return `Please update my Paisa Pulse morning task to version ${PP_TASK_VERSION}.
+
+Use the Paisa Pulse skill's Update steps: find my "Paisa Pulse" dashboard${slug ? ` (artifact ${slug})` : ''} and my scheduled task named "${clip(cfg.task_name || 'Paisa Pulse morning log', 80)}", replace only its prompt with the skill's current morning task prompt, keep its schedule, name, notification and approval settings, then set "task_version" to "${PP_TASK_VERSION}" in config/setup. Tell me in one line when it's done.`;
+}
 function checkTask(cfg){
   const box = $('upd');
-  const have = cfg && typeof cfg.task_version === 'string' ? cfg.task_version : '1.0.0';
-  if (!cfg || !newer(TASK_NEEDED(cfg), have)){ box.hidden = true; return; }
+  const have = cfg && typeof cfg.task_version === 'string' ? cfg.task_version : (PP ? '0.0.0' : '1.0.0');
+  const need = PP ? PP_TASK_VERSION : TASK_NEEDED(cfg);
+  if (!cfg || !newer(need, have)){ box.hidden = true; return; }
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-task') || ''; } catch (e) {}
-  if (hid === TASK_VERSION){ box.hidden = true; return; }
+  if (hid === (PP ? 'pp-' + PP_TASK_VERSION : TASK_VERSION)){ box.hidden = true; return; }
   $('updV').textContent = 'Your dashboard is on version ' + APP_VERSION + '. One quick step finishes the update.';
-  const h = $('updH'); h.textContent = ''; const b = document.createElement('b'); b.textContent = 'What’s new: '; h.append(b, cfg.p2p && !newer('1.7.0', have) ? WHATS_NEW_P2P : WHATS_NEW);
-  const msg = updateMessage(cfg);
+  const h = $('updH'); h.textContent = ''; const b = document.createElement('b'); b.textContent = 'What’s new: '; h.append(b, PP ? 'Improvements to the Paisa Pulse morning task.' : cfg.p2p && !newer('1.7.0', have) ? WHATS_NEW_P2P : WHATS_NEW);
+  const msg = PP ? ppUpdateMessage(cfg) : updateMessage(cfg);
   $('updCopy').onclick = async () => {
     const note = $('updMsg'), ta = $('updText');
     try { await navigator.clipboard.writeText(msg); note.textContent = 'Copied. Now open a new chat in Claude, paste it (⌘V or Ctrl+V) and press Enter.'; note.hidden = false; ta.hidden = true; }
     catch (e) { ta.value = msg; ta.hidden = false; ta.focus(); ta.select(); note.textContent = 'Copying isn’t allowed here. The message is selected below: copy it (⌘C or Ctrl+C), then paste it into a new Claude chat.'; note.hidden = false; }
   };
-  $('updX').onclick = () => { try { localStorage.setItem('nwlog-hide-task', TASK_VERSION); } catch (e) {} box.hidden = true; };
+  $('updX').onclick = () => { try { localStorage.setItem('nwlog-hide-task', PP ? 'pp-' + PP_TASK_VERSION : TASK_VERSION); } catch (e) {} box.hidden = true; };
   box.hidden = false;
 }
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^[a-z0-9-]{1,40}$/, COL_RE = /^[A-Za-z0-9_-]{1,60}$/;
@@ -1199,7 +1224,7 @@ function renderNewBanner(){
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-review') || ''; } catch (e) {}
   const invite = cfgNow && !cfgNow.review && !reviews.length;
   const update = cfgNow && typeof cfgNow.review === 'string' && newer(REVIEW_NEEDED(cfgNow), cfgNow.review);
-  const show = members.length && dbRef && (invite || update) && $('upd').hidden && hid !== REVIEW_VERSION;
+  const show = !PP && members.length && dbRef && (invite || update) && $('upd').hidden && hid !== REVIEW_VERSION;
   if (!show){ box.hidden = true; renderMfBanner(); return; }
   $('newRvT').textContent = invite ? 'A weekly review, every Sunday' : 'Your weekly review has new checks';
   $('newRvD').textContent = invite ? 'Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.'
@@ -1213,7 +1238,7 @@ const MF_MSG = 'Please add my mutual fund statement (CAS) to my INDmoney net wor
 function renderMfBanner(){
   const box = $('newMf'); if (!box) return;
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-mfcas') || ''; } catch (e) {}
-  const show = members.length && dbRef && cfgNow && !cfgNow.mf_cas && !Object.keys(mfDocs).length && $('upd').hidden && $('newRv').hidden && hid !== '1.0';
+  const show = !PP && members.length && dbRef && cfgNow && !cfgNow.mf_cas && !Object.keys(mfDocs).length && $('upd').hidden && $('newRv').hidden && hid !== '1.0';
   if (!show){ box.hidden = true; return; }
   $('newMfCopy').onclick = () => copyOut(MF_MSG, $('newMfMsg'), $('newMfText'));
   $('newMfX').onclick = () => { try { localStorage.setItem('nwlog-hide-mfcas', '1.0'); } catch (e) {} box.hidden = true; };
@@ -1246,6 +1271,7 @@ function renderInsurance(){
   const days = (d) => Math.round((new Date(d + 'T00:00:00Z') - new Date(today + 'T00:00:00Z')) / 864e5);
   const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
   const all = policies.filter(p => p && txt(p.insurer));
+  if (!all.length && PP && !cfgNow.insurance){ band.hidden = true; return; }
   if (!all.length){
     if (cfgNow.insurance){ band.hidden = false; $('insSub').textContent = 'No policies saved yet. Ask Claude to scan your email for insurance again, or attach your policy documents.'; return; }
     band.hidden = false; $('insSub').textContent = '';
@@ -1417,8 +1443,8 @@ function renderDue(){
   }
   const hasSched = schedules.some(s => s && mine(s.member));
   if (!items.length && !hasSched && !(cfgNow && cfgNow.schedules)){
-    // nothing yet: invite
-    band.hidden = !cfgNow; $('dueTable').hidden = true; setSum('due', 'Add EMIs, mandates and subscriptions');
+    // nothing yet: invite (not in Paisa Pulse)
+    band.hidden = !cfgNow || PP; $('dueTable').hidden = true; setSum('due', 'Add EMIs, mandates and subscriptions');
     $('dueSub').textContent = 'INDmoney doesn’t share EMI dates, mandates or subscriptions. Claude can find them in your bank and service emails (with your OK), or you can list them, and this shows everything due in the next five weeks.';
     const b = $('dueAdd'); b.hidden = false; b.onclick = async () => { try { await navigator.clipboard.writeText(DUE_MSG); b.textContent = 'Copied: paste it into a new Claude chat'; } catch (e) { b.textContent = 'Tell Claude: “' + DUE_MSG + '”'; } };
     $('dueNotes').textContent = ''; return;
@@ -1521,6 +1547,7 @@ function renderReview(){
   if (!members.length || !dbRef){ band.hidden = true; return; }
   band.hidden = false; body.textContent = '';
   const pickWrap = $('rvPickWrap'), sel = $('rvPick');
+  if (!reviews.length && PP){ band.hidden = true; return; }
   if (!reviews.length){
     $('rvNote').hidden = true; pickWrap.hidden = true;
     if (cfgNow && cfgNow.review){ $('rvSub').textContent = 'Your first review shows here as soon as Claude runs it, and then every Sunday morning.'; return; }
@@ -1697,11 +1724,12 @@ window.addEventListener('hashchange', pick);
   db.doc('config/setup').onSnapshot((snap) => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
     const cfg = snap.exists ? snap.data() : null;
+    PP = !!cfg && cfg.source === 'cas'; applySource();
     checkTask(cfg); cfgNow = cfg; renderNewBanner();
     const next = (cfg && Array.isArray(cfg.members) ? cfg.members : [])
       .filter(m => m && ID_RE.test(String(m.id)) && m.id !== 'family' && COL_RE.test(String(m.collection)) && typeof m.label === 'string')
       .slice(0, 8).map(m => ({id: m.id, label: m.label.slice(0, 40), collection: m.collection}));
-    if (!next.length){ $('status').textContent = 'Setup not finished yet: ask Claude to run the INDmoney net worth log skill.'; return; }
+    if (!next.length){ $('status').textContent = PP ? 'Setup not finished yet: ask Claude to set up Paisa Pulse.' : 'Setup not finished yet: ask Claude to run the INDmoney net worth log skill.'; return; }
     if (JSON.stringify(next) === JSON.stringify(members)) return;
     subs.forEach(u => u()); subs = [];
     members = next; store = {}; loaded = {}; Object.keys(live).forEach(k => { delete live[k]; delete older[k]; delete moreOlder[k]; });
