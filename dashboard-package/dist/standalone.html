@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.16.0">
+<meta name="nwlog-version" content="1.16.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -296,6 +296,13 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
   <p class="note" id="brkNote" hidden>INDmoney gets no purchase prices from some linked brokers, so it can’t show gains or losses for stocks held there.</p>
 </div></section>
 
+<section data-fold="hold" class="fold band" style="padding-top:0" id="holdBand" hidden><div class="wrap">
+  <h2>Holdings</h2>
+  <p class="sub" style="margin-bottom:0" id="holdSub">Every holding from your CAS statement at the price used that morning.</p>
+  <div class="scroll"><table><thead id="holdHead"></thead><tbody id="holdBody"></tbody></table></div>
+  <ul class="src-notes" id="holdNotes"></ul>
+</div></section>
+
 <section data-fold="banks" class="fold band" style="padding-top:0" id="banksBand" hidden><div class="wrap">
   <h2>Bank accounts</h2>
   <p class="sub" style="margin-bottom:0" id="banksSub">Savings balance in each account, so you can see which one moved.</p>
@@ -334,7 +341,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.16.0 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.16.1 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
 
 <script>
 {
@@ -507,6 +514,7 @@ function render(){
     const lc = (L.loans ? L.loans.length : 0) + (L.cards ? L.cards.filter(c => c.bal > 0).length : 0);
     setSum('liab', num(L.liabilities) ? '<b>' + short(num(L.liabilities)) + '</b> owed' + (lc ? ' across ' + lc + (lc > 1 ? ' items' : ' item') : '') : 'Nothing owed');
     setSum('log', n + ' day' + (n > 1 ? 's' : '') + ' in this range'); }
+  renderHoldings();
   renderBanks();
   renderLiab();
   renderReturns();
@@ -984,6 +992,42 @@ document.querySelector('.seg').addEventListener('click', (e) => {
   document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === basis)));
   if (rows.length) render();
 });
+const HOLD_KIND = {equity: 'Stock', etf: 'ETF', reit: 'REIT / InvIT', demat_mf: 'Fund (demat)', mf: 'Mutual fund', bond: 'Bond', sgb: 'Gold bond', gsec: 'Govt security', nps: 'NPS'};
+function renderHoldings(){
+  const band = $('holdBand'); if (!band) return;
+  const ids = view === 'family' ? members.map(m => m.id) : [view], fam = view === 'family' && members.length > 1;
+  const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
+  const list = []; let asOf = '';
+  ids.forEach(id => {
+    const days = (store[id] || []).filter(r => r.hold && r.hold.length), L = days[days.length - 1], P = days[days.length - 2];
+    if (!L) return;
+    if (L.date > asOf) asOf = L.date;
+    const prev = new Map((P ? P.hold : []).map(h => [h.isin || h.name, h.value]));
+    L.hold.forEach(h => list.push(Object.assign({who: label(id), chg: prev.has(h.isin || h.name) ? h.value - prev.get(h.isin || h.name) : null}, h)));
+  });
+  if (!list.length){ band.hidden = true; return; }
+  band.hidden = false;
+  const total = list.reduce((t, h) => t + h.value, 0);
+  list.sort((a, b) => b.value - a.value);
+  setSum('hold', '<b>' + list.length + '</b> holdings · <b>' + short(total) + '</b>');
+  $('holdSub').textContent = `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}, largest first.`;
+  headRow('holdHead', ['Holding'].concat(fam ? ['Whose'] : [], ['Type', 'Units', 'Price', 'Price from', 'Change', 'Value', 'Share']), fam ? 2 : 1);
+  const tb = $('holdBody'); tb.textContent = '';
+  const srcTxt = (h) => /-held$/.test(h.src) ? 'previous day' : h.src === 'cas' ? 'statement' : ({nse: 'NSE', bse: 'BSE', amfi: 'AMFI'}[h.src] || 'market') + (h.date ? ' · ' + fmtDate(h.date, {day: 'numeric', month: 'short'}) : '');
+  const units = (q) => Number.isInteger(q) ? q.toLocaleString('en-IN') : q.toLocaleString('en-IN', {maximumFractionDigits: 3});
+  list.forEach(h => { const tr = el('tr');
+    tr.append(el('td', 'tl', h.name || h.isin));
+    if (fam) tr.append(el('td', 'tl', h.who));
+    tr.append(el('td', null, HOLD_KIND[h.kind] || h.kind || '—'), el('td', null, units(h.qty)), el('td', null, h.price ? '₹' + h.price.toLocaleString('en-IN', {maximumFractionDigits: 4}) : '—'), el('td', null, srcTxt(h)));
+    tr.append(el('td', h.chg == null || Math.abs(h.chg) < 1 ? '' : h.chg > 0 ? 'up' : 'down', h.chg == null ? '—' : Math.abs(h.chg) < 1 ? '0' : (h.chg > 0 ? '+' : '−') + short(Math.abs(h.chg)).replace('−', '')));
+    tr.append(el('td', null, short(h.value)), el('td', null, (total ? h.value / total * 100 : 0).toFixed(1) + '%'));
+    tb.append(tr); });
+  const notes = ['Prices are the previous trading day’s close: NSE or BSE for stocks, ETFs, REITs, bonds and gold bonds; AMFI for mutual fund NAVs. Change is against the previous logged day.'];
+  const st = list.filter(h => h.src === 'cas' || /-held$/.test(h.src)).length;
+  if (st) notes.push(`${st} holding${st > 1 ? 's' : ''} had no market price that morning (no trade, no ISIN, or NPS), so ${st > 1 ? 'they use' : 'it uses'} the statement’s price or the previous day’s.`);
+  notes.push('Holdings change only when you add a new CAS statement: trades and SIPs since its date appear with the next one.');
+  const ul = $('holdNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
+}
 function renderBanks(){
   const withA = rows.filter(r => r.accts && r.accts.length);
   const band = $('banksBand');
@@ -1014,7 +1058,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.16.0', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.16.1', TASK_VERSION = '1.8.0';
 // Paisa Pulse: the same dashboard for people without INDmoney. Its config/setup has "source": "cas": each day is the
 // person's CAS statement holdings valued at public closing prices (NSE, BSE, AMFI). Only wording, invites and the
 // update message differ; INDmoney-only features (weekly review, CAMS XIRR, insurance, EMIs, credit score) aren't offered.
@@ -1100,6 +1144,8 @@ function clean(list){
       // returns, market gains and the pricing-error check, and out of "other"
       if (o.inv && o.inv.RE){ o.re = o.inv.RE.v; o.re_i = o.inv.RE.i; o.other = Math.max(0, o.other - o.re); delete o.inv.RE; delete o.gain.RE; }
       if (Array.isArray(r.mf_funds)) o.funds = r.mf_funds.filter(h => h && Number.isFinite(Number(h.units)) && Number.isFinite(Number(h.value))).slice(0, 80).map(h => ({code: String(h.code == null ? '' : h.code).slice(0, 20), name: String(h.name || '').slice(0, 120), units: Number(h.units), value: Number(h.value), invested: num(h.invested)}));
+      // Paisa Pulse days list each holding with the price used (see renderHoldings)
+      if (Array.isArray(r.holdings)) o.hold = r.holdings.filter(h => h && Number.isFinite(Number(h.value))).slice(0, 400).map(h => ({isin: String(h.isin || '').slice(0, 12), name: String(h.name || '').slice(0, 60), kind: String(h.kind || '').slice(0, 12), qty: Number(h.qty) || 0, price: Number(h.price) || 0, date: DATE_RE.test(String(h.date || '')) ? h.date : '', src: String(h.src || '').slice(0, 12), value: Number(h.value)}));
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
 }
