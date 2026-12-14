@@ -58,6 +58,7 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.16.2**: New colours: deep green in light mode, near-black and mint in dark mode.
 - **1.16.1**: Paisa Pulse dashboards show every holding at that morning's price; nothing changes for INDmoney users.
 - **1.16.0**: the dashboard also serves Paisa Pulse (CAS holdings at public prices); nothing changes for INDmoney users.
 - **1.15.2**: morning summary uses crores for ₹1 Cr and above.

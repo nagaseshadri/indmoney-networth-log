@@ -1,6 +1,6 @@
 {
   "name": "indmoney-networth-log",
-  "version": "1.16.1",
+  "version": "1.16.2",
   "description": "Dashboard code for the INDmoney Net Worth Log and Paisa Pulse Claude skills. Loaded by each user's private dashboard via jsDelivr.",
   "files": [
     "dist/dashboard.js",

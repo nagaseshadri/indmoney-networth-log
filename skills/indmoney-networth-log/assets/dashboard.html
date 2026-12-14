@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.16.1">
+<meta name="nwlog-version" content="1.16.2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm personal ledger, newspaper graphics-desk clarity, no props.
    IDEA: a daily bank passbook: one line per morning, the balance carried forward.
    PICTURE: the net worth line across the days, latest point marked, crosshair tooltip.
-   COLOUR and TYPE: white, ink #101418, one warm yellow slab behind the key figure; Manrope.
+   COLOUR and TYPE: Paisa colours (white and deep green #1f6f50; dark mode near-black #0d1117 with mint #2ee6b0), one mint slab behind the key figure; Manrope.
    LAYOUT: key figure + chart in first screen, then what moved, then the daily ledger. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#283039);--slab:#ffd84a;--slabInk:#101418;--up:light-dark(#127a52,#4cc38a);--down:light-dark(#b4410f,#f08a5d);--plot:light-dark(#101418,#eef1f4);--card:light-dark(#f6f7f9,#171c22);--warn:light-dark(#b07a00,#f2c14e)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#101418,#e6edf3);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#30363d);--slab:#2ee6b0;--slabInk:#0d1117;--up:light-dark(#1f6f50,#2ee6b0);--down:light-dark(#b8461b,#f0886b);--plot:light-dark(#1f6f50,#2ee6b0);--card:light-dark(#f4f7f5,#161b22);--warn:light-dark(#b07a00,#f2c14e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -57,7 +57,7 @@ tbody tr:hover{background:var(--card)}
 .upd .x{grid-area:btn;min-height:36px;padding:0 12px;border:1px solid rgba(16,20,24,.35);border-radius:999px;background:none;color:inherit;font:600 13px Manrope,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .upd .copy{min-height:44px;padding:0 18px;margin:4px 8px 4px 0;border:0;border-radius:999px;background:var(--slabInk);color:var(--slab);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer}
 .upd .copy:focus-visible,.upd .x:focus-visible{outline:2px solid var(--slabInk);outline-offset:2px}
-.upd textarea{width:100%;min-height:140px;margin-top:6px;padding:10px;border:1px solid rgba(16,20,24,.35);border-radius:6px;background:#fffbe6;color:#101418;font:13px/1.4 ui-monospace,Menlo,monospace}
+.upd textarea{width:100%;min-height:140px;margin-top:6px;padding:10px;border:1px solid rgba(16,20,24,.35);border-radius:6px;background:#effaf5;color:#101418;font:13px/1.4 ui-monospace,Menlo,monospace}
 .upd .msg{margin:2px 0 0;font-weight:700}
 @media(max-width:600px){.upd{grid-template-columns:minmax(0,1fr);grid-template-areas:"badge" "t1" "btn" "t2" "t3" "t4"}.upd .badge,.upd .x{justify-self:start}}
 .rv-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 6px}
@@ -341,7 +341,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.16.1 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.16.2 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
 
 <script>
 {
@@ -1058,7 +1058,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.16.1', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.16.2', TASK_VERSION = '1.8.0';
 // Paisa Pulse: the same dashboard for people without INDmoney. Its config/setup has "source": "cas": each day is the
 // person's CAS statement holdings valued at public closing prices (NSE, BSE, AMFI). Only wording, invites and the
 // update message differ; INDmoney-only features (weekly review, CAMS XIRR, insurance, EMIs, credit score) aren't offered.
