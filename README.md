@@ -58,6 +58,8 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.17.0**: Colour themes (Paisa green, Ocean, Sunset, Classic yellow) and more colourful tables; pick in the footer or ask Claude to save a default.
+- **1.16.3**: Paisa Pulse Holdings table: group by type or by demat account, search, sort and filter.
 - **1.16.2**: New colours: deep green in light mode, near-black and mint in dark mode.
 - **1.16.1**: Paisa Pulse dashboards show every holding at that morning's price; nothing changes for INDmoney users.
 - **1.16.0**: the dashboard also serves Paisa Pulse (CAS holdings at public prices); nothing changes for INDmoney users.

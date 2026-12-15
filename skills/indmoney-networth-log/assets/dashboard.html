@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.16.2">
+<meta name="nwlog-version" content="1.17.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
    PICTURE: the net worth line across the days, latest point marked, crosshair tooltip.
    COLOUR and TYPE: Paisa colours (white and deep green #1f6f50; dark mode near-black #0d1117 with mint #2ee6b0), one mint slab behind the key figure; Manrope.
    LAYOUT: key figure + chart in first screen, then what moved, then the daily ledger. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#101418,#e6edf3);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#30363d);--slab:#2ee6b0;--slabInk:#0d1117;--up:light-dark(#1f6f50,#2ee6b0);--down:light-dark(#b8461b,#f0886b);--plot:light-dark(#1f6f50,#2ee6b0);--card:light-dark(#f4f7f5,#161b22);--warn:light-dark(#b07a00,#f2c14e)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#101418,#e6edf3);--mute:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#30363d);--slab:#2ee6b0;--slabInk:#0d1117;--up:light-dark(#1f6f50,#2ee6b0);--down:light-dark(#b8461b,#f0886b);--plot:light-dark(#1f6f50,#2ee6b0);--card:light-dark(#f4f7f5,#161b22);--warn:light-dark(#b07a00,#f2c14e);--accent:light-dark(#1f6f50,#2ee6b0);--k1:light-dark(#1f6f50,#2ee6b0);--k2:light-dark(#2a78d6,#7eaddb);--k3:light-dark(#2b8c8c,#49b2c2);--k4:light-dark(#7a5c3e,#c49a73);--k5:light-dark(#c98a12,#f1b454);--k6:light-dark(#7a4fb8,#a58be8);--k7:light-dark(#6b7a2e,#d8e983);--k8:light-dark(#a8415b,#e07b93)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -44,9 +44,14 @@ h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:700}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}
 th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-weight:600;color:var(--mute);font-size:13px}
+th{font-weight:700;color:color-mix(in srgb,var(--accent) 70%,var(--ink));font-size:13px;background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+thead tr:first-child th:first-child{border-top-left-radius:8px}thead tr:first-child th:last-child{border-top-right-radius:8px}
 th:first-child,td:first-child{text-align:left}
-tbody tr:hover{background:var(--card)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--accent) 3%,transparent)}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+.kchip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--kc) 15%,transparent);color:color-mix(in srgb,var(--kc) 82%,var(--ink))}
+td .sbar{display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:var(--accent);margin-right:8px;opacity:.75}
+.theme-pick{display:inline-flex;align-items:center;gap:6px}.theme-pick select{padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 13px Manrope,system-ui,sans-serif}
 .status{font-size:14px;color:var(--mute);margin:0 0 14px}
 .exp{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-6px 6px -6px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:700 16px/1 Manrope,system-ui,sans-serif;cursor:pointer;vertical-align:middle}
 .exp:hover{background:var(--card)}.exp:focus-visible{outline:2px solid var(--slab);outline-offset:1px}
@@ -135,6 +140,12 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 .att .tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--warn);color:#fff}.att .tag.bad{background:var(--down)}.att .tag.info{background:var(--line);color:var(--ink);display:inline-block;width:auto;height:auto;margin:0;border:0;border-radius:4px;font-size:11px;font-weight:800;line-height:inherit}
 .att .w{flex:1}.att .w small{display:block;color:var(--mute);font-size:13px}.att .amt{font-weight:800;white-space:nowrap}
 .gl{margin:0 0 18px}.gl-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}.seg.sm button{min-height:32px;padding:0 12px;font-size:13px}
+.hold-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}.hold-tools .seg{margin:0}
+.hold-tools input[type=search]{min-height:36px;min-width:min(240px,100%);padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px Manrope,system-ui,sans-serif}
+.hold-tools .hcount{font-size:13px;color:var(--mute)}.hold-tools .hclear{border:0;background:none;color:var(--up);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;padding:4px}
+th button.hsort{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}th button.hsort:hover{color:var(--ink)}th[aria-sort=ascending] button.hsort,th[aria-sort=descending] button.hsort{color:var(--ink)}
+tr.hf th{padding:2px 8px 8px}select.hfs{max-width:160px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 12px Manrope,system-ui,sans-serif}
+tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--bg));font-weight:800;font-size:14px}tbody tr.hgrp td:first-child{border-left:4px solid var(--kc,var(--accent))}tr.hgrp td .hn{font-weight:600;color:var(--mute);margin-left:6px}
 .gl-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:620px){.gl-cols{grid-template-columns:1fr}}
 .gl-col{border:1px solid var(--line);border-radius:12px;padding:12px 16px}.gl-col.gu{border-top:4px solid var(--up)}.gl-col.gd{border-top:4px solid var(--down)}
 .gl-t{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:4px}.gl-col.gu .gl-t{color:var(--up)}.gl-col.gd .gl-t{color:var(--down)}
@@ -299,6 +310,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 <section data-fold="hold" class="fold band" style="padding-top:0" id="holdBand" hidden><div class="wrap">
   <h2>Holdings</h2>
   <p class="sub" style="margin-bottom:0" id="holdSub">Every holding from your CAS statement at the price used that morning.</p>
+  <div class="hold-tools"><input type="search" id="holdQ" placeholder="Search holdings" aria-label="Search holdings"><div class="seg sm" id="holdSeg" role="group" aria-label="Group holdings"><button type="button" data-g="type" aria-pressed="true">By type</button><button type="button" data-g="acct" aria-pressed="false">By account</button><button type="button" data-g="none" aria-pressed="false">No groups</button></div><span class="hcount" id="holdCount"></span><button type="button" class="hclear" id="holdClear" hidden>Clear filters</button></div>
   <div class="scroll"><table><thead id="holdHead"></thead><tbody id="holdBody"></tbody></table></div>
   <ul class="src-notes" id="holdNotes"></ul>
 </div></section>
@@ -341,7 +353,7 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.16.2 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.17.0 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a> · <label class="theme-pick">Colours <select id="themeSel" aria-label="Dashboard colours"></select></label></p></div></footer>
 
 <script>
 {
@@ -989,45 +1001,167 @@ function renderLiab(){
 document.querySelector('.seg').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-b]'); if (!b) return;
   basis = b.dataset.b === 'gross' ? 'gross' : 'net';
-  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === basis)));
+  e.currentTarget.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === basis)));
   if (rows.length) render();
 });
 const HOLD_KIND = {equity: 'Stock', etf: 'ETF', reit: 'REIT / InvIT', demat_mf: 'Fund (demat)', mf: 'Mutual fund', bond: 'Bond', sgb: 'Gold bond', gsec: 'Govt security', nps: 'NPS'};
+const HOLD_GROUP = {equity: 'Stocks', etf: 'ETFs', demat_mf: 'Mutual funds', mf: 'Mutual funds', reit: 'REITs and InvITs', sgb: 'Gold bonds', bond: 'Bonds and debt', gsec: 'Bonds and debt', nps: 'NPS'};
+const HS = {q: '', sort: 'value', dir: -1, f: {}, group: 'type'};
+try { const g = localStorage.getItem('nwlog-holdgroup'); if (g === 'acct' || g === 'none') HS.group = g; } catch (e) {}
+// ---- Colour themes. A default can be saved in config/setup ("theme": a name, or {"accent", "accent_dark", "slab"}
+// as #rrggbb), set by Claude when asked; the footer picker overrides it in this browser.
+const THEMES = {
+  paisa: {name: 'Paisa green', accent: ['#1f6f50', '#2ee6b0'], slab: '#2ee6b0', ink: '#0d1117',
+    k: [['#1f6f50', '#2a78d6', '#2b8c8c', '#7a5c3e', '#c98a12', '#7a4fb8', '#6b7a2e', '#a8415b'], ['#2ee6b0', '#7eaddb', '#49b2c2', '#c49a73', '#f1b454', '#a58be8', '#d8e983', '#e07b93']]},
+  ocean: {name: 'Ocean', accent: ['#1d4e89', '#60a5fa'], slab: '#9fd3f5', ink: '#0b1219',
+    k: [['#1d4e89', '#1b9aaa', '#2a78d6', '#5c8a3a', '#c98a12', '#7a4fb8', '#7a8b99', '#c2557a'], ['#608fcc', '#49b2c2', '#2f7fe8', '#8fc06b', '#edc46b', '#a58be8', '#93a3b1', '#e07b9d']]},
+  sunset: {name: 'Sunset', accent: ['#b4532a', '#f0a070'], slab: '#f6c177', ink: '#1a1208',
+    k: [['#b4532a', '#6a9bcc', '#788c5d', '#8b5d7d', '#c98a12', '#3d7a73', '#7a6f62', '#c2557a'], ['#f0a070', '#7eaddb', '#a3bd85', '#c08fb3', '#f1c058', '#6cc2b6', '#b5aa9c', '#e88aa6']]},
+  classic: {name: 'Classic yellow', accent: ['#101418', '#eef1f4'], slab: '#ffd84a', ink: '#101418',
+    k: [['#127a52', '#2a78d6', '#1b9aaa', '#7a5c3e', '#b07a00', '#7a4fb8', '#5b6670', '#b4410f'], ['#4cc38a', '#7eaddb', '#49b2c2', '#c49a73', '#f2c14e', '#a58be8', '#9aa6b1', '#f08a5d']]}
+};
+const HEX = /^#[0-9a-f]{6}$/i;
+let themeCfg = null;
+function applyTheme(){
+  let pick = ''; try { pick = localStorage.getItem('nwlog-theme') || ''; } catch (e) {}
+  const c = themeCfg;
+  let t = THEMES[pick] || (typeof c === 'string' && THEMES[c]) || THEMES.paisa;
+  if (!THEMES[pick] && c && typeof c === 'object') {
+    t = Object.assign({}, THEMES.paisa, {name: 'Your colours'});
+    if (HEX.test(c.accent || '')) t.accent = [c.accent, HEX.test(c.accent_dark || '') ? c.accent_dark : c.accent];
+    if (HEX.test(c.slab || '')) t.slab = c.slab;
+  }
+  const r = document.documentElement.style, ld = (a, b) => `light-dark(${a},${b})`;
+  r.setProperty('--accent', ld(t.accent[0], t.accent[1])); r.setProperty('--plot', ld(t.accent[0], t.accent[1]));
+  r.setProperty('--slab', t.slab); r.setProperty('--slabInk', t.ink);
+  t.k[0].forEach((v, i) => r.setProperty('--k' + (i + 1), ld(v, t.k[1][i])));
+  const sel = $('themeSel'); if (!sel) return;
+  const def = typeof c === 'string' && THEMES[c] ? THEMES[c].name : c && typeof c === 'object' ? 'your colours' : THEMES.paisa.name;
+  sel.textContent = '';
+  const o0 = el('option', null, 'Default (' + def + ')'); o0.value = ''; sel.append(o0);
+  Object.keys(THEMES).forEach(k => { const o = el('option', null, THEMES[k].name); o.value = k; sel.append(o); });
+  sel.value = THEMES[pick] ? pick : '';
+}
+(function(){
+  const sel = $('themeSel'); if (!sel) return;
+  sel.addEventListener('change', () => { try { if (sel.value) localStorage.setItem('nwlog-theme', sel.value); else localStorage.removeItem('nwlog-theme'); } catch (e) {} applyTheme(); if (rows.length) render(); });
+  setTimeout(applyTheme, 0);   // after the rest of the script has defined its helpers
+})();
 function renderHoldings(){
   const band = $('holdBand'); if (!band) return;
   const ids = view === 'family' ? members.map(m => m.id) : [view], fam = view === 'family' && members.length > 1;
   const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
   const list = []; let asOf = '';
+  const key = (h) => (h.isin || h.name) + '|' + (h.acct || '');
   ids.forEach(id => {
     const days = (store[id] || []).filter(r => r.hold && r.hold.length), L = days[days.length - 1], P = days[days.length - 2];
     if (!L) return;
     if (L.date > asOf) asOf = L.date;
-    const prev = new Map((P ? P.hold : []).map(h => [h.isin || h.name, h.value]));
-    L.hold.forEach(h => list.push(Object.assign({who: label(id), chg: prev.has(h.isin || h.name) ? h.value - prev.get(h.isin || h.name) : null}, h)));
+    const prev = new Map(), byIsin = new Map();
+    (P ? P.hold : []).forEach(h => { prev.set(key(h), h.value); const k = h.isin || h.name; byIsin.set(k, byIsin.has(k) ? null : h.value); });
+    L.hold.forEach(h => { const p = prev.has(key(h)) ? prev.get(key(h)) : byIsin.get(h.isin || h.name);
+      list.push(Object.assign({who: label(id), chg: p == null ? null : h.value - p}, h)); });
   });
   if (!list.length){ band.hidden = true; return; }
   band.hidden = false;
   const total = list.reduce((t, h) => t + h.value, 0);
-  list.sort((a, b) => b.value - a.value);
-  setSum('hold', '<b>' + list.length + '</b> holdings · <b>' + short(total) + '</b>');
-  $('holdSub').textContent = `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}, largest first.`;
-  headRow('holdHead', ['Holding'].concat(fam ? ['Whose'] : [], ['Type', 'Units', 'Price', 'Price from', 'Change', 'Value', 'Share']), fam ? 2 : 1);
-  const tb = $('holdBody'); tb.textContent = '';
   const srcTxt = (h) => /-held$/.test(h.src) ? 'previous day' : h.src === 'cas' ? 'statement' : ({nse: 'NSE', bse: 'BSE', amfi: 'AMFI'}[h.src] || 'market') + (h.date ? ' · ' + fmtDate(h.date, {day: 'numeric', month: 'short'}) : '');
+  const srcName = (h) => /-held$/.test(h.src) ? 'previous day' : h.src === 'cas' ? 'statement' : ({nse: 'NSE', bse: 'BSE', amfi: 'AMFI'}[h.src] || 'market');
   const units = (q) => Number.isInteger(q) ? q.toLocaleString('en-IN') : q.toLocaleString('en-IN', {maximumFractionDigits: 3});
-  list.forEach(h => { const tr = el('tr');
-    tr.append(el('td', 'tl', h.name || h.isin));
-    if (fam) tr.append(el('td', 'tl', h.who));
-    tr.append(el('td', null, HOLD_KIND[h.kind] || h.kind || '—'), el('td', null, units(h.qty)), el('td', null, h.price ? '₹' + h.price.toLocaleString('en-IN', {maximumFractionDigits: 4}) : '—'), el('td', null, srcTxt(h)));
-    tr.append(el('td', h.chg == null || Math.abs(h.chg) < 1 ? '' : h.chg > 0 ? 'up' : 'down', h.chg == null ? '—' : Math.abs(h.chg) < 1 ? '0' : (h.chg > 0 ? '+' : '−') + short(Math.abs(h.chg)).replace('−', '')));
-    tr.append(el('td', null, short(h.value)), el('td', null, (total ? h.value / total * 100 : 0).toFixed(1) + '%'));
-    tb.append(tr); });
-  const notes = ['Prices are the previous trading day’s close: NSE or BSE for stocks, ETFs, REITs, bonds and gold bonds; AMFI for mutual fund NAVs. Change is against the previous logged day.'];
+  const typeOf = (h) => HOLD_KIND[h.kind] || h.kind || '—', acctOf = (h) => h.acct || 'Not recorded';
+  const hasAcct = list.some(h => h.acct);
+  if (HS.group === 'acct' && !hasAcct) HS.group = 'type';
+  // columns: key, title, how to sort, how to filter (a label per holding), left-aligned
+  const cols = [{k: 'name', t: 'Holding', s: h => (h.name || h.isin).toLowerCase(), left: 1}]
+    .concat(fam ? [{k: 'who', t: 'Whose', s: h => h.who, f: h => h.who, left: 1}] : [],
+      [{k: 'kind', t: 'Type', s: typeOf, f: typeOf, left: 1}],
+      hasAcct && HS.group !== 'acct' ? [{k: 'acct', t: 'Account', s: acctOf, f: acctOf, left: 1}] : [],
+      [{k: 'qty', t: 'Units', s: h => h.qty}, {k: 'price', t: 'Price', s: h => h.price}, {k: 'src', t: 'Price from', s: srcName, f: srcName},
+       {k: 'chg', t: 'Change', s: h => h.chg == null ? -Infinity : h.chg}, {k: 'value', t: 'Value', s: h => h.value}, {k: 'share', t: 'Share', s: h => h.value}]);
+  Object.keys(HS.f).forEach(k => { if (!cols.some(c => c.k === k && c.f)) delete HS.f[k]; });
+  if (!cols.some(c => c.k === HS.sort)) { HS.sort = 'value'; HS.dir = -1; }
+  const q = HS.q.trim().toLowerCase();
+  const shown = list.filter(h => (!q || [h.name, h.isin, h.acct, typeOf(h), h.who].some(v => String(v || '').toLowerCase().includes(q)))
+    && cols.every(c => !c.f || HS.f[c.k] == null || c.f(h) === HS.f[c.k]));
+  const sc = cols.find(c => c.k === HS.sort);
+  const cmp = (a, b) => { const x = sc.s(a), y = sc.s(b); const r = typeof x === 'string' ? x.localeCompare(y) : x - y; return (r || b.value - a.value) * (r ? HS.dir : 1); };
+  setSum('hold', '<b>' + list.length + '</b> holdings · <b>' + short(total) + '</b>');
+  $('holdSub').textContent = `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}. Click a heading to sort.`;
+  // header: sort buttons, then a row of filters for the columns that have them
+  const head = $('holdHead'); const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hf : null; head.textContent = '';
+  const r1 = el('tr'), r2 = el('tr', 'hf'); let anyF = false;
+  cols.forEach(c => {
+    const th = el('th', c.left ? 'tl' : null), bt = el('button', 'hsort', c.t + (HS.sort === c.k ? (HS.dir > 0 ? ' ▲' : ' ▼') : ''));
+    bt.type = 'button'; if (HS.sort === c.k) th.setAttribute('aria-sort', HS.dir > 0 ? 'ascending' : 'descending');
+    bt.onclick = () => { if (HS.sort === c.k) HS.dir = -HS.dir; else { HS.sort = c.k; HS.dir = c.left || c.k === 'src' ? 1 : -1; } renderHoldings(); };
+    th.append(bt); r1.append(th);
+    const fth = el('th', c.left ? 'tl' : null);
+    if (c.f) {
+      const vals = [...new Set(list.map(c.f))].sort((a, b) => a.localeCompare(b));
+      if (vals.length > 1) {
+        anyF = true;
+        const sel = el('select', 'hfs'); sel.dataset.hf = c.k; sel.setAttribute('aria-label', 'Filter by ' + c.t.toLowerCase());
+        sel.append(el('option', null, 'All'));
+        vals.forEach(v => { const o = el('option', null, v); o.value = v; if (HS.f[c.k] === v) o.selected = true; sel.append(o); });
+        if (HS.f[c.k] != null && !vals.includes(HS.f[c.k])) delete HS.f[c.k];
+        sel.onchange = () => { if (sel.selectedIndex === 0) delete HS.f[c.k]; else HS.f[c.k] = sel.value; renderHoldings(); };
+        fth.append(sel);
+      }
+    }
+    r2.append(fth);
+  });
+  head.append(r1); if (anyF) head.append(r2);
+  if (focused) { const s2 = head.querySelector(`select[data-hf="${focused}"]`); if (s2) s2.focus(); }
+  // body, grouped by type or account (groups largest first), or one sorted list
+  const tb = $('holdBody'); tb.textContent = '';
+  const maxShare = Math.max(...list.map(h => total ? h.value / total * 100 : 0), 1);
+  const KC = {Stocks: 1, 'Mutual funds': 2, ETFs: 3, 'Bonds and debt': 4, 'Gold bonds': 5, 'REITs and InvITs': 6, NPS: 7};
+  const kindColor = (h) => 'var(--k' + (KC[HOLD_GROUP[h.kind]] || 8) + ')';
+  const accts = [...new Set(list.map(acctOf))].sort();
+  const row = (h) => { const tr = el('tr');
+    cols.forEach(c => {
+      if (c.k === 'name') tr.append(el('td', 'tl', h.name || h.isin));
+      else if (c.k === 'who') tr.append(el('td', 'tl', h.who));
+      else if (c.k === 'kind') { const td = el('td', 'tl'), ch = el('span', 'kchip', typeOf(h)); ch.style.setProperty('--kc', kindColor(h)); td.append(ch); tr.append(td); }
+      else if (c.k === 'acct') tr.append(el('td', 'tl', acctOf(h)));
+      else if (c.k === 'qty') tr.append(el('td', null, units(h.qty)));
+      else if (c.k === 'price') tr.append(el('td', null, h.price ? '₹' + h.price.toLocaleString('en-IN', {maximumFractionDigits: 4}) : '—'));
+      else if (c.k === 'src') tr.append(el('td', null, srcTxt(h)));
+      else if (c.k === 'chg') tr.append(el('td', h.chg == null || Math.abs(h.chg) < 1 ? '' : h.chg > 0 ? 'up' : 'down', h.chg == null ? '—' : Math.abs(h.chg) < 1 ? '0' : (h.chg > 0 ? '+' : '−') + short(Math.abs(h.chg)).replace('−', '')));
+      else if (c.k === 'value') tr.append(el('td', null, short(h.value)));
+      else { const pc = total ? h.value / total * 100 : 0, td = el('td'), bar = el('span', 'sbar'); bar.style.width = Math.max(2, Math.round(pc / maxShare * 48)) + 'px'; td.append(bar, document.createTextNode(pc.toFixed(1) + '%')); tr.append(td); }
+    });
+    return tr; };
+  if (!shown.length) { const tr = el('tr'), td = el('td', 'tl', 'No holdings match.'); td.colSpan = cols.length; tr.append(td); tb.append(tr); }
+  else if (HS.group === 'none') shown.slice().sort(cmp).forEach(h => tb.append(row(h)));
+  else {
+    const gOf = HS.group === 'acct' ? acctOf : (h) => HOLD_GROUP[h.kind] || typeOf(h);
+    const groups = new Map(); shown.forEach(h => { const g = gOf(h); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(h); });
+    [...groups].map(([g, hs]) => [g, hs, hs.reduce((t, h) => t + h.value, 0)]).sort((a, b) => b[2] - a[2]).forEach(([g, hs, v]) => {
+      const tr = el('tr', 'hgrp'), td = el('td', 'tl'); td.colSpan = cols.length - 2;
+      tr.style.setProperty('--kc', HS.group === 'acct' ? 'var(--k' + (accts.indexOf(g) % 8 + 1) + ')' : 'var(--k' + (KC[g] || 8) + ')');
+      td.append(document.createTextNode(g), el('span', 'hn', hs.length + (hs.length > 1 ? ' holdings' : ' holding')));
+      tr.append(td, el('td', null, short(v)), el('td', null, (total ? v / total * 100 : 0).toFixed(1) + '%'));
+      tb.append(tr); hs.sort(cmp).forEach(h => tb.append(row(h)));
+    });
+  }
+  const filtered = q || Object.keys(HS.f).length;
+  $('holdCount').textContent = filtered ? `Showing ${shown.length} of ${list.length} · ${short(shown.reduce((t, h) => t + h.value, 0))}` : '';
+  $('holdClear').hidden = !filtered;
+  $('holdSeg').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', String(x.dataset.g === HS.group)); if (x.dataset.g === 'acct') x.hidden = !hasAcct; });
+  const notes = ['Prices are the previous trading day’s close: NSE or BSE for stocks, ETFs, REITs, bonds and gold bonds; AMFI for mutual fund NAVs. Change is against the previous logged day. Share is of all holdings.'];
   const st = list.filter(h => h.src === 'cas' || /-held$/.test(h.src)).length;
   if (st) notes.push(`${st} holding${st > 1 ? 's' : ''} had no market price that morning (no trade, no ISIN, or NPS), so ${st > 1 ? 'they use' : 'it uses'} the statement’s price or the previous day’s.`);
+  if (!hasAcct) notes.push('Which demat account each holding is in shows from the next morning’s log after the morning task is updated.');
   notes.push('Holdings change only when you add a new CAS statement: trades and SIPs since its date appear with the next one.');
   const ul = $('holdNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
 }
+(function(){
+  const qi = $('holdQ'); if (!qi) return;
+  qi.addEventListener('input', () => { HS.q = qi.value.slice(0, 80); renderHoldings(); });
+  $('holdSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; HS.group = b.dataset.g; try { localStorage.setItem('nwlog-holdgroup', HS.group); } catch (err) {} renderHoldings(); });
+  $('holdClear').addEventListener('click', () => { HS.q = ''; qi.value = ''; HS.f = {}; renderHoldings(); });
+})();
 function renderBanks(){
   const withA = rows.filter(r => r.accts && r.accts.length);
   const band = $('banksBand');
@@ -1058,12 +1192,12 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.16.2', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.17.0', TASK_VERSION = '1.8.0';
 // Paisa Pulse: the same dashboard for people without INDmoney. Its config/setup has "source": "cas": each day is the
 // person's CAS statement holdings valued at public closing prices (NSE, BSE, AMFI). Only wording, invites and the
 // update message differ; INDmoney-only features (weekly review, CAMS XIRR, insurance, EMIs, credit score) aren't offered.
 let PP = false;
-const PP_TASK_VERSION = '0.1.0';
+const PP_TASK_VERSION = '0.1.1';
 const SRC = () => PP ? 'your CAS holdings at public closing prices' : 'INDmoney';
 const NOTES_IND = {};
 function applySource(){
@@ -1145,7 +1279,7 @@ function clean(list){
       if (o.inv && o.inv.RE){ o.re = o.inv.RE.v; o.re_i = o.inv.RE.i; o.other = Math.max(0, o.other - o.re); delete o.inv.RE; delete o.gain.RE; }
       if (Array.isArray(r.mf_funds)) o.funds = r.mf_funds.filter(h => h && Number.isFinite(Number(h.units)) && Number.isFinite(Number(h.value))).slice(0, 80).map(h => ({code: String(h.code == null ? '' : h.code).slice(0, 20), name: String(h.name || '').slice(0, 120), units: Number(h.units), value: Number(h.value), invested: num(h.invested)}));
       // Paisa Pulse days list each holding with the price used (see renderHoldings)
-      if (Array.isArray(r.holdings)) o.hold = r.holdings.filter(h => h && Number.isFinite(Number(h.value))).slice(0, 400).map(h => ({isin: String(h.isin || '').slice(0, 12), name: String(h.name || '').slice(0, 60), kind: String(h.kind || '').slice(0, 12), qty: Number(h.qty) || 0, price: Number(h.price) || 0, date: DATE_RE.test(String(h.date || '')) ? h.date : '', src: String(h.src || '').slice(0, 12), value: Number(h.value)}));
+      if (Array.isArray(r.holdings)) o.hold = r.holdings.filter(h => h && Number.isFinite(Number(h.value))).slice(0, 400).map(h => ({isin: String(h.isin || '').slice(0, 12), name: String(h.name || '').slice(0, 60), kind: String(h.kind || '').slice(0, 12), qty: Number(h.qty) || 0, price: Number(h.price) || 0, date: DATE_RE.test(String(h.date || '')) ? h.date : '', src: String(h.src || '').slice(0, 12), acct: String(h.acct || '').slice(0, 48), value: Number(h.value)}));
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
 }
@@ -1771,6 +1905,7 @@ window.addEventListener('hashchange', pick);
     if (!snap.metadata.fromCache) clearTimeout(timer);
     const cfg = snap.exists ? snap.data() : null;
     PP = !!cfg && cfg.source === 'cas'; applySource();
+    { const th = cfg && cfg.theme; const nt = typeof th === 'string' || (th && typeof th === 'object') ? th : null; if (JSON.stringify(nt) !== JSON.stringify(themeCfg)) { themeCfg = nt; applyTheme(); } }
     checkTask(cfg); cfgNow = cfg; renderNewBanner();
     const next = (cfg && Array.isArray(cfg.members) ? cfg.members : [])
       .filter(m => m && ID_RE.test(String(m.id)) && m.id !== 'family' && COL_RE.test(String(m.collection)) && typeof m.label === 'string')
