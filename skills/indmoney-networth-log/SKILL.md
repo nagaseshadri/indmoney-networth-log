@@ -7,7 +7,7 @@ description: Set up, or update, a daily net worth log from INDmoney for you and 
 
 INDmoney's connector only returns net worth **as of now**; it keeps no daily history. This skill builds the history: one snapshot per person per morning, saved to a private dashboard in the user's own Claude account.
 
-**Current version: 1.17.0** (task version 1.8.0, review version 1.5, insurance version 1.0, mf_cas version 1.0, schedules version 1.0, p2p version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
+**Current version: 1.17.1** (task version 1.8.0, review version 1.5, insurance version 1.0, mf_cas version 1.0, schedules version 1.0, p2p version 1.0). If the user already has a log, follow **Update an existing log** instead of building a second one.
 
 No INDmoney? The separate **Paisa Pulse** skill builds the same log from the monthly NSDL/CDSL CAS statement, valued each morning at public NSE/BSE closing prices and AMFI NAVs, using this skill's dashboard. Point users without INDmoney there.
 
@@ -60,7 +60,7 @@ Write `config/setup`:
 {"members": [
   {"id": "me", "label": "<first name>", "collection": "days"},
   {"id": "<id>", "label": "<first name>", "collection": "days_<id>", "indmoney_name": "<exact INDmoney name>"}
-], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.17.0", "task_version": "1.8.0",
+], "time": "08:40 Asia/Kolkata", "created": "<today>", "version": "1.17.1", "task_version": "1.8.0",
  "task_name": "Daily net worth log", "artifact_slug": "<slug>", "artifact_url": "<https://claude.ai/artifact/...>"}
 ```
 
@@ -88,7 +88,7 @@ Use when the user asks to update, or setup finds an existing log. Logged days li
 2. **Check versions**: `config/setup.version` and `task_version` (missing means 1.0.0). If `task_version` is 1.8.0 or later and the page is the shell (its HTML contains `nwlog-shell`), or `fixed` is true and the page is the current standalone, say they're up to date and stop.
 3. **Replace the page** with `assets/shell.html`, or `assets/standalone.html` if `config/setup.fixed` is true (same artifact; keep the title). If capabilities are missing or differ from the declaration in setup step 2, set them to it.
 4. **Update the morning task**: the task named in `config/setup.task_name`, else the one whose prompt contains this artifact's slug. Replace only its **prompt** with the template, filled from `config/setup.members` and this artifact's slug and URL. Keep schedule, name, notifications and approval setting. If none is found, create one as in setup step 5.
-5. **Record it**: merge into `config/setup` `{"version": "1.17.0", "task_version": "1.8.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
+5. **Record it**: merge into `config/setup` `{"version": "1.17.1", "task_version": "1.8.0", "task_name", "artifact_slug", "artifact_url"}`, keeping `members` as they are. Delete `config/update` if it exists (left over from 1.2).
 6. **Offer the weekly review** if `config/setup.review` is missing (as in setup step 5b), EMIs, mandates and subscriptions if `config/setup.schedules` is missing, and the mutual fund statement if `config/setup.mf_cas` is missing (one line: XIRR for each fund since the first investment).
 7. **Tell them** what's new since their version (see *What's new*), that from now on the dashboard updates itself, and that new details fill in from the next morning's run.
 
@@ -135,6 +135,7 @@ The dashboard's **Copy update message** button produces a message that starts "P
 
 ## What's new
 
+- **1.17.1**: Paisa Pulse Holdings: groups start closed (click one to open it), 10 holdings per page with 20 and 50 to choose from, View all for a group, and View all at the top to open everything without pages.
 - **1.17.0**: Colour themes: Paisa green (default), Ocean, Sunset and Classic yellow, each in light and dark. Pick one in the dashboard footer (this browser), or ask Claude to save a default for the dashboard, including your own colours. Tables get tinted headings and striped rows; Paisa Pulse holdings get coloured type chips, group colours and share bars.
 - **1.16.3**: Paisa Pulse Holdings table: group by type or by demat account with subtotals, search, sort by any column, and filters under the headings (Paisa Pulse task 0.1.1). Nothing changes for INDmoney users.
 - **1.16.2**: New colours to match nagarajanseshadri.com: deep green in light mode, near-black and mint in dark mode, with a mint box behind the net worth figure.

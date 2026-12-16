@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.17.0">
+<meta name="nwlog-version" content="1.17.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -145,6 +145,8 @@ section.fold.open .fhead{margin-bottom:12px}section.fold:not(.open) .wrap > :not
 .hold-tools .hcount{font-size:13px;color:var(--mute)}.hold-tools .hclear{border:0;background:none;color:var(--up);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer;padding:4px}
 th button.hsort{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}th button.hsort:hover{color:var(--ink)}th[aria-sort=ascending] button.hsort,th[aria-sort=descending] button.hsort{color:var(--ink)}
 tr.hf th{padding:2px 8px 8px}select.hfs{max-width:160px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:500 12px Manrope,system-ui,sans-serif}
+tbody tr.hgrp{cursor:pointer}tbody tr.hgrp:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.chev{display:inline-block;width:1.1em;margin-right:6px;font-size:11px;color:var(--kc,var(--accent));transition:transform .15s}tr.hgrp[aria-expanded=true] .chev{transform:rotate(90deg)}
+tbody tr.hpg,tbody tr.hpg:hover{background:transparent}tr.hpg td{padding:6px 12px 12px;font-size:13px;color:var(--mute);text-align:left}.hpg button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:3px 11px;font:600 12px Manrope,system-ui,sans-serif;cursor:pointer;margin-left:6px}.hpg button[disabled]{opacity:.4;cursor:default}.hpg button.lnk{border:0;background:none;color:var(--up);padding:3px 4px}
 tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--bg));font-weight:800;font-size:14px}tbody tr.hgrp td:first-child{border-left:4px solid var(--kc,var(--accent))}tr.hgrp td .hn{font-weight:600;color:var(--mute);margin-left:6px}
 .gl-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:620px){.gl-cols{grid-template-columns:1fr}}
 .gl-col{border:1px solid var(--line);border-radius:12px;padding:12px 16px}.gl-col.gu{border-top:4px solid var(--up)}.gl-col.gd{border-top:4px solid var(--down)}
@@ -310,7 +312,7 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
 <section data-fold="hold" class="fold band" style="padding-top:0" id="holdBand" hidden><div class="wrap">
   <h2>Holdings</h2>
   <p class="sub" style="margin-bottom:0" id="holdSub">Every holding from your CAS statement at the price used that morning.</p>
-  <div class="hold-tools"><input type="search" id="holdQ" placeholder="Search holdings" aria-label="Search holdings"><div class="seg sm" id="holdSeg" role="group" aria-label="Group holdings"><button type="button" data-g="type" aria-pressed="true">By type</button><button type="button" data-g="acct" aria-pressed="false">By account</button><button type="button" data-g="none" aria-pressed="false">No groups</button></div><span class="hcount" id="holdCount"></span><button type="button" class="hclear" id="holdClear" hidden>Clear filters</button></div>
+  <div class="hold-tools"><input type="search" id="holdQ" placeholder="Search holdings" aria-label="Search holdings"><div class="seg sm" id="holdSeg" role="group" aria-label="Group holdings"><button type="button" data-g="type" aria-pressed="true">By type</button><button type="button" data-g="acct" aria-pressed="false">By account</button><button type="button" data-g="none" aria-pressed="false">No groups</button></div><label class="hcount">Rows per page <select class="hfs" id="holdSize" aria-label="Rows per page"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label><button type="button" class="hclear" id="holdAll">View all</button><span class="hcount" id="holdCount"></span><button type="button" class="hclear" id="holdClear" hidden>Clear filters</button></div>
   <div class="scroll"><table><thead id="holdHead"></thead><tbody id="holdBody"></tbody></table></div>
   <ul class="src-notes" id="holdNotes"></ul>
 </div></section>
@@ -353,7 +355,7 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.17.0 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a> · <label class="theme-pick">Colours <select id="themeSel" aria-label="Dashboard colours"></select></label></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.17.1 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a> · <label class="theme-pick">Colours <select id="themeSel" aria-label="Dashboard colours"></select></label></p></div></footer>
 
 <script>
 {
@@ -1006,7 +1008,8 @@ document.querySelector('.seg').addEventListener('click', (e) => {
 });
 const HOLD_KIND = {equity: 'Stock', etf: 'ETF', reit: 'REIT / InvIT', demat_mf: 'Fund (demat)', mf: 'Mutual fund', bond: 'Bond', sgb: 'Gold bond', gsec: 'Govt security', nps: 'NPS'};
 const HOLD_GROUP = {equity: 'Stocks', etf: 'ETFs', demat_mf: 'Mutual funds', mf: 'Mutual funds', reit: 'REITs and InvITs', sgb: 'Gold bonds', bond: 'Bonds and debt', gsec: 'Bonds and debt', nps: 'NPS'};
-const HS = {q: '', sort: 'value', dir: -1, f: {}, group: 'type'};
+const HS = {q: '', sort: 'value', dir: -1, f: {}, group: 'type', open: new Set(), pg: {}, va: {}, size: 10, all: false};
+try { const z = +localStorage.getItem('nwlog-holdsize'); if ([10, 20, 50].includes(z)) HS.size = z; } catch (e) {}
 try { const g = localStorage.getItem('nwlog-holdgroup'); if (g === 'acct' || g === 'none') HS.group = g; } catch (e) {}
 // ---- Colour themes. A default can be saved in config/setup ("theme": a name, or {"accent", "accent_dark", "slab"}
 // as #rrggbb), set by Claude when asked; the footer picker overrides it in this browser.
@@ -1086,7 +1089,7 @@ function renderHoldings(){
   const sc = cols.find(c => c.k === HS.sort);
   const cmp = (a, b) => { const x = sc.s(a), y = sc.s(b); const r = typeof x === 'string' ? x.localeCompare(y) : x - y; return (r || b.value - a.value) * (r ? HS.dir : 1); };
   setSum('hold', '<b>' + list.length + '</b> holdings · <b>' + short(total) + '</b>');
-  $('holdSub').textContent = `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}. Click a heading to sort.`;
+  $('holdSub').textContent = `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}. Open a group to see its holdings; click a heading to sort.`;
   // header: sort buttons, then a row of filters for the columns that have them
   const head = $('holdHead'); const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hf : null; head.textContent = '';
   const r1 = el('tr'), r2 = el('tr', 'hf'); let anyF = false;
@@ -1132,19 +1135,42 @@ function renderHoldings(){
       else { const pc = total ? h.value / total * 100 : 0, td = el('td'), bar = el('span', 'sbar'); bar.style.width = Math.max(2, Math.round(pc / maxShare * 48)) + 'px'; td.append(bar, document.createTextNode(pc.toFixed(1) + '%')); tr.append(td); }
     });
     return tr; };
+  const filteredNow = !!(q || Object.keys(HS.f).length);
+  // a page of rows plus, when there is more than one page, a pager row: Prev / Next / View all
+  const paged = (key, hs) => {
+    const all = HS.all || HS.va[key], n = hs.length, pages = Math.max(1, Math.ceil(n / HS.size));
+    let pg = Math.min(HS.pg[key] || 0, pages - 1); HS.pg[key] = pg;
+    (all ? hs : hs.slice(pg * HS.size, pg * HS.size + HS.size)).forEach(h => tb.append(row(h)));
+    if (n <= HS.size || HS.all) return;
+    const tr = el('tr', 'hpg'), td = el('td'); td.colSpan = cols.length;
+    const btn = (t, on, cls) => { const b = el('button', cls || null, t); b.type = 'button'; if (on) b.onclick = (e) => { e.stopPropagation(); on(); renderHoldings(); }; else b.disabled = true; return b; };
+    if (all) td.append(document.createTextNode(`All ${n}`), btn('Show ' + HS.size + ' per page', () => { HS.va[key] = false; HS.pg[key] = 0; }, 'lnk'));
+    else td.append(document.createTextNode(`${pg * HS.size + 1}–${Math.min(n, pg * HS.size + HS.size)} of ${n}`),
+      btn('‹ Prev', pg > 0 ? () => { HS.pg[key] = pg - 1; } : null), btn('Next ›', pg < pages - 1 ? () => { HS.pg[key] = pg + 1; } : null),
+      btn('View all ' + n, () => { HS.va[key] = true; }, 'lnk'));
+    tr.append(td); tb.append(tr);
+  };
   if (!shown.length) { const tr = el('tr'), td = el('td', 'tl', 'No holdings match.'); td.colSpan = cols.length; tr.append(td); tb.append(tr); }
-  else if (HS.group === 'none') shown.slice().sort(cmp).forEach(h => tb.append(row(h)));
+  else if (HS.group === 'none') paged('none', shown.slice().sort(cmp));
   else {
     const gOf = HS.group === 'acct' ? acctOf : (h) => HOLD_GROUP[h.kind] || typeOf(h);
     const groups = new Map(); shown.forEach(h => { const g = gOf(h); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(h); });
     [...groups].map(([g, hs]) => [g, hs, hs.reduce((t, h) => t + h.value, 0)]).sort((a, b) => b[2] - a[2]).forEach(([g, hs, v]) => {
+      const key = HS.group + ':' + g, open = HS.all || filteredNow || HS.open.has(key);
       const tr = el('tr', 'hgrp'), td = el('td', 'tl'); td.colSpan = cols.length - 2;
       tr.style.setProperty('--kc', HS.group === 'acct' ? 'var(--k' + (accts.indexOf(g) % 8 + 1) + ')' : 'var(--k' + (KC[g] || 8) + ')');
-      td.append(document.createTextNode(g), el('span', 'hn', hs.length + (hs.length > 1 ? ' holdings' : ' holding')));
+      tr.tabIndex = 0; tr.setAttribute('aria-expanded', String(open)); tr.title = open ? 'Close this group' : 'Open this group';
+      const toggle = () => { if (HS.all) { HS.all = false; [...groups.keys()].forEach(x => HS.open.add(HS.group + ':' + x)); } if (HS.open.has(key) && !filteredNow) HS.open.delete(key); else HS.open.add(key); renderHoldings(); };
+      tr.onclick = toggle; tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      td.append(el('span', 'chev', '▶'), document.createTextNode(g), el('span', 'hn', hs.length + (hs.length > 1 ? ' holdings' : ' holding')));
       tr.append(td, el('td', null, short(v)), el('td', null, (total ? v / total * 100 : 0).toFixed(1) + '%'));
-      tb.append(tr); hs.sort(cmp).forEach(h => tb.append(row(h)));
+      tb.append(tr);
+      if (open) paged(key, hs.sort(cmp));
     });
   }
+  const allBtn = $('holdAll'); allBtn.textContent = HS.all ? 'Close all' : 'View all';
+  allBtn.title = HS.all ? 'Close every group and go back to pages' : 'Open every group and show every holding, without pages';
+  $('holdSize').value = String(HS.size);
   const filtered = q || Object.keys(HS.f).length;
   $('holdCount').textContent = filtered ? `Showing ${shown.length} of ${list.length} · ${short(shown.reduce((t, h) => t + h.value, 0))}` : '';
   $('holdClear').hidden = !filtered;
@@ -1161,6 +1187,8 @@ function renderHoldings(){
   qi.addEventListener('input', () => { HS.q = qi.value.slice(0, 80); renderHoldings(); });
   $('holdSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-g]'); if (!b) return; HS.group = b.dataset.g; try { localStorage.setItem('nwlog-holdgroup', HS.group); } catch (err) {} renderHoldings(); });
   $('holdClear').addEventListener('click', () => { HS.q = ''; qi.value = ''; HS.f = {}; renderHoldings(); });
+  $('holdAll').addEventListener('click', () => { HS.all = !HS.all; if (!HS.all) { HS.open.clear(); HS.va = {}; HS.pg = {}; } renderHoldings(); });
+  $('holdSize').addEventListener('change', (e) => { const z = +e.target.value; if ([10, 20, 50].includes(z)) { HS.size = z; HS.pg = {}; try { localStorage.setItem('nwlog-holdsize', String(z)); } catch (err) {} } renderHoldings(); });
 })();
 function renderBanks(){
   const withA = rows.filter(r => r.accts && r.accts.length);
@@ -1192,7 +1220,7 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.17.0', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.17.1', TASK_VERSION = '1.8.0';
 // Paisa Pulse: the same dashboard for people without INDmoney. Its config/setup has "source": "cas": each day is the
 // person's CAS statement holdings valued at public closing prices (NSE, BSE, AMFI). Only wording, invites and the
 // update message differ; INDmoney-only features (weekly review, CAMS XIRR, insurance, EMIs, credit score) aren't offered.
