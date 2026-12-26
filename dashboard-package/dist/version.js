@@ -1,1 +1,1 @@
-window.NWLOG_LATEST = "1.17.1";
+window.NWLOG_LATEST = "1.18.0";

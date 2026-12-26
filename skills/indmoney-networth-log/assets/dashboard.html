@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net worth log</title>
-<meta name="nwlog-version" content="1.17.1">
+<meta name="nwlog-version" content="1.18.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +126,10 @@ tr.det:hover{background:none}
 .folds{margin-top:8px}
 section.fold{padding-top:0!important;padding-bottom:0!important}section.fold .wrap{border-top:1px solid var(--line);padding-top:8px;padding-bottom:8px}section.fold.open .wrap{padding-bottom:20px}
 .fhead{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;cursor:pointer;user-select:none;margin:0 -10px;padding:6px 10px;border-radius:10px;transition:background .12s}.fhead:hover{background:var(--card)}.fhead:hover .chev{border-color:var(--ink)}
+.ptabs{display:flex;gap:6px;margin:22px 0 4px;border-bottom:1px solid var(--line)}.ptabs button{border:0;background:none;padding:10px 16px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--mute);font:700 15px Manrope,system-ui,sans-serif;cursor:pointer}.ptabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}.ptabs .pn{display:inline-block;min-width:20px;padding:1px 7px;margin-left:4px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-size:12px}
+.folds[data-page=overview] .more-inv,.more-inv:not(:has(.upd:not([hidden]))){display:none!important}.more-inv{margin-top:14px}
+.folds[data-page=overview] section.fold[data-page=more],.folds[data-page=more] section.fold[data-page=overview]{display:none!important}
+.src-in{margin-top:18px}.fold .gl{margin:4px 0 14px}
 .fold-hint{margin:14px 0 0;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px}.fhead h2{margin:0!important;font-size:20px}
 .fhead .chev{flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}
 section.fold.open .fhead .chev{transform:rotate(90deg)}.fhead .fsum{color:var(--mute);font-size:15px;flex:1;min-width:12ch}.fhead .fsum b{color:var(--ink)}
@@ -178,31 +182,8 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
     <div class="t3"><button type="button" class="copy" id="updCopy">Copy update message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute, and your history is kept.</div>
     <div class="t4"><p class="msg" id="updMsg" role="status" hidden></p><textarea id="updText" readonly hidden aria-label="Update message"></textarea></div>
   </div>
-  <div class="upd" id="newRv" role="region" aria-label="New feature" hidden>
-    <span class="badge">NEW</span>
-    <div class="t1" id="newRvT">A weekly review, every Sunday</div>
-    <button type="button" class="x" id="newRvX">Not now</button>
-    <div class="t2" id="newRvD">Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.</div>
-    <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
-    <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
-  </div>
-  <div class="upd" id="newMf" role="region" aria-label="New feature" hidden>
-    <span class="badge">NEW</span>
-    <div class="t1">Mutual fund returns since your first investment</div>
-    <button type="button" class="x" id="newMfX">Not now</button>
-    <div class="t2"><p style="margin:0 0 8px">INDmoney shows what your funds are worth today. Add your CAMS mutual fund statement once and the Returns section shows every fund’s XIRR since you started, including funds you’ve sold, kept up to date each morning.</p><p style="margin:0"><b>1.</b> Request it at <a href="https://www.camsonline.com/Investors/Statements/Consolidated-Account-Statement" target="_blank" rel="noopener">camsonline.com</a>: choose <b>Detailed</b>, period from <b>01-Jan-1990</b> to today, <b>with zero balance folios</b>, and set a new password just for this. It arrives by email in a few minutes. (Not the monthly NSDL or CDSL CAS email: that one has no transaction history.)</p></div>
-    <div class="t3"><b>2.</b>&nbsp;<button type="button" class="copy" id="newMfCopy">Copy message</button>then paste it into a new Claude chat. Claude finds the statement in Gmail if you allow it, or you attach it.</div>
-    <div class="t4"><p class="msg" id="newMfMsg" role="status" hidden></p><textarea id="newMfText" readonly hidden aria-label="Message"></textarea></div>
-  </div>
   <div class="toprow"><nav class="tabs" id="tabs" aria-label="Whose net worth" hidden></nav></div>
   <section class="att" id="att" aria-label="Needs attention" hidden><div class="att-h"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zm0 6v6m0 3v.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Needs attention</b></div><ul id="attList"></ul></section>
-  <section class="gl" id="gl" aria-label="Biggest gains and losses" hidden>
-    <div class="gl-h"><b id="glTitle">Biggest gains and losses</b></div>
-    <div class="gl-cols"><div class="gl-col gu"><div class="gl-t"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm2 9h8.2a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18.5 9.5H14l.8-4a1.6 1.6 0 0 0-2.8-1.4L9 9v11z" fill="currentColor"/></svg>Gains</div><ol id="glUp"></ol></div>
-    <div class="gl-col gd"><div class="gl-t"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9h3zm2 9h8.2a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18.5 9.5H14l.8-4a1.6 1.6 0 0 0-2.8-1.4L9 9v11z" fill="currentColor"/></svg>Losses</div><ol id="glDown"></ol></div></div>
-    <p class="gl-foot" id="glFoot" hidden></p>
-    <p class="note" id="glNote"></p>
-  </section>
   <div class="hero"><div class="hero-l"><p class="status" id="status">Loading your log…</p>
   <h1 id="headline">Your net worth, logged every morning</h1>
   <p class="sub" id="lede">One snapshot from INDmoney each day at about 8:40 am IST: everything owned minus loans, for each person and the family together.</p></div><div class="csw" id="csw" hidden></div></div>
@@ -229,9 +210,26 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
   </div>
 </div></section>
 
-<div class="folds">
-<section class="band" style="padding-top:0;padding-bottom:0"><div class="wrap"><p class="fold-hint" id="foldHint" hidden>▸ Click any section below to open it. Your choices are remembered.</p></div></section>
-<section data-fold="due" class="fold band" style="padding-top:0" id="dueBand" hidden><div class="wrap">
+<div class="folds" id="folds" data-page="overview">
+<section class="band" style="padding-top:0;padding-bottom:0"><div class="wrap"><nav class="ptabs" id="ptabs" role="tablist" aria-label="Dashboard pages" hidden><button type="button" role="tab" data-p="overview" aria-selected="true">Overview</button><button type="button" role="tab" data-p="more" aria-selected="false">More <span class="pn" id="ptabsN"></span></button></nav><div class="more-inv" id="moreInv">
+  <div class="upd" id="newRv" role="region" aria-label="New feature" hidden>
+    <span class="badge">NEW</span>
+    <div class="t1" id="newRvT">A weekly review, every Sunday</div>
+    <button type="button" class="x" id="newRvX">Not now</button>
+    <div class="t2" id="newRvD">Your real allocation, your SIPs, where your stocks are held, funds INDmoney ranks low, costs, overlaps, idle cash and big losses, each with the numbers behind it. Your first review appears today.</div>
+    <div class="t3"><button type="button" class="copy" id="newRvCopy">Copy setup message</button>then open a new chat in Claude, paste it and press Enter. It takes a minute.</div>
+    <div class="t4"><p class="msg" id="newRvMsg" role="status" hidden></p><textarea id="newRvText" readonly hidden aria-label="Setup message"></textarea></div>
+  </div>
+  <div class="upd" id="newMf" role="region" aria-label="New feature" hidden>
+    <span class="badge">NEW</span>
+    <div class="t1">Mutual fund returns since your first investment</div>
+    <button type="button" class="x" id="newMfX">Not now</button>
+    <div class="t2"><p style="margin:0 0 8px">INDmoney shows what your funds are worth today. Add your CAMS mutual fund statement once and the Returns section shows every fund’s XIRR since you started, including funds you’ve sold, kept up to date each morning.</p><p style="margin:0"><b>1.</b> Request it at <a href="https://www.camsonline.com/Investors/Statements/Consolidated-Account-Statement" target="_blank" rel="noopener">camsonline.com</a>: choose <b>Detailed</b>, period from <b>01-Jan-1990</b> to today, <b>with zero balance folios</b>, and set a new password just for this. It arrives by email in a few minutes. (Not the monthly NSDL or CDSL CAS email: that one has no transaction history.)</p></div>
+    <div class="t3"><b>2.</b>&nbsp;<button type="button" class="copy" id="newMfCopy">Copy message</button>then paste it into a new Claude chat. Claude finds the statement in Gmail if you allow it, or you attach it.</div>
+    <div class="t4"><p class="msg" id="newMfMsg" role="status" hidden></p><textarea id="newMfText" readonly hidden aria-label="Message"></textarea></div>
+  </div>
+</div><p class="fold-hint" id="foldHint" hidden>▸ Click any section below to open it. Your choices are remembered.</p></div></section>
+<section data-fold="due" data-page="more" class="fold band" style="padding-top:0" id="dueBand" hidden><div class="wrap">
   <h2>Coming up</h2>
   <p class="sub" style="margin-bottom:0" id="dueSub"></p>
   <div class="due-month" id="dueMonth" hidden></div>
@@ -250,15 +248,8 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
     <p class="muted">Kept: payee, amount, how often, dates, which app or card. Never kept: UPI IDs, mandate or reference numbers, phone numbers. <b>Coming later:</b> a semi-automatic monthly check through NPCI’s UPI Help portal, where you sign in with your mobile number and OTP and Claude reads every mandate in one go.</p>
   </details>
 </div></section>
-<section data-fold="src" class="fold band" style="padding-top:0" id="srcBand" hidden><div class="wrap">
-  <h2>Where the change came from</h2>
-  <p class="sub" id="srcSub" style="margin-bottom:0"></p>
-  <div class="src-split" id="srcSplit"></div>
-  <div class="moves" id="srcMoves"></div>
-  <ul class="src-notes" id="srcNotes"></ul>
-</div></section>
 
-<section data-fold="ret" class="fold band" style="padding-top:0" id="retBand" hidden><div class="wrap">
+<section data-fold="ret" data-page="more" class="fold band" style="padding-top:0" id="retBand" hidden><div class="wrap">
   <h2>Returns</h2>
   <p class="sub" style="margin-bottom:0" id="retSub"></p>
   <div class="scroll"><table><thead id="retHead"></thead><tbody id="retBody"></tbody></table></div>
@@ -278,38 +269,53 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
   </div>
 </div></section>
 
-<section data-fold="moved" class="fold band" style="padding-top:0"><div class="wrap">
-  <h2 id="movesH">What moved</h2>
+<section data-fold="moved" data-page="overview" class="fold band" style="padding-top:0"><div class="wrap">
+  <h2 id="movesH">What changed</h2>
+  <div class="gl" id="gl" aria-label="Biggest gains and losses" hidden>
+    <div class="gl-h"><b id="glTitle">Biggest gains and losses</b></div>
+    <div class="gl-cols"><div class="gl-col gu"><div class="gl-t"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zm2 9h8.2a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18.5 9.5H14l.8-4a1.6 1.6 0 0 0-2.8-1.4L9 9v11z" fill="currentColor"/></svg>Gains</div><ol id="glUp"></ol></div>
+    <div class="gl-col gd"><div class="gl-t"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9h3zm2 9h8.2a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18.5 9.5H14l.8-4a1.6 1.6 0 0 0-2.8-1.4L9 9v11z" fill="currentColor"/></svg>Losses</div><ol id="glDown"></ol></div></div>
+    <p class="gl-foot" id="glFoot" hidden></p>
+    <p class="note" id="glNote"></p>
+  </div>
+  <h3 class="mf-h">By type</h3>
   <p class="sub" id="movesSub" style="margin-bottom:0">Change in each part of your net worth between the first and latest log.</p>
   <div class="moves" id="moves"></div>
+<div class="src-in" id="srcBand" hidden>
+  <h3 class="mf-h">Where the change came from</h3>
+  <p class="sub" id="srcSub" style="margin-bottom:0"></p>
+  <div class="src-split" id="srcSplit"></div>
+  <div class="moves" id="srcMoves"></div>
+  <ul class="src-notes" id="srcNotes"></ul>
+</div>
 </div></section>
 
-<section data-fold="review" class="fold band rv" style="padding-top:0" id="reviewBand" hidden><div class="wrap">
+<section data-fold="review" data-page="more" class="fold band rv" style="padding-top:0" id="reviewBand" hidden><div class="wrap">
   <div class="rv-head"><h2 style="margin:0">Weekly review</h2><span class="sub" id="rvSub" style="margin:0"></span><label id="rvPickWrap" hidden><span class="sub" style="margin:0 6px 0 0">Earlier:</span><select id="rvPick" aria-label="Choose a review"></select></label></div>
   <div id="rvBody"></div>
   <p class="note" id="rvNote" hidden>Observations from INDmoney data, not financial advice. Check important decisions with a SEBI-registered adviser or your CA.</p>
 </div></section>
 
-<section data-fold="ins" class="fold band rv" style="padding-top:0" id="insBand" hidden><div class="wrap">
+<section data-fold="ins" data-page="more" class="fold band rv" style="padding-top:0" id="insBand" hidden><div class="wrap">
   <h2>Insurance</h2>
   <p class="sub" style="margin-bottom:12px" id="insSub"></p>
   <div id="insBody"></div>
 </div></section>
 
-<section data-fold="sips" class="fold band" style="padding-top:0" id="sipBand" hidden><div class="wrap">
+<section data-fold="sips" data-page="more" class="fold band" style="padding-top:0" id="sipBand" hidden><div class="wrap">
   <h2>SIPs</h2>
   <p class="sub" style="margin-bottom:0" id="sipSub"></p>
   <div class="scroll"><table><thead id="sipHead"></thead><tbody id="sipBody"></tbody></table></div>
 </div></section>
 
-<section data-fold="brokers" class="fold band" style="padding-top:0" id="brkBand" hidden><div class="wrap">
+<section data-fold="brokers" data-page="more" class="fold band" style="padding-top:0" id="brkBand" hidden><div class="wrap">
   <h2>Where your stocks are held</h2>
   <p class="sub" style="margin-bottom:0" id="brkSub"></p>
   <div class="scroll"><table><thead id="brkHead"></thead><tbody id="brkBody"></tbody></table></div>
   <p class="note" id="brkNote" hidden>INDmoney gets no purchase prices from some linked brokers, so it can’t show gains or losses for stocks held there.</p>
 </div></section>
 
-<section data-fold="hold" class="fold band" style="padding-top:0" id="holdBand" hidden><div class="wrap">
+<section data-fold="hold" data-page="overview" class="fold band" style="padding-top:0" id="holdBand" hidden><div class="wrap">
   <h2>Holdings</h2>
   <p class="sub" style="margin-bottom:0" id="holdSub">Every holding from your CAS statement at the price used that morning.</p>
   <div class="hold-tools"><input type="search" id="holdQ" placeholder="Search holdings" aria-label="Search holdings"><div class="seg sm" id="holdSeg" role="group" aria-label="Group holdings"><button type="button" data-g="type" aria-pressed="true">By type</button><button type="button" data-g="acct" aria-pressed="false">By account</button><button type="button" data-g="none" aria-pressed="false">No groups</button></div><label class="hcount">Rows per page <select class="hfs" id="holdSize" aria-label="Rows per page"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label><button type="button" class="hclear" id="holdAll">View all</button><span class="hcount" id="holdCount"></span><button type="button" class="hclear" id="holdClear" hidden>Clear filters</button></div>
@@ -317,19 +323,19 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
   <ul class="src-notes" id="holdNotes"></ul>
 </div></section>
 
-<section data-fold="banks" class="fold band" style="padding-top:0" id="banksBand" hidden><div class="wrap">
+<section data-fold="banks" data-page="more" class="fold band" style="padding-top:0" id="banksBand" hidden><div class="wrap">
   <h2>Bank accounts</h2>
   <p class="sub" style="margin-bottom:0" id="banksSub">Savings balance in each account, so you can see which one moved.</p>
   <div class="scroll"><table><thead id="bankHead"></thead><tbody id="bankBody"></tbody></table></div>
 </div></section>
 
-<section data-fold="liab" class="fold band" style="padding-top:0" id="liabBand" hidden><div class="wrap">
+<section data-fold="liab" data-page="more" class="fold band" style="padding-top:0" id="liabBand" hidden><div class="wrap">
   <h2>Loans and credit cards</h2>
   <p class="sub" style="margin-bottom:0" id="liabSub">What you owe, item by item.</p>
   <div class="scroll"><table><thead id="liabHead"></thead><tbody id="liabBody"></tbody></table></div>
 </div></section>
 
-<section data-fold="log" class="fold band" style="padding-top:0"><div class="wrap">
+<section data-fold="log" data-page="overview" class="fold band" style="padding-top:0"><div class="wrap">
   <h2>Day by day</h2>
   <p class="sub" style="margin-bottom:0" id="tblSub">Values as INDmoney reported them that morning.</p>
   <p class="colnote" id="colNote" role="status" hidden></p>
@@ -355,7 +361,7 @@ tbody tr.hgrp td{background:color-mix(in srgb,var(--kc,var(--accent)) 11%,var(--
 
 
 
-<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.17.1 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a> · <label class="theme-pick">Colours <select id="themeSel" aria-label="Dashboard colours"></select></label></p></div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="note"><span id="footSrc">Net worth log v1.18.0 · figures from INDmoney</span> · a tracking tool, not financial advice · <a id="fbLink" href="https://nagarajanseshadri.com/networth-log/#feedback" target="_blank" rel="noopener">Send feedback</a> · <label class="theme-pick">Colours <select id="themeSel" aria-label="Dashboard colours"></select></label></p></div></footer>
 
 <script>
 {
@@ -533,7 +539,24 @@ function render(){
   renderLiab();
   renderReturns();
   draw();
+  renderPages();
 }
+// ---- Overview / More. Overview holds what changed, holdings and the day-by-day log; More holds the rest.
+// The tabs only show when More has something in it; the chosen tab is remembered in this browser.
+let page = 'overview';
+try { if (localStorage.getItem('nwlog-page') === 'more') page = 'more'; } catch (e) {}
+function renderPages(){
+  if (!$('holdBand').hidden) $('brkBand').hidden = true;   // holdings grouped by broker say the same, with each stock
+  const more = [...document.querySelectorAll('section.fold[data-page=more], #moreInv .upd')].filter(x => !x.hidden);   // invitations to set things up live under More too
+  const tabs = $('ptabs'); tabs.hidden = !more.length;
+  const pg = more.length ? page : 'overview';
+  $('folds').dataset.page = pg;
+  $('ptabsN').textContent = more.length || '';
+  tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === pg)));
+}
+// sections drawn from their own data (reviews, insurance, schedules) can appear after render(): refresh the tabs then too
+['renderInsurance', 'renderDue', 'renderExtras', 'renderReview', 'renderMF', 'renderNewBanner', 'renderMfBanner'].forEach(n => { const f = window[n]; if (typeof f === 'function') window[n] = function(){ const r = f.apply(this, arguments); try { renderPages(); } catch (e) {} return r; }; });
+document.getElementById('ptabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (!b) return; page = b.dataset.p; try { localStorage.setItem('nwlog-page', page); } catch (err) {} renderPages(); });
 const CS_BANDS = [[750, 'Excellent', '--up'], [650, 'Good', '--up'], [550, 'Fair', '--warn'], [300, 'Needs work', '--down']];
 function csBand(v){ return CS_BANDS.find(b => v >= b[0]) || CS_BANDS[CS_BANDS.length - 1]; }
 function csGauge(v, color){
@@ -876,8 +899,8 @@ function setupFolds(){
     const btn = el('button', 'chev'); btn.type = 'button'; btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     fh.insertBefore(btn, head);
     const sum = el('span', 'fsum'); sum.id = 'sum-' + key; fh.append(sum);
-    const apply = () => { const open = !!foldState[key]; sec.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + (sec.querySelector('h2') ? sec.querySelector('h2').textContent : key)); };
-    fh.addEventListener('click', (e) => { if (e.target.closest('select, label, a, input')) return; foldState[key] = !foldState[key]; foldState._seen = 1; const hn = $('foldHint'); if (hn) hn.hidden = true; try { localStorage.setItem('nwlog-fold', JSON.stringify(foldState)); } catch (er) {} apply(); });
+    const apply = () => { const open = key === 'moved' ? foldState[key] !== false : !!foldState[key]; sec.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + (sec.querySelector('h2') ? sec.querySelector('h2').textContent : key)); };
+    fh.addEventListener('click', (e) => { if (e.target.closest('select, label, a, input')) return; foldState[key] = key === 'moved' ? foldState[key] === false : !foldState[key]; foldState._seen = 1; const hn = $('foldHint'); if (hn) hn.hidden = true; try { localStorage.setItem('nwlog-fold', JSON.stringify(foldState)); } catch (er) {} apply(); });
     apply();
   });
 }
@@ -964,7 +987,7 @@ $('tbody').addEventListener('click', (e) => {
   const again = $('tbody').querySelector(`button.exp[data-d="${d}"]`); if (again) again.focus();
 });
 function renderLiab(){
-  const withL = rows.filter(r => r.loans || r.cards);
+  const withL = rows.filter(r => (r.loans && r.loans.length) || (r.cards && r.cards.length));   // no section when nothing was ever owed
   const band = $('liabBand');
   if (!withL.length){ band.hidden = true; return; }
   band.hidden = false;
@@ -1006,8 +1029,8 @@ document.querySelector('.seg').addEventListener('click', (e) => {
   e.currentTarget.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.b === basis)));
   if (rows.length) render();
 });
-const HOLD_KIND = {equity: 'Stock', etf: 'ETF', reit: 'REIT / InvIT', demat_mf: 'Fund (demat)', mf: 'Mutual fund', bond: 'Bond', sgb: 'Gold bond', gsec: 'Govt security', nps: 'NPS'};
-const HOLD_GROUP = {equity: 'Stocks', etf: 'ETFs', demat_mf: 'Mutual funds', mf: 'Mutual funds', reit: 'REITs and InvITs', sgb: 'Gold bonds', bond: 'Bonds and debt', gsec: 'Bonds and debt', nps: 'NPS'};
+const HOLD_KIND = {us_stock: 'US stock', equity: 'Stock', etf: 'ETF', reit: 'REIT / InvIT', demat_mf: 'Fund (demat)', mf: 'Mutual fund', bond: 'Bond', sgb: 'Gold bond', gsec: 'Govt security', nps: 'NPS'};
+const HOLD_GROUP = {us_stock: 'US stocks', equity: 'Stocks', etf: 'ETFs', demat_mf: 'Mutual funds', mf: 'Mutual funds', reit: 'REITs and InvITs', sgb: 'Gold bonds', bond: 'Bonds and debt', gsec: 'Bonds and debt', nps: 'NPS'};
 const HS = {q: '', sort: 'value', dir: -1, f: {}, group: 'type', open: new Set(), pg: {}, va: {}, size: 10, all: false};
 try { const z = +localStorage.getItem('nwlog-holdsize'); if ([10, 20, 50].includes(z)) HS.size = z; } catch (e) {}
 try { const g = localStorage.getItem('nwlog-holdgroup'); if (g === 'acct' || g === 'none') HS.group = g; } catch (e) {}
@@ -1054,32 +1077,38 @@ function renderHoldings(){
   const band = $('holdBand'); if (!band) return;
   const ids = view === 'family' ? members.map(m => m.id) : [view], fam = view === 'family' && members.length > 1;
   const label = (id) => { const m = members.find(x => x.id === id); return m ? m.label : id; };
-  const list = []; let asOf = '';
-  const key = (h) => (h.isin || h.name) + '|' + (h.acct || '');
+  const list = []; let asOf = '', cmpFrom = '';
+  const key = (h) => (h.id || h.isin || h.name) + '|' + (h.acct || '');
   ids.forEach(id => {
-    const days = (store[id] || []).filter(r => r.hold && r.hold.length), L = days[days.length - 1], P = days[days.length - 2];
+    const days = (store[id] || []).filter(r => r.hold && r.hold.length), L = days[days.length - 1];
     if (!L) return;
+    // compare with the last logged day that had older closing prices, so a weekend or holiday
+    // (same closes as the day before) still shows the last trading day's move rather than 0
+    const pd = (r) => r.hold.reduce((m, h) => h.date > m ? h.date : m, '');
+    let P = null; for (let i = days.length - 2; i >= 0; i--) if (pd(days[i]) < pd(L)) { P = days[i]; break; }
+    if (P && pd(P) > cmpFrom) cmpFrom = pd(P);
     if (L.date > asOf) asOf = L.date;
     const prev = new Map(), byIsin = new Map();
-    (P ? P.hold : []).forEach(h => { prev.set(key(h), h.value); const k = h.isin || h.name; byIsin.set(k, byIsin.has(k) ? null : h.value); });
-    L.hold.forEach(h => { const p = prev.has(key(h)) ? prev.get(key(h)) : byIsin.get(h.isin || h.name);
-      list.push(Object.assign({who: label(id), chg: p == null ? null : h.value - p}, h)); });
+    (P ? P.hold : []).forEach(h => { prev.set(key(h), h.value); const k = h.id || h.isin || h.name; byIsin.set(k, byIsin.has(k) ? null : h.value); });
+    L.hold.forEach(h => { const p = prev.has(key(h)) ? prev.get(key(h)) : byIsin.get(h.id || h.isin || h.name);
+      list.push(Object.assign({who: label(id), chg: h.day != null ? h.day : p == null ? null : h.value - p}, h)); });   // INDmoney gives each holding's day change
   });
   if (!list.length){ band.hidden = true; return; }
   band.hidden = false;
   const total = list.reduce((t, h) => t + h.value, 0);
   const srcTxt = (h) => /-held$/.test(h.src) ? 'previous day' : h.src === 'cas' ? 'statement' : ({nse: 'NSE', bse: 'BSE', amfi: 'AMFI'}[h.src] || 'market') + (h.date ? ' · ' + fmtDate(h.date, {day: 'numeric', month: 'short'}) : '');
-  const srcName = (h) => /-held$/.test(h.src) ? 'previous day' : h.src === 'cas' ? 'statement' : ({nse: 'NSE', bse: 'BSE', amfi: 'AMFI'}[h.src] || 'market');
+  const srcName = (h) => /-held$/.test(h.src) ? 'previous day' : h.src === 'cas' ? 'statement' : ({nse: 'NSE', bse: 'BSE', amfi: 'AMFI', indmoney: 'INDmoney'}[h.src] || 'market');
   const units = (q) => Number.isInteger(q) ? q.toLocaleString('en-IN') : q.toLocaleString('en-IN', {maximumFractionDigits: 3});
   const typeOf = (h) => HOLD_KIND[h.kind] || h.kind || '—', acctOf = (h) => h.acct || 'Not recorded';
-  const hasAcct = list.some(h => h.acct);
+  const hasAcct = list.some(h => h.acct), AC = PP ? 'Account' : 'Broker', hasPnl = list.some(h => h.pnl != null), mixedSrc = list.some(h => h.src !== 'indmoney');
   if (HS.group === 'acct' && !hasAcct) HS.group = 'type';
   // columns: key, title, how to sort, how to filter (a label per holding), left-aligned
   const cols = [{k: 'name', t: 'Holding', s: h => (h.name || h.isin).toLowerCase(), left: 1}]
     .concat(fam ? [{k: 'who', t: 'Whose', s: h => h.who, f: h => h.who, left: 1}] : [],
       [{k: 'kind', t: 'Type', s: typeOf, f: typeOf, left: 1}],
-      hasAcct && HS.group !== 'acct' ? [{k: 'acct', t: 'Account', s: acctOf, f: acctOf, left: 1}] : [],
-      [{k: 'qty', t: 'Units', s: h => h.qty}, {k: 'price', t: 'Price', s: h => h.price}, {k: 'src', t: 'Price from', s: srcName, f: srcName},
+      hasAcct && HS.group !== 'acct' ? [{k: 'acct', t: AC, s: acctOf, f: acctOf, left: 1}] : [],
+      [{k: 'qty', t: 'Units', s: h => h.qty}, {k: 'price', t: 'Price', s: h => h.price}], mixedSrc ? [{k: 'src', t: 'Price from', s: srcName, f: srcName}] : [],
+      hasPnl ? [{k: 'pnl', t: 'Gain', s: h => h.pnl == null ? -Infinity : h.pnl}] : [], [
        {k: 'chg', t: 'Change', s: h => h.chg == null ? -Infinity : h.chg}, {k: 'value', t: 'Value', s: h => h.value}, {k: 'share', t: 'Share', s: h => h.value}]);
   Object.keys(HS.f).forEach(k => { if (!cols.some(c => c.k === k && c.f)) delete HS.f[k]; });
   if (!cols.some(c => c.k === HS.sort)) { HS.sort = 'value'; HS.dir = -1; }
@@ -1089,7 +1118,7 @@ function renderHoldings(){
   const sc = cols.find(c => c.k === HS.sort);
   const cmp = (a, b) => { const x = sc.s(a), y = sc.s(b); const r = typeof x === 'string' ? x.localeCompare(y) : x - y; return (r || b.value - a.value) * (r ? HS.dir : 1); };
   setSum('hold', '<b>' + list.length + '</b> holdings · <b>' + short(total) + '</b>');
-  $('holdSub').textContent = `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}. Open a group to see its holdings; click a heading to sort.`;
+  $('holdSub').textContent = (PP ? `Every holding from your CAS statement at the price used on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}.` : `Every holding INDmoney reported on ${fmtDate(asOf, {day: 'numeric', month: 'short', year: 'numeric'})}, with its value and gain.`) + ' Open a group to see its holdings; click a heading to sort.';
   // header: sort buttons, then a row of filters for the columns that have them
   const head = $('holdHead'); const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hf : null; head.textContent = '';
   const r1 = el('tr'), r2 = el('tr', 'hf'); let anyF = false;
@@ -1118,7 +1147,7 @@ function renderHoldings(){
   // body, grouped by type or account (groups largest first), or one sorted list
   const tb = $('holdBody'); tb.textContent = '';
   const maxShare = Math.max(...list.map(h => total ? h.value / total * 100 : 0), 1);
-  const KC = {Stocks: 1, 'Mutual funds': 2, ETFs: 3, 'Bonds and debt': 4, 'Gold bonds': 5, 'REITs and InvITs': 6, NPS: 7};
+  const KC = {Stocks: 1, 'Mutual funds': 2, ETFs: 3, 'Bonds and debt': 4, 'Gold bonds': 5, 'US stocks': 6, NPS: 7, 'REITs and InvITs': 8};
   const kindColor = (h) => 'var(--k' + (KC[HOLD_GROUP[h.kind]] || 8) + ')';
   const accts = [...new Set(list.map(acctOf))].sort();
   const row = (h) => { const tr = el('tr');
@@ -1132,6 +1161,7 @@ function renderHoldings(){
       else if (c.k === 'src') tr.append(el('td', null, srcTxt(h)));
       else if (c.k === 'chg') tr.append(el('td', h.chg == null || Math.abs(h.chg) < 1 ? '' : h.chg > 0 ? 'up' : 'down', h.chg == null ? '—' : Math.abs(h.chg) < 1 ? '0' : (h.chg > 0 ? '+' : '−') + short(Math.abs(h.chg)).replace('−', '')));
       else if (c.k === 'value') tr.append(el('td', null, short(h.value)));
+      else if (c.k === 'pnl') { const pc = h.pnl != null && h.invested ? ' (' + (h.pnl >= 0 ? '+' : '−') + Math.abs(h.pnl / h.invested * 100).toFixed(1) + '%)' : ''; tr.append(el('td', h.pnl == null || Math.abs(h.pnl) < 1 ? '' : h.pnl > 0 ? 'up' : 'down', h.pnl == null ? '—' : (h.pnl >= 0 ? '+' : '−') + short(Math.abs(h.pnl)).replace('−', '') + pc)); }
       else { const pc = total ? h.value / total * 100 : 0, td = el('td'), bar = el('span', 'sbar'); bar.style.width = Math.max(2, Math.round(pc / maxShare * 48)) + 'px'; td.append(bar, document.createTextNode(pc.toFixed(1) + '%')); tr.append(td); }
     });
     return tr; };
@@ -1174,12 +1204,18 @@ function renderHoldings(){
   const filtered = q || Object.keys(HS.f).length;
   $('holdCount').textContent = filtered ? `Showing ${shown.length} of ${list.length} · ${short(shown.reduce((t, h) => t + h.value, 0))}` : '';
   $('holdClear').hidden = !filtered;
-  $('holdSeg').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', String(x.dataset.g === HS.group)); if (x.dataset.g === 'acct') x.hidden = !hasAcct; });
-  const notes = ['Prices are the previous trading day’s close: NSE or BSE for stocks, ETFs, REITs, bonds and gold bonds; AMFI for mutual fund NAVs. Change is against the previous logged day. Share is of all holdings.'];
-  const st = list.filter(h => h.src === 'cas' || /-held$/.test(h.src)).length;
-  if (st) notes.push(`${st} holding${st > 1 ? 's' : ''} had no market price that morning (no trade, no ISIN, or NPS), so ${st > 1 ? 'they use' : 'it uses'} the statement’s price or the previous day’s.`);
-  if (!hasAcct) notes.push('Which demat account each holding is in shows from the next morning’s log after the morning task is updated.');
-  notes.push('Holdings change only when you add a new CAS statement: trades and SIPs since its date appear with the next one.');
+  $('holdSeg').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', String(x.dataset.g === HS.group)); if (x.dataset.g === 'acct') { x.hidden = !hasAcct; x.textContent = 'By ' + AC.toLowerCase(); } });
+  const notes = [];
+  if (!PP) {
+    notes.push('Values, gains and the day’s change are as INDmoney reported them that morning. Share is of all holdings.');
+    if (list.some(h => h.pnl == null)) notes.push('Gain is blank where a linked broker gives INDmoney no buy prices.');
+  } else {
+    notes.push('Prices are the previous trading day’s close: NSE or BSE for stocks, ETFs, REITs, bonds and gold bonds; AMFI for mutual fund NAVs. ' + (cmpFrom ? `Change is against the ${fmtDate(cmpFrom, {day: 'numeric', month: 'short'})} close, the last trading day before the latest prices.` : 'Change shows once two trading days are logged.') + ' Share is of all holdings.');
+    const st = list.filter(h => h.src === 'cas' || /-held$/.test(h.src)).length;
+    if (st) notes.push(`${st} holding${st > 1 ? 's' : ''} had no market price that morning (no trade, no ISIN, or NPS), so ${st > 1 ? 'they use' : 'it uses'} the statement’s price or the previous day’s.`);
+    if (!hasAcct) notes.push('Which demat account each holding is in shows from the next morning’s log after the morning task is updated.');
+    notes.push('Holdings change only when you add a new CAS statement: trades and SIPs since its date appear with the next one.');
+  }
   const ul = $('holdNotes'); ul.textContent = ''; notes.forEach(t => ul.append(el('li', null, t)));
 }
 (function(){
@@ -1220,12 +1256,12 @@ function renderBanks(){
   $('banksSub').textContent = withA.length > 1 ? 'Savings balance in each account and how it changed, so you can see which one moved.' : 'Savings balance in each account. Changes appear from the next morning\'s log.';
 }
 
-const APP_VERSION = '1.17.1', TASK_VERSION = '1.8.0';
+const APP_VERSION = '1.18.0', TASK_VERSION = '1.9.0';
 // Paisa Pulse: the same dashboard for people without INDmoney. Its config/setup has "source": "cas": each day is the
 // person's CAS statement holdings valued at public closing prices (NSE, BSE, AMFI). Only wording, invites and the
 // update message differ; INDmoney-only features (weekly review, CAMS XIRR, insurance, EMIs, credit score) aren't offered.
 let PP = false;
-const PP_TASK_VERSION = '0.1.1';
+const PP_TASK_VERSION = '0.1.2';
 const SRC = () => PP ? 'your CAS holdings at public closing prices' : 'INDmoney';
 const NOTES_IND = {};
 function applySource(){
@@ -1238,8 +1274,9 @@ function applySource(){
     NOTES.oa = ['Other assets', 'Bank balances, FDs, EPF, PPF, real estate and other assets you added in Claude, at the values you gave. Click + on any day to see the amounts.']; }
   else if (NOTES_IND.nw){ NOTES.nw = NOTES_IND.nw; NOTES.oa = NOTES_IND.oa; }
 }
-// Task 1.8.0 and review 1.5 only add P2P lending lines, so only people who imported a P2P statement are asked to update
-const TASK_NEEDED = (cfg) => cfg && cfg.p2p ? TASK_VERSION : '1.7.0', REVIEW_NEEDED = (cfg) => cfg && cfg.p2p ? REVIEW_VERSION : '1.4';
+// Task 1.9.0 adds the holdings list (the Holdings table), so everyone is asked to update. Review 1.5 only adds P2P lending lines
+const TASK_NEEDED = (cfg) => TASK_VERSION, REVIEW_NEEDED = (cfg) => cfg && cfg.p2p ? REVIEW_VERSION : '1.4';
+const WHATS_NEW_HOLD = 'The morning log now saves every holding INDmoney reports (stocks, funds, bonds and US stocks), so the dashboard shows a Holdings table with each one’s value, gain and the day’s change, grouped by type or broker.';
 const WHATS_NEW_P2P = 'The morning summary now mentions your P2P lending value and the statement date, and reminds you when the statement is over a month old.';
 const WHATS_NEW = 'In the last week of each month, the morning summary now adds a heads-up for next month: about how much is going out, the biggest items and the total per bank account, from your EMIs, mandates, SIPs and premiums. The dashboard adds a Coming up section with the same.'
 const TASK_TEMPLATE = "__TASK_TEMPLATE__";
@@ -1281,7 +1318,7 @@ function checkTask(cfg){
   let hid = ''; try { hid = localStorage.getItem('nwlog-hide-task') || ''; } catch (e) {}
   if (hid === (PP ? 'pp-' + PP_TASK_VERSION : TASK_VERSION)){ box.hidden = true; return; }
   $('updV').textContent = 'Your dashboard is on version ' + APP_VERSION + '. One quick step finishes the update.';
-  const h = $('updH'); h.textContent = ''; const b = document.createElement('b'); b.textContent = 'What’s new: '; h.append(b, PP ? 'Improvements to the Paisa Pulse morning task.' : cfg.p2p && !newer('1.7.0', have) ? WHATS_NEW_P2P : WHATS_NEW);
+  const h = $('updH'); h.textContent = ''; const b = document.createElement('b'); b.textContent = 'What’s new: '; h.append(b, PP ? 'Improvements to the Paisa Pulse morning task.' : WHATS_NEW_HOLD);
   const msg = PP ? ppUpdateMessage(cfg) : updateMessage(cfg);
   $('updCopy').onclick = async () => {
     const note = $('updMsg'), ta = $('updText');
@@ -1307,7 +1344,7 @@ function clean(list){
       if (o.inv && o.inv.RE){ o.re = o.inv.RE.v; o.re_i = o.inv.RE.i; o.other = Math.max(0, o.other - o.re); delete o.inv.RE; delete o.gain.RE; }
       if (Array.isArray(r.mf_funds)) o.funds = r.mf_funds.filter(h => h && Number.isFinite(Number(h.units)) && Number.isFinite(Number(h.value))).slice(0, 80).map(h => ({code: String(h.code == null ? '' : h.code).slice(0, 20), name: String(h.name || '').slice(0, 120), units: Number(h.units), value: Number(h.value), invested: num(h.invested)}));
       // Paisa Pulse days list each holding with the price used (see renderHoldings)
-      if (Array.isArray(r.holdings)) o.hold = r.holdings.filter(h => h && Number.isFinite(Number(h.value))).slice(0, 400).map(h => ({isin: String(h.isin || '').slice(0, 12), name: String(h.name || '').slice(0, 60), kind: String(h.kind || '').slice(0, 12), qty: Number(h.qty) || 0, price: Number(h.price) || 0, date: DATE_RE.test(String(h.date || '')) ? h.date : '', src: String(h.src || '').slice(0, 12), acct: String(h.acct || '').slice(0, 48), value: Number(h.value)}));
+      if (Array.isArray(r.holdings)) o.hold = r.holdings.filter(h => h && Number.isFinite(Number(h.value))).slice(0, 400).map(h => ({id: String(h.id || '').slice(0, 16), invested: numOr(h.invested), pnl: numOr(h.pnl), day: numOr(h.day), isin: String(h.isin || '').slice(0, 12), name: String(h.name || '').slice(0, 60), kind: String(h.kind || '').slice(0, 12), qty: Number(h.qty) || 0, price: Number(h.price) || 0, date: DATE_RE.test(String(h.date || '')) ? h.date : '', src: String(h.src || '').slice(0, 12), acct: String(h.acct || '').slice(0, 48), value: Number(h.value)}));
       if (Array.isArray(r.sa_accounts)) o.accts = r.sa_accounts.filter(a => a && typeof a.name === 'string' && Number.isFinite(Number(a.balance))).slice(0, 30).map(a => ({name: a.name.slice(0, 60), bal: Number(a.balance)}));
       return o; });
 }

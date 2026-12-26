@@ -58,6 +58,8 @@ To try it before committing to a daily run, say: *"Set up my INDmoney net worth 
 
 ## What's new
 
+- **1.18.0**: Cleaner layout (Overview and More tabs; one "What changed" section) and a Holdings table for INDmoney users with each holding's value, gain and day change (task 1.9.0).
+- **1.17.2**: Paisa Pulse Holdings: Change is against the last trading day's close.
 - **1.17.1**: Paisa Pulse Holdings: closed groups, pages of 10/20/50, View all.
 - **1.17.0**: Colour themes (Paisa green, Ocean, Sunset, Classic yellow) and more colourful tables; pick in the footer or ask Claude to save a default.
 - **1.16.3**: Paisa Pulse Holdings table: group by type or by demat account, search, sort and filter.
